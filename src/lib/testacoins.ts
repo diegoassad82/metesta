@@ -1,3 +1,4 @@
+import { formatTestacoins } from "@/lib/pricing";
 import type {
   Connection,
   Post,
@@ -6,7 +7,7 @@ import type {
 } from "@/lib/types";
 
 export const TESTACOINS_NOTICE =
-  "Testacoins são créditos internos de troca comunitária/demonstração no Me Testa. O valor é sempre o acordado entre as partes e registrado na plataforma (não depende de contagem automática de horas). Sem promessa de conversão automática em dinheiro real ou investimento financeiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
+  "Testacoins são créditos internos de troca comunitária no Me Testa. Quem oferece registra horas, convertidas no total em Testacoins. Quem busca não publica preço fechado: o total fica acordado entre as partes e é consolidado depois da conclusão e do OK. Não há contagem automática de relógio nem conversão automática em dinheiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
 
 /** Sugestões rápidas por porte/complexidade acordada (não por relógio). */
 export const TESTACOIN_SUGGESTIONS = [
@@ -22,7 +23,7 @@ export function normalizeAgreedTestacoins(value: unknown): number {
 }
 
 export function formatAgreementLabel(amount: number): string {
-  return `Valor acordado: ${amount} TC`;
+  return formatTestacoins(amount);
 }
 
 export function ledgerDescriptionForAgreement(input: {

@@ -55,8 +55,15 @@ export interface Post {
   availability: string | null;
   city: string | null;
   state_uf: string | null;
-  /** Oferta = recompensa ao prestador; Busca = custo para quem pede ajuda. */
+  /** Oferta: total convertido das horas registradas. Busca: 0 na vitrine. */
   testacoins_amount: number;
+  /** Horas registradas por quem oferece. Não é relógio correndo. */
+  estimated_hours?: number | null;
+  /** Janela curta para teste ou validação. */
+  urgent_window?: boolean;
+  urgent_window_hours?: number | null;
+  /** Demanda que recebe propostas comparáveis de quem oferece. */
+  reverse_auction?: boolean;
   /** Roteiro de Validação em 3 Pontos (opcional; típico em buscas/testes). */
   validation_what_to_test: string | null;
   validation_where_fails: string | null;
@@ -83,6 +90,8 @@ export interface Connection {
   scope_summary: string;
   agreed_contact: string | null;
   testacoins_amount: number;
+  /** Horas estimadas na proposta, quando a demanda é leilão reverso ou a oferta já precifica em horas. */
+  estimated_hours?: number | null;
   terms_accepted: boolean;
   created_at: string;
   accepted_at: string | null;

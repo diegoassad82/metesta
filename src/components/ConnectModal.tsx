@@ -9,11 +9,13 @@ import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
 import { checkReciprocityGate, RECIPROCITY_ERROR_CODE } from "@/lib/reciprocity";
 import {
-  canAfford,
-  formatAgreementLabel,
-  normalizeAgreedTestacoins,
-  TESTACOIN_SUGGESTIONS,
-} from "@/lib/testacoins";
+  formatTestacoins,
+  hoursToTestacoins,
+  showcaseTestacoins,
+  TESTACOINS_PER_HOUR,
+  testacoinHint,
+} from "@/lib/pricing";
+import { canAfford, formatAgreementLabel } from "@/lib/testacoins";
 import { validateConnectionProposal } from "@/lib/validations";
 
 export function ConnectModal({
@@ -26,9 +28,7 @@ export function ConnectModal({
   const { me, posts, connections, proposeConnection, acceptTerms } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
-  const [agreedTc, setAgreedTc] = useState(() =>
-    normalizeAgreedTestacoins(post?.testacoins_amount ?? 0)
-  );
+  const [hours, setHours] = useState(2);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
@@ -60,7 +60,14 @@ export function ConnectModal({
     }
     const fd = new FormData(e.currentTarget);
     const scope_summary = scope.trim() || post.title;
-    const amount = normalizeAgreedTestacoins(fd.get("testacoins_amount") ?? agreedTc);
+    const amount =
+      post.post_type === "oferta"
+        ? showcaseTestacoins(post) ?? 0
+        : hoursToTestacoins(hours);
+    if (post.post_type === "busca" && post.reverse_auction && hours <= 0) {
+      setError("Informe as horas estimadas da proposta.");
+      return;
+    }
     const check = validateConnectionProposal({
       message: message.trim(),
       scope_summary,
@@ -85,6 +92,10 @@ export function ConnectModal({
       message: message.trim(),
       scope_summary,
       testacoins_amount: amount,
+      estimated_hours:
+        post.post_type === "oferta"
+          ? (showcaseTestacoins(post) ?? 0) / TESTACOINS_PER_HOUR
+          : hours,
     });
     if (!res.ok) {
       setError(res.error || "Não foi possível enviar.");
@@ -103,14 +114,14 @@ export function ConnectModal({
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Propor Troca / Conectar
+              Propor troca
             </p>
             <h2 className="font-display text-xl font-bold text-ink mt-1">{post.title}</h2>
             <div className="mt-2">
               <TestacoinsBadge
-                amount={agreedTc}
+                amount={post.post_type === "oferta" ? showcaseTestacoins(post) : null}
                 size="sm"
-                label="Valor acordado"
+                hint={testacoinHint(post)}
               />
             </div>
           </div>
@@ -122,9 +133,11 @@ export function ConnectModal({
         {done ? (
           <div className="space-y-4">
             <p className="text-sm text-ink/70 leading-relaxed">
-              Interesse enviado com <strong>{formatAgreementLabel(agreedTc)}</strong> registrado na
-              troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado após aceite.
-              Testacoins só movem na conclusão.
+              Interesse enviado com <strong>{formatAgreementLabel(
+                post.post_type === "oferta" ? showcaseTestacoins(post) ?? 0 : hoursToTestacoins(hours)
+              )}</strong>{" "}
+              registrados na troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado
+              após aceite. Testacoins só movem na conclusão e no OK.
             </p>
             <button type="button" className="btn-primary w-full" onClick={onClose}>
               Entendi
@@ -137,9 +150,9 @@ export function ConnectModal({
             ) : null}
             {me ? (
               <p className="text-xs text-ink/60">
-                Seu saldo: <strong>{me.testacoins_balance} TC</strong>
-                {post.post_type === "oferta" && agreedTc > 0
-                  ? ` · necessário para o acordo: ${agreedTc} TC`
+                Seu saldo: <strong>{formatTestacoins(me.testacoins_balance)}</strong>
+                {post.post_type === "oferta" && (showcaseTestacoins(post) ?? 0) > 0
+                  ? ` · custo desta oferta: ${formatTestacoins(showcaseTestacoins(post) ?? 0)}`
                   : null}
               </p>
             ) : null}
@@ -171,41 +184,35 @@ export function ConnectModal({
                 disabled={blockedByReciprocity}
               />
             </div>
-            <div>
-              <label className="label" htmlFor="testacoins_amount">
-                Valor acordado em Testacoins (registrado na plataforma)
-              </label>
-              <input
-                id="testacoins_amount"
-                name="testacoins_amount"
-                type="number"
-                min={0}
-                step={1}
-                className="field"
-                value={agreedTc}
-                onChange={(e) => setAgreedTc(normalizeAgreedTestacoins(e.target.value))}
-                disabled={blockedByReciprocity}
-              />
-              <p className="mt-1 text-[11px] text-ink/55 leading-relaxed">
-                Sugestão do post: {post.testacoins_amount || 0} TC. Vocês podem combinar outro
-                valor — o que ficar registrado aqui é o acordo da troca (não há contagem por
-                relógio).
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {TESTACOIN_SUGGESTIONS.map((s) => (
-                  <button
-                    key={s.label}
-                    type="button"
-                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 disabled:opacity-50"
-                    onClick={() => setAgreedTc(s.amount)}
-                    title={s.hint}
-                    disabled={blockedByReciprocity}
-                  >
-                    {s.label}: {s.amount} TC
-                  </button>
-                ))}
+            {post.post_type === "busca" ? (
+              <div>
+                <label className="label" htmlFor="estimated_hours">
+                  Horas estimadas da proposta
+                </label>
+                <input
+                  id="estimated_hours"
+                  name="estimated_hours"
+                  type="number"
+                  min={1}
+                  step={1}
+                  className="field"
+                  value={hours}
+                  onChange={(e) => setHours(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
+                  disabled={blockedByReciprocity}
+                />
+                <p className="mt-1 text-[11px] text-ink/55 leading-relaxed">
+                  {hoursToTestacoins(hours) > 0
+                    ? `${formatTestacoins(hoursToTestacoins(hours))} se a proposta for aceita e a troca receber OK.`
+                    : "Informe as horas do escopo."}{" "}
+                  A busca não tem preço fechado na vitrine.
+                </p>
               </div>
-            </div>
+            ) : (
+              <p className="text-[11px] text-ink/55 leading-relaxed">
+                Quem oferece já registrou as horas. O total da troca é{" "}
+                {formatTestacoins(showcaseTestacoins(post) ?? 0)}.
+              </p>
+            )}
             <TestacoinsNotice compact />
             <TermsNotice compact />
             <label className="flex items-start gap-2 text-sm text-ink/80">
@@ -231,7 +238,7 @@ export function ConnectModal({
               className="btn-primary w-full disabled:opacity-60"
               disabled={blockedByReciprocity}
             >
-              Propor Troca / Conectar
+              Propor troca
             </button>
           </form>
         )}

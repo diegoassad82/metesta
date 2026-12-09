@@ -23,9 +23,8 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
     expect(isConsumingAgreement(makePost({ post_type: "busca" }))).toBe(false);
   });
 
-  it("1) usuário com 0 entregas concluídas consegue propor e concluir o 1.º acordo", () => {
+  it("sem serviço disponível, a proposta é bloqueada já na primeira troca", () => {
     let state = createInitialLocalState();
-    // remove ofertas ativas do local user (não deve bloquear o 1.º)
     state = {
       ...state,
       posts: state.posts.map((p) =>
@@ -34,7 +33,6 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
           : p
       ),
     };
-    expect(countCompletedDeliveries(LOCAL_USER_ID, state.connections)).toBe(0);
     expect(hasActiveOfferWithTc(LOCAL_USER_ID, state.posts)).toBe(false);
 
     const target = state.posts.find((p) => p.id === "post-helena-1")!;
@@ -44,7 +42,7 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
       connections: state.connections,
       targetPost: target,
     });
-    expect(gate.ok).toBe(true);
+    expect(gate.ok).toBe(false);
 
     const proposed = createConnectionInState(state, {
       post: target,
@@ -53,27 +51,7 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
       scope_summary: "1 revisão de pitch",
       testacoins_amount: 25,
     });
-    expect(proposed.error).toBeUndefined();
-    state = proposed.state;
-
-    const accepted = transitionConnectionInState(
-      state,
-      proposed.connection!.id,
-      "aceita",
-      target.author_id,
-      "canal@demo"
-    );
-    expect(accepted.error).toBeUndefined();
-    state = accepted.state;
-
-    const done = transitionConnectionInState(
-      state,
-      proposed.connection!.id,
-      "concluida",
-      LOCAL_USER_ID
-    );
-    expect(done.error).toBeUndefined();
-    expect(countCompletedDeliveries(LOCAL_USER_ID, done.state.connections)).toBe(1);
+    expect(proposed.error).toMatch(/serviço disponível/i);
   });
 
   it("2) após 1 entrega e sem oferta ativa, bloqueia novo acordo de consumo com aviso", () => {
@@ -114,7 +92,6 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
     });
     expect(blocked.error).toMatch(/oferta ativa|Testacoins|mentoria|currículo/i);
 
-    // propor em busca (não consome TC do solicitante) continua liberado
     const busca = state.posts.find((p) => p.id === "post-diego-1")!;
     const helping = createConnectionInState(state, {
       post: busca,
@@ -123,7 +100,7 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
       scope_summary: "1 sessão remota",
       testacoins_amount: 35,
     });
-    expect(helping.error).toBeUndefined();
+    expect(helping.error).toMatch(/serviço disponível/i);
   });
 
   it("3) após cadastrar ≥1 oferta ativa, o bloqueio é liberado", () => {

@@ -10,7 +10,7 @@ export const PROFESSIONAL_GROWTH_CONTRIBUTIONS = [
 ] as const;
 
 export const RECIPROCITY_NOTICE =
-  "Após a 1.ª entrega de valor concluída, para solicitar um novo acordo que consume Testacoins você precisa ter ao menos 1 oferta/disponibilidade ativa na plataforma, com valor em TC registrado. Pode ser qualquer contribuição genuína ao crescimento de quem está na comunidade — não precisa ser um serviço técnico complexo.";
+  "Para enviar uma proposta de troca, cadastre ao menos um serviço disponível. Pode ser mentoria, revisão de currículo, validação de ideias ou outra oferta ativa.";
 
 export const RECIPROCITY_ERROR_CODE = "RECIPROCITY_REQUIRED" as const;
 
@@ -68,6 +68,18 @@ export function checkReciprocityGate(input: {
   const completedCount = countCompletedDeliveries(input.userId, input.connections);
   const hasActiveOffer = hasActiveOfferWithTc(input.userId, input.posts);
   const consumesTc = isConsumingAgreement(input.targetPost);
+
+  if (!hasActiveOffer) {
+    return {
+      ok: false,
+      code: RECIPROCITY_ERROR_CODE,
+      completedCount,
+      hasActiveOffer: false,
+      consumesTc: true,
+      error:
+        "Para enviar uma proposta de troca, cadastre ao menos um serviço disponível (oferta ativa). Vale mentoria, revisão de currículo ou validação de ideias.",
+    };
+  }
 
   if (!consumesTc) {
     return { ok: true, completedCount, hasActiveOffer, consumesTc: false };

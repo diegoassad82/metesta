@@ -91,12 +91,17 @@ interface AppContextValue {
     is_growth_contribution?: boolean;
     dynamic_kind?: import("@/lib/types").DynamicKind;
     available_now?: boolean;
+    estimated_hours?: number | null;
+    urgent_window?: boolean;
+    urgent_window_hours?: number | null;
+    reverse_auction?: boolean;
   }) => { ok: boolean; error?: string };
   proposeConnection: (input: {
     post: Post;
     message: string;
     scope_summary: string;
     testacoins_amount?: number;
+    estimated_hours?: number | null;
   }) => { ok: boolean; error?: string };
   updateConnectionStatus: (
     id: string,
@@ -265,6 +270,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       is_growth_contribution?: boolean;
       dynamic_kind?: import("@/lib/types").DynamicKind;
       available_now?: boolean;
+      estimated_hours?: number | null;
+      urgent_window?: boolean;
+      urgent_window_hours?: number | null;
+      reverse_auction?: boolean;
     }) => {
       let ok = false;
       let error: string | undefined;
@@ -295,6 +304,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       message: string;
       scope_summary: string;
       testacoins_amount?: number;
+      estimated_hours?: number | null;
     }) => {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
       let error: string | undefined;
@@ -306,6 +316,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           message: input.message,
           scope_summary: input.scope_summary,
           testacoins_amount: input.testacoins_amount,
+          estimated_hours: input.estimated_hours,
         });
         if (res.error) {
           error = res.error;

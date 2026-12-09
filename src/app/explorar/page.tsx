@@ -29,6 +29,8 @@ export default function ExplorarPage() {
   const [growthOnly, setGrowthOnly] = useState(false);
   const [dynamicKind, setDynamicKind] = useState<"todos" | DynamicKind>("todos");
   const [availableNowOnly, setAvailableNowOnly] = useState(false);
+  const [urgentOnly, setUrgentOnly] = useState(false);
+  const [reverseAuctionOnly, setReverseAuctionOnly] = useState(false);
   const [selected, setSelected] = useState<Post | null>(null);
 
   const feed = useMemo(
@@ -41,8 +43,10 @@ export default function ExplorarPage() {
         growthOnly,
         dynamicKind,
         availableNowOnly,
+        urgentOnly,
+        reverseAuctionOnly,
       }),
-    [posts, q, type, format, tag, growthOnly, dynamicKind, availableNowOnly]
+    [posts, q, type, format, tag, growthOnly, dynamicKind, availableNowOnly, urgentOnly, reverseAuctionOnly]
   );
 
   const myPosts = useMemo(
@@ -231,6 +235,30 @@ export default function ExplorarPage() {
                   aria-pressed={availableNowOnly}
                 >
                   Disponíveis agora
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUrgentOnly((v) => !v)}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                    urgentOnly
+                      ? "border-amber-500 bg-amber-50 text-amber-950"
+                      : "border-ink/10 bg-white text-ink/70 hover:border-amber-200"
+                  }`}
+                  aria-pressed={urgentOnly}
+                >
+                  Janela urgente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReverseAuctionOnly((v) => !v)}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                    reverseAuctionOnly
+                      ? "border-ink bg-ink text-white"
+                      : "border-ink/10 bg-white text-ink/70 hover:border-ink/30"
+                  }`}
+                  aria-pressed={reverseAuctionOnly}
+                >
+                  Leilão reverso
                 </button>
                 <p className="basis-full mt-1 text-[11px] text-ink/50">
                   Mentoria, revisões, validação de ideias e agentes — no mesmo feed das demais

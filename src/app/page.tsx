@@ -233,11 +233,11 @@ export default function HomePage() {
               ["A Iniciativa", "Você publica o que sabe fazer ou o projeto que deseja validar."],
               [
                 "Acordo Sem Compromisso",
-                "As partes combinam escopo curto e o valor em Testacoins (TC) registrado na plataforma — sem horas por relógio. Contato só após aceite.",
+                "Quem oferece registra horas, convertidas em Testacoins. Quem busca compara propostas e consolida o total no OK da conclusão. Contato só após aceite.",
               ],
               [
                 "Avaliações e Gratificações",
-                "Na conclusão, liquidam-se os TC acordados. Avaliação no perfil e gratificação financeira voluntária (separada), se fizer sentido.",
+                "Na conclusão, liquidam-se os Testacoins registrados. Avaliação no perfil e gratificação financeira voluntária, se fizer sentido.",
               ],
               [
                 "Convite / Contratação",

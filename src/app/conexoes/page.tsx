@@ -4,9 +4,52 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ReviewModal } from "@/components/ReviewModal";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { formatTestacoins } from "@/lib/pricing";
 import { EXCHANGE_SIDE_LABEL, exchangeSideOnConnection, visibleAgreedContact } from "@/lib/access";
 import { useApp } from "@/lib/app-store";
 import type { Connection } from "@/lib/types";
+
+function AuctionCompare({
+  connections,
+  ownerId,
+}: {
+  connections: Connection[];
+  ownerId: string;
+}) {
+  const groups = new Map<string, Connection[]>();
+  for (const connection of connections) {
+    if (connection.owner_id !== ownerId || connection.status !== "pendente") continue;
+    if (!connection.post?.reverse_auction) continue;
+    const list = groups.get(connection.post_id) || [];
+    list.push(connection);
+    groups.set(connection.post_id, list);
+  }
+  if (!groups.size) return null;
+  return (
+    <section className="mb-6 space-y-3" aria-label="Leilão reverso">
+      <h2 className="font-display text-lg font-bold">Leilão reverso</h2>
+      {[...groups.entries()].map(([postId, items]) => {
+        const ranked = [...items].sort(
+          (a, b) => (a.estimated_hours ?? 999) - (b.estimated_hours ?? 999)
+        );
+        return (
+          <article key={postId} className="rounded-2xl border border-ink/10 bg-white p-4">
+            <p className="text-sm font-semibold">{ranked[0]?.post?.title}</p>
+            <ol className="mt-2 space-y-1 text-sm text-ink/70">
+              {ranked.map((item, index) => (
+                <li key={item.id}>
+                  {index + 1}. {item.requester?.full_name || "Proposta"} ·{" "}
+                  {item.estimated_hours ?? "—"} h · {formatTestacoins(item.testacoins_amount)} ·{" "}
+                  {item.scope_summary}
+                </li>
+              ))}
+            </ol>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
 
 type Panel = "recebidas" | "enviadas" | "andamento" | "concluidas";
 
@@ -70,8 +113,8 @@ export default function ConexoesPage() {
           Minhas Conexões
         </h1>
         <p className="text-sm text-ink/60 mb-6 leading-relaxed">
-          Recebidas, enviadas, em andamento e concluídas — com o valor acordado em TC. Contato só
-          após aceite. Pessoas reais, sem bots.
+          Recebidas, enviadas, em andamento e concluídas — com o valor acordado em Testacoins.
+          Contato só após aceite. Pessoas reais, sem bots.
         </p>
 
         <div className="flex flex-wrap gap-2 mb-6">
@@ -88,6 +131,10 @@ export default function ConexoesPage() {
             </button>
           ))}
         </div>
+
+        {me ? (
+          <AuctionCompare connections={mine} ownerId={me.id} />
+        ) : null}
 
         {flash ? (
           <p className="mb-4 text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
@@ -143,8 +190,15 @@ export default function ConexoesPage() {
                     <TestacoinsBadge
                       amount={c.testacoins_amount}
                       size="sm"
-                      label="Valor acordado"
+                      hint={
+                        c.post?.post_type === "busca"
+                          ? "Proposta em horas. Os Testacoins entram no OK da conclusão."
+                          : "Custo ou rendimento registrado. Move só na conclusão."
+                      }
                     />
+                    {c.estimated_hours ? (
+                      <span className="text-[11px] text-ink/55">{c.estimated_hours} h registradas</span>
+                    ) : null}
                     {c.status === "pendente" ? (
                       <span className="text-[11px] font-semibold text-amber-900">
                         Confirme este acordo antes de aceitar

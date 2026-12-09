@@ -26,7 +26,7 @@ describe("Perfil & Carteira", () => {
     renderWithApp(<CarteiraPage />);
     expect(await screen.findByText(/Perfil & Carteira/i)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Carteira de Testacoins/i })).toBeInTheDocument();
-    expect(screen.getByText(/Saldo 120 TC/i)).toBeInTheDocument();
+    expect(screen.getByText(/120 Testacoins/i)).toBeInTheDocument();
     expect(screen.getByText(/3 avaliações/i)).toBeInTheDocument();
     expect(screen.getByText(/Sem movimentações ainda/i)).toBeInTheDocument();
   });

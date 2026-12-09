@@ -26,6 +26,7 @@ import type {
 } from "@/lib/types";
 import { applyConnectionTransition } from "@/lib/connections";
 import { checkReciprocityGate } from "@/lib/reciprocity";
+import { hoursToTestacoins, TESTACOINS_PER_HOUR } from "@/lib/pricing";
 import {
   canAfford,
   normalizeAgreedTestacoins,
@@ -62,6 +63,10 @@ export function createPostInState(
     is_growth_contribution?: boolean;
     dynamic_kind?: DynamicKind;
     available_now?: boolean;
+    estimated_hours?: number | null;
+    urgent_window?: boolean;
+    urgent_window_hours?: number | null;
+    reverse_auction?: boolean;
   }
 ): AppDataState {
   const author = state.profiles.find((p) => p.id === authorId);
@@ -84,7 +89,25 @@ export function createPostInState(
     availability: input.availability || null,
     city: input.city || null,
     state_uf: input.state_uf || null,
-    testacoins_amount: normalizeAgreedTestacoins(input.testacoins_amount),
+    testacoins_amount:
+      input.post_type === "busca"
+        ? 0
+        : input.estimated_hours != null
+          ? hoursToTestacoins(input.estimated_hours)
+          : normalizeAgreedTestacoins(input.testacoins_amount),
+    estimated_hours:
+      input.post_type === "oferta"
+        ? input.estimated_hours ??
+          (normalizeAgreedTestacoins(input.testacoins_amount) > 0
+            ? normalizeAgreedTestacoins(input.testacoins_amount) / TESTACOINS_PER_HOUR
+            : null)
+        : null,
+    urgent_window: Boolean(input.urgent_window),
+    urgent_window_hours:
+      input.urgent_window && input.urgent_window_hours
+        ? Math.max(1, Math.floor(input.urgent_window_hours))
+        : null,
+    reverse_auction: input.post_type === "busca" ? Boolean(input.reverse_auction) : false,
     validation_what_to_test: input.validation_what_to_test?.trim() || null,
     validation_where_fails: input.validation_where_fails?.trim() || null,
     validation_expected_return: input.validation_expected_return?.trim() || null,
@@ -148,6 +171,7 @@ export function createConnectionInState(
     message: string;
     scope_summary: string;
     testacoins_amount?: number;
+    estimated_hours?: number | null;
   }
 ): { state: AppDataState; error?: string; connection?: Connection } {
   const requester = state.profiles.find((p) => p.id === input.requesterId);
@@ -190,6 +214,9 @@ export function createConnectionInState(
     scope_summary: input.scope_summary,
     agreed_contact: null,
     testacoins_amount: amount,
+    estimated_hours:
+      input.estimated_hours ??
+      (input.post.post_type === "oferta" && amount > 0 ? amount / TESTACOINS_PER_HOUR : null),
     terms_accepted: true,
     created_at: new Date().toISOString(),
     accepted_at: null,
