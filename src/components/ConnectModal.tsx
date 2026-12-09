@@ -1,0 +1,241 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Post } from "@/lib/types";
+import { ReciprocityNotice } from "@/components/ReciprocityNotice";
+import { TermsNotice } from "@/components/TermsNotice";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { TestacoinsNotice } from "@/components/TestacoinsNotice";
+import { useApp } from "@/lib/app-store";
+import { checkReciprocityGate, RECIPROCITY_ERROR_CODE } from "@/lib/reciprocity";
+import {
+  canAfford,
+  formatAgreementLabel,
+  normalizeAgreedTestacoins,
+  TESTACOIN_SUGGESTIONS,
+} from "@/lib/testacoins";
+import { validateConnectionProposal } from "@/lib/validations";
+
+export function ConnectModal({
+  post,
+  onClose,
+}: {
+  post: Post | null;
+  onClose: () => void;
+}) {
+  const { me, posts, connections, proposeConnection, acceptTerms } = useApp();
+  const [message, setMessage] = useState("");
+  const [scope, setScope] = useState("");
+  const [agreedTc, setAgreedTc] = useState(() =>
+    normalizeAgreedTestacoins(post?.testacoins_amount ?? 0)
+  );
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  const reciprocity = useMemo(() => {
+    if (!me || !post) return null;
+    return checkReciprocityGate({
+      userId: me.id,
+      posts,
+      connections,
+      targetPost: post,
+    });
+  }, [me, post, posts, connections]);
+
+  if (!post) return null;
+
+  const blockedByReciprocity = reciprocity !== null && !reciprocity.ok;
+
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    if (!post) return;
+    if (!me) {
+      setError("Entre na conta para propor conexão.");
+      return;
+    }
+    if (blockedByReciprocity) {
+      setError(reciprocity.error);
+      return;
+    }
+    const fd = new FormData(e.currentTarget);
+    const scope_summary = scope.trim() || post.title;
+    const amount = normalizeAgreedTestacoins(fd.get("testacoins_amount") ?? agreedTc);
+    const check = validateConnectionProposal({
+      message: message.trim(),
+      scope_summary,
+      termsAccepted: fd.get("terms") === "on",
+    });
+    if (!check.ok) {
+      setError(check.error);
+      return;
+    }
+
+    if (post.post_type === "oferta" && amount > 0) {
+      const afford = canAfford(me.testacoins_balance, amount);
+      if (!afford.ok) {
+        setError(afford.error);
+        return;
+      }
+    }
+
+    if (!me.terms_accepted_at) acceptTerms();
+    const res = proposeConnection({
+      post,
+      message: message.trim(),
+      scope_summary,
+      testacoins_amount: amount,
+    });
+    if (!res.ok) {
+      setError(res.error || "Não foi possível enviar.");
+      return;
+    }
+    setDone(true);
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise"
+      >
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Propor Troca / Conectar
+            </p>
+            <h2 className="font-display text-xl font-bold text-ink mt-1">{post.title}</h2>
+            <div className="mt-2">
+              <TestacoinsBadge
+                amount={agreedTc}
+                size="sm"
+                label="Valor acordado"
+              />
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="btn-ghost text-sm px-2 py-1">
+            Fechar
+          </button>
+        </div>
+
+        {done ? (
+          <div className="space-y-4">
+            <p className="text-sm text-ink/70 leading-relaxed">
+              Interesse enviado com <strong>{formatAgreementLabel(agreedTc)}</strong> registrado na
+              troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado após aceite.
+              Testacoins só movem na conclusão.
+            </p>
+            <button type="button" className="btn-primary w-full" onClick={onClose}>
+              Entendi
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-4">
+            {blockedByReciprocity ? (
+              <ReciprocityNotice compact />
+            ) : null}
+            {me ? (
+              <p className="text-xs text-ink/60">
+                Seu saldo: <strong>{me.testacoins_balance} TC</strong>
+                {post.post_type === "oferta" && agreedTc > 0
+                  ? ` · necessário para o acordo: ${agreedTc} TC`
+                  : null}
+              </p>
+            ) : null}
+            <div>
+              <label className="label" htmlFor="msg">
+                Mensagem inicial
+              </label>
+              <textarea
+                id="msg"
+                required
+                rows={3}
+                className="field"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Como você pode ajudar / o que espera da troca"
+                disabled={blockedByReciprocity}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="scope">
+                Resumo de escopo combinado
+              </label>
+              <input
+                id="scope"
+                className="field"
+                value={scope}
+                onChange={(e) => setScope(e.target.value)}
+                placeholder="Ex.: 1 sessão de teste + feedback em 48h"
+                disabled={blockedByReciprocity}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="testacoins_amount">
+                Valor acordado em Testacoins (registrado na plataforma)
+              </label>
+              <input
+                id="testacoins_amount"
+                name="testacoins_amount"
+                type="number"
+                min={0}
+                step={1}
+                className="field"
+                value={agreedTc}
+                onChange={(e) => setAgreedTc(normalizeAgreedTestacoins(e.target.value))}
+                disabled={blockedByReciprocity}
+              />
+              <p className="mt-1 text-[11px] text-ink/55 leading-relaxed">
+                Sugestão do post: {post.testacoins_amount || 0} TC. Vocês podem combinar outro
+                valor — o que ficar registrado aqui é o acordo da troca (não há contagem por
+                relógio).
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {TESTACOIN_SUGGESTIONS.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 disabled:opacity-50"
+                    onClick={() => setAgreedTc(s.amount)}
+                    title={s.hint}
+                    disabled={blockedByReciprocity}
+                  >
+                    {s.label}: {s.amount} TC
+                  </button>
+                ))}
+              </div>
+            </div>
+            <TestacoinsNotice compact />
+            <TermsNotice compact />
+            <label className="flex items-start gap-2 text-sm text-ink/80">
+              <input
+                type="checkbox"
+                name="terms"
+                className="mt-1"
+                disabled={blockedByReciprocity}
+              />
+              <span>
+                Aceito troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
+                obrigatória e sem compartilhar dados sensíveis/sigilosos. Gratificação financeira,
+                se houver, é voluntária e separada dos Testacoins.
+              </span>
+            </label>
+            {error ? (
+              <p className="text-sm font-semibold text-red-700" data-error-code={RECIPROCITY_ERROR_CODE}>
+                {error}
+              </p>
+            ) : null}
+            <button
+              type="submit"
+              className="btn-primary w-full disabled:opacity-60"
+              disabled={blockedByReciprocity}
+            >
+              Propor Troca / Conectar
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

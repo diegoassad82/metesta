@@ -1,0 +1,244 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ReviewModal } from "@/components/ReviewModal";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { useApp } from "@/lib/app-store";
+import type { Connection } from "@/lib/types";
+
+type Panel = "recebidas" | "enviadas" | "andamento" | "concluidas";
+
+const tabs: { id: Panel; label: string }[] = [
+  { id: "recebidas", label: "Recebidas" },
+  { id: "enviadas", label: "Enviadas" },
+  { id: "andamento", label: "Em Andamento" },
+  { id: "concluidas", label: "Concluídas" },
+];
+
+export default function ConexoesPage() {
+  const { me, connections, updateConnectionStatus, reviews } = useApp();
+  const [filter, setFilter] = useState<Panel>("recebidas");
+  const [reviewTarget, setReviewTarget] = useState<Connection | null>(null);
+  const [flash, setFlash] = useState("");
+
+  const mine = useMemo(() => {
+    if (!me) return [];
+    return connections.filter(
+      (c) => c.requester_id === me.id || c.owner_id === me.id
+    );
+  }, [connections, me]);
+
+  const list = useMemo(() => {
+    if (!me) return [];
+    switch (filter) {
+      case "recebidas":
+        return mine.filter((c) => c.owner_id === me.id && c.status === "pendente");
+      case "enviadas":
+        return mine.filter((c) => c.requester_id === me.id && c.status === "pendente");
+      case "andamento":
+        return mine.filter((c) => c.status === "aceita");
+      case "concluidas":
+        return mine.filter((c) => c.status === "concluida");
+      default:
+        return mine;
+    }
+  }, [mine, filter, me]);
+
+  if (!me) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+        <h1 className="font-display text-2xl font-bold mb-3">Minhas Conexões</h1>
+        <p className="text-ink/60 mb-6">Entre para ver propostas e trocas com pessoas reais.</p>
+        <Link href="/entrar" className="btn-primary">
+          Entrar
+        </Link>
+      </div>
+    );
+  }
+
+  function act(id: string, status: "aceita" | "recusada" | "cancelada" | "concluida") {
+    const res = updateConnectionStatus(id, status);
+    setFlash(res.ok ? "Atualizado." : res.error || "Não foi possível atualizar.");
+  }
+
+  return (
+    <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10">
+      <div className="max-w-3xl mx-auto">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
+          Minhas Conexões
+        </h1>
+        <p className="text-sm text-ink/60 mb-6 leading-relaxed">
+          Recebidas, enviadas, em andamento e concluídas — com o valor acordado em TC. Contato só
+          após aceite. Pessoas reais, sem bots.
+        </p>
+
+        <div className="flex flex-wrap gap-2 mb-6">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setFilter(t.id)}
+              className={`rounded-xl px-3 py-2 text-sm font-bold ${
+                filter === t.id ? "bg-ink text-white" : "bg-white border border-ink/10"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {flash ? (
+          <p className="mb-4 text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+            {flash}
+          </p>
+        ) : null}
+
+        <div className="space-y-4">
+          {list.map((c) => {
+            const iAmOwner = c.owner_id === me.id;
+            const other = iAmOwner ? c.requester : c.owner;
+            const alreadyReviewed = reviews.some(
+              (r) => r.connection_id === c.id && r.reviewer_id === me.id
+            );
+            const showContact = c.status === "aceita" || c.status === "concluida";
+
+            return (
+              <article
+                key={c.id}
+                className="rounded-2xl border border-ink/10 bg-white p-5 shadow-sm"
+              >
+                <div className="mb-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    {c.status}
+                  </p>
+                  <h2 className="font-display text-lg font-bold mt-1">
+                    {c.post?.title || "Oportunidade"}
+                  </h2>
+                  <p className="text-sm text-ink/60">
+                    Com{" "}
+                    {other ? (
+                      <Link
+                        href={`/perfil/${other.id}`}
+                        className="font-semibold text-ink hover:text-emerald-700"
+                      >
+                        {other.full_name}
+                      </Link>
+                    ) : (
+                      "parceiro"
+                    )}{" "}
+                    · você é {iAmOwner ? "dono do post" : "solicitante"}
+                  </p>
+                </div>
+                <p className="text-sm text-ink/70 mb-2">
+                  <strong>Mensagem:</strong> {c.message}
+                </p>
+                <p className="text-sm text-ink/70 mb-2">
+                  <strong>Escopo:</strong> {c.scope_summary}
+                </p>
+                <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TestacoinsBadge
+                      amount={c.testacoins_amount}
+                      size="sm"
+                      label="Valor acordado"
+                    />
+                    {c.status === "pendente" ? (
+                      <span className="text-[11px] font-semibold text-amber-900">
+                        Confirme este acordo antes de aceitar
+                      </span>
+                    ) : null}
+                    {c.status === "aceita" ? (
+                      <span className="text-[11px] font-semibold text-amber-900">
+                        Será liquidado ao concluir
+                      </span>
+                    ) : null}
+                    {c.status === "concluida" ? (
+                      <span className="text-[11px] font-semibold text-emerald-800">
+                        Acordo liquidado no extrato
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-[11px] text-ink/55 mt-1 leading-relaxed">
+                    Valor combinado e registrado na plataforma (não por horas de relógio). Só
+                    credita/debita na conclusão. Gratificação financeira voluntária é opção
+                    separada na avaliação.
+                  </p>
+                </div>
+                {showContact ? (
+                  <p className="text-sm rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-emerald-950 mb-3">
+                    <strong>Canal de contato:</strong>{" "}
+                    {c.agreed_contact || "Combinar entre as partes"}
+                  </p>
+                ) : (
+                  <p className="text-xs text-ink/50 mb-3">
+                    Contato oculto até o aceite da conexão.
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {iAmOwner && c.status === "pendente" ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-primary text-sm py-2"
+                        onClick={() => act(c.id, "aceita")}
+                      >
+                        Aceitar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary text-sm py-2"
+                        onClick={() => act(c.id, "recusada")}
+                      >
+                        Recusar
+                      </button>
+                    </>
+                  ) : null}
+                  {!iAmOwner && c.status === "pendente" ? (
+                    <button
+                      type="button"
+                      className="btn-secondary text-sm py-2"
+                      onClick={() => act(c.id, "cancelada")}
+                    >
+                      Cancelar proposta
+                    </button>
+                  ) : null}
+                  {c.status === "aceita" ? (
+                    <button
+                      type="button"
+                      className="btn-secondary text-sm py-2"
+                      onClick={() => act(c.id, "concluida")}
+                    >
+                      Marcar como concluída
+                    </button>
+                  ) : null}
+                  {c.status === "concluida" && !alreadyReviewed ? (
+                    <button
+                      type="button"
+                      className="btn-primary text-sm py-2"
+                      onClick={() => setReviewTarget(c)}
+                    >
+                      Avaliar troca
+                    </button>
+                  ) : null}
+                  {alreadyReviewed ? (
+                    <span className="text-xs font-semibold text-emerald-700 self-center">
+                      Avaliação enviada
+                    </span>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {!list.length ? (
+          <p className="text-center text-ink/50 py-16">Nenhuma conexão neste painel.</p>
+        ) : null}
+      </div>
+
+      <ReviewModal connection={reviewTarget} onClose={() => setReviewTarget(null)} />
+    </div>
+  );
+}
