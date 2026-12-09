@@ -8,6 +8,7 @@ import type {
   Review,
 } from "@/lib/types";
 import { applyConnectionTransition } from "@/lib/connections";
+import { checkReciprocityGate } from "@/lib/reciprocity";
 import {
   canAfford,
   normalizeAgreedTestacoins,
@@ -101,6 +102,17 @@ export function createConnectionInState(
   const amount = normalizeAgreedTestacoins(
     input.testacoins_amount ?? input.post.testacoins_amount ?? 0
   );
+
+  // Reciprocidade: após 1.ª entrega concluída, exigimos oferta ativa antes de consumir TC
+  const reciprocity = checkReciprocityGate({
+    userId: input.requesterId,
+    posts: state.posts,
+    connections: state.connections,
+    targetPost: input.post,
+  });
+  if (!reciprocity.ok) {
+    return { state, error: reciprocity.error };
+  }
 
   // Aviso/bloqueio antecipado: quem resgata oferta precisa ter saldo
   if (input.post.post_type === "oferta" && amount > 0) {

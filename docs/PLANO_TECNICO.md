@@ -88,6 +88,12 @@ Exibe **motivo do match** junto ao score.
 5. Propor conexão com **valor acordado em TC** → **Minhas Conexões** → aceite revela contato
 6. Concluir → liquidação de TC + avaliação + gratificação voluntária / interesse em emprego-parceria
 
+## Reciprocidade (após a 1.ª entrega)
+- 1.º acordo/entrega: sem bloqueio prévio.
+- Após ≥1 `connection` concluída: para **iniciar acordo que consome TC** (resgatar `oferta` alheia), exigir ≥1 post ativo `oferta` com TC registrado.
+- Oferta pode ser contribuição ao crescimento (mentoria, currículo/portfólio/pitch, feedback de mercado, validação de ideias).
+- Gate em `src/lib/reciprocity.ts` + SQL helper/trigger em `supabase/migrations/003_reciprocity.sql` (execução manual).
+
 ## Ordem de implementação
 1. Schema SQL + RLS
 2. Shell Next.js + design tokens da marca

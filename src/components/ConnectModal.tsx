@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Post } from "@/lib/types";
+import { ReciprocityNotice } from "@/components/ReciprocityNotice";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { checkReciprocityGate, RECIPROCITY_ERROR_CODE } from "@/lib/reciprocity";
 import {
   canAfford,
   formatAgreementLabel,
@@ -21,7 +23,7 @@ export function ConnectModal({
   post: Post | null;
   onClose: () => void;
 }) {
-  const { me, proposeConnection, acceptTerms } = useApp();
+  const { me, posts, connections, proposeConnection, acceptTerms } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
   const [agreedTc, setAgreedTc] = useState(() =>
@@ -30,7 +32,19 @@ export function ConnectModal({
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
+  const reciprocity = useMemo(() => {
+    if (!me || !post) return null;
+    return checkReciprocityGate({
+      userId: me.id,
+      posts,
+      connections,
+      targetPost: post,
+    });
+  }, [me, post, posts, connections]);
+
   if (!post) return null;
+
+  const blockedByReciprocity = reciprocity !== null && !reciprocity.ok;
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,6 +52,10 @@ export function ConnectModal({
     if (!post) return;
     if (!me) {
       setError("Entre na conta para propor conexão.");
+      return;
+    }
+    if (blockedByReciprocity) {
+      setError(reciprocity.error);
       return;
     }
     const fd = new FormData(e.currentTarget);
@@ -114,6 +132,9 @@ export function ConnectModal({
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
+            {blockedByReciprocity ? (
+              <ReciprocityNotice compact />
+            ) : null}
             {me ? (
               <p className="text-xs text-ink/60">
                 Seu saldo: <strong>{me.testacoins_balance} TC</strong>
@@ -134,6 +155,7 @@ export function ConnectModal({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Como você pode ajudar / o que espera da troca"
+                disabled={blockedByReciprocity}
               />
             </div>
             <div>
@@ -146,6 +168,7 @@ export function ConnectModal({
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
                 placeholder="Ex.: 1 sessão de teste + feedback em 48h"
+                disabled={blockedByReciprocity}
               />
             </div>
             <div>
@@ -161,6 +184,7 @@ export function ConnectModal({
                 className="field"
                 value={agreedTc}
                 onChange={(e) => setAgreedTc(normalizeAgreedTestacoins(e.target.value))}
+                disabled={blockedByReciprocity}
               />
               <p className="mt-1 text-[11px] text-ink/55 leading-relaxed">
                 Sugestão do post: {post.testacoins_amount || 0} TC. Vocês podem combinar outro
@@ -172,9 +196,10 @@ export function ConnectModal({
                   <button
                     key={s.label}
                     type="button"
-                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900"
+                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 disabled:opacity-50"
                     onClick={() => setAgreedTc(s.amount)}
                     title={s.hint}
+                    disabled={blockedByReciprocity}
                   >
                     {s.label}: {s.amount} TC
                   </button>
@@ -184,15 +209,28 @@ export function ConnectModal({
             <TestacoinsNotice compact />
             <TermsNotice compact />
             <label className="flex items-start gap-2 text-sm text-ink/80">
-              <input type="checkbox" name="terms" className="mt-1" />
+              <input
+                type="checkbox"
+                name="terms"
+                className="mt-1"
+                disabled={blockedByReciprocity}
+              />
               <span>
                 Aceito troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
                 obrigatória e sem compartilhar dados sensíveis/sigilosos. Gratificação financeira,
                 se houver, é voluntária e separada dos Testacoins.
               </span>
             </label>
-            {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
-            <button type="submit" className="btn-primary w-full">
+            {error ? (
+              <p className="text-sm font-semibold text-red-700" data-error-code={RECIPROCITY_ERROR_CODE}>
+                {error}
+              </p>
+            ) : null}
+            <button
+              type="submit"
+              className="btn-primary w-full disabled:opacity-60"
+              disabled={blockedByReciprocity}
+            >
               Propor Troca / Conectar
             </button>
           </form>

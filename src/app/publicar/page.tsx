@@ -1,24 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import {
+  PROFESSIONAL_GROWTH_CONTRIBUTIONS,
+  RECIPROCITY_NOTICE,
+} from "@/lib/reciprocity";
 import { TESTACOIN_SUGGESTIONS } from "@/lib/testacoins";
 import { validatePostForm } from "@/lib/validations";
 import type { FormatType, PostType } from "@/lib/types";
 
 export default function PublicarPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-lg mx-auto px-4 py-16 text-center text-ink/50">
+          Carregando…
+        </div>
+      }
+    >
+      <PublicarForm />
+    </Suspense>
+  );
+}
+
+function PublicarForm() {
   const { me, createPost, acceptTerms } = useApp();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [postType, setPostType] = useState<PostType>("oferta");
   const [format, setFormat] = useState<FormatType>("remoto");
   const [tags, setTags] = useState<string[]>([]);
   const [testacoins, setTestacoins] = useState(25);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const tipo = searchParams.get("tipo");
+    if (tipo === "oferta" || tipo === "busca") setPostType(tipo);
+  }, [searchParams]);
 
   if (!me) {
     return (
@@ -80,11 +104,22 @@ export default function PublicarPage() {
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
           Cadastrar oportunidade
         </h1>
-        <p className="text-ink/60 text-sm mb-8 leading-relaxed">
+        <p className="text-ink/60 text-sm mb-6 leading-relaxed">
           Alternar entre <strong>Oferecer</strong> e <strong>Procurar / Validar</strong>. Sem nicho
           fixo — título, escopo, tags livres, modalidade, prazo e valor sugerido em Testacoins.
           Pessoas reais conectando com pessoas reais.
         </p>
+
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-950 leading-relaxed">
+          <p className="font-bold mb-1">Oferta = contribuição ao crescimento da comunidade</p>
+          <p className="mb-2 text-[13px]">{RECIPROCITY_NOTICE}</p>
+          <p className="text-[12px] font-semibold mb-1">Exemplos (não precisa ser serviço técnico complexo):</p>
+          <ul className="text-[12px] list-disc pl-4 space-y-0.5">
+            {PROFESSIONAL_GROWTH_CONTRIBUTIONS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
 
         <form
           onSubmit={onSubmit}
@@ -114,6 +149,14 @@ export default function PublicarPage() {
               ))}
             </div>
           </fieldset>
+
+          {postType === "oferta" ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 leading-snug">
+              Sua oferta pode ser mentoria, revisão de currículo/portfólio/pitch, feedback de mercado
+              ou validação de ideias — com valor em Testacoins registrado. Isso libera novos acordos
+              de consumo após a 1.ª entrega concluída.
+            </div>
+          ) : null}
 
           <div>
             <label className="label" htmlFor="title">

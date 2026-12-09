@@ -13,6 +13,9 @@ Slogan: *Aqui você faz o seu talento brilhar.*
 
 Também: auth/perfil (demo local ou Supabase), repositório localStorage com fallback Supabase.
 
+### Reciprocidade após a 1.ª entrega
+O 1.º acordo conclui normalmente. Depois disso, para **solicitar um novo acordo que consuma Testacoins** (resgatar oferta), é preciso ter **≥1 oferta ativa** com valor em TC — pode ser mentoria, revisão de currículo/portfólio/pitch, feedback de mercado ou validação de ideias.
+
 ## Stack
 
 Next.js 15 · TypeScript · Tailwind · Supabase (Auth + Postgres + RLS) · Vercel
