@@ -7,6 +7,8 @@ import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { DYNAMIC_KIND_LABELS, type DynamicKind } from "@/lib/dynamics";
+import { FEATURED_SHORTCUTS, PUBLISH_EXAMPLES } from "@/lib/focus-areas";
 import {
   PROFESSIONAL_GROWTH_CONTRIBUTIONS,
   RECIPROCITY_NOTICE,
@@ -41,11 +43,17 @@ function PublicarForm() {
   const [whereFails, setWhereFails] = useState("");
   const [expectedReturn, setExpectedReturn] = useState("");
   const [growthContribution, setGrowthContribution] = useState(false);
+  const [dynamicKind, setDynamicKind] = useState<DynamicKind>("padrao");
+  const [availableNow, setAvailableNow] = useState(false);
+  const [title, setTitle] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     const tipo = searchParams.get("tipo");
     if (tipo === "oferta" || tipo === "busca") setPostType(tipo);
+    const tag = searchParams.get("tag");
+    if (tag && !tags.includes(tag)) setTags((prev) => [...prev, tag].slice(0, 8));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seed from URL once on mount params
   }, [searchParams]);
 
   if (!me) {
@@ -65,11 +73,11 @@ function PublicarForm() {
     setError("");
     if (!me) return;
     const fd = new FormData(e.currentTarget);
-    const title = String(fd.get("title") || "").trim();
+    const nextTitle = String(fd.get("title") || title || "").trim();
     const description = String(fd.get("description") || "").trim();
     const amount = Math.max(0, Math.floor(Number(fd.get("testacoins_amount") || testacoins) || 0));
     const check = validatePostForm({
-      title,
+      title: nextTitle,
       description,
       post_type: postType,
       format,
@@ -82,7 +90,7 @@ function PublicarForm() {
     if (!me.terms_accepted_at) acceptTerms();
 
     createPost({
-      title,
+      title: nextTitle,
       post_type: postType,
       category: String(fd.get("category") || "").trim(),
       tags,
@@ -99,6 +107,8 @@ function PublicarForm() {
       validation_where_fails: whereFails.trim() || null,
       validation_expected_return: expectedReturn.trim() || null,
       is_growth_contribution: postType === "oferta" ? growthContribution : false,
+      dynamic_kind: dynamicKind,
+      available_now: availableNow,
     });
     router.push("/explorar");
   }
@@ -115,8 +125,51 @@ function PublicarForm() {
         <p className="text-ink/60 text-sm mb-6 leading-relaxed">
           Alternar entre <strong>Oferecer</strong> e <strong>Procurar / Validar</strong>. Sem nicho
           fixo — título, escopo, tags livres, modalidade, prazo e valor sugerido em Testacoins.
-          Pessoas reais conectando com pessoas reais.
+          Destaque para validação de ideias e ajuda com agentes, ao lado de design, planilhas e
+          mentoria.
         </p>
+
+        <div className="mb-5" aria-label="Sugestões rápidas">
+          <p className="text-xs font-bold uppercase tracking-wider text-ink/50 mb-2">
+            Exemplos e atalhos
+          </p>
+          <div className="flex flex-wrap gap-2 mb-2">
+            {FEATURED_SHORTCUTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                title={s.hint}
+                onClick={() => {
+                  if (!tags.includes(s.tag)) setTags((prev) => [...prev, s.tag].slice(0, 8));
+                }}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition ${
+                  s.highlight
+                    ? "border-amber-300 bg-amber-50 text-amber-950"
+                    : "border-ink/10 bg-white text-ink/70"
+                }`}
+              >
+                + {s.label}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-1.5">
+            {PUBLISH_EXAMPLES.map((ex) => (
+              <button
+                key={ex.title}
+                type="button"
+                className="block w-full text-left rounded-xl border border-ink/10 bg-white px-3 py-2 text-[12px] text-ink/75 hover:border-emerald-300 hover:bg-emerald-50/40 transition"
+                onClick={() => {
+                  setPostType(ex.post_type);
+                  setTitle(ex.title);
+                  setTags(ex.tags.slice(0, 8));
+                }}
+              >
+                <span className="font-semibold text-ink">{ex.title}</span>
+                <span className="text-ink/45"> · {ex.tags.join(", ")}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-950 leading-relaxed">
           <p className="font-bold mb-1">Oferta = contribuição ao crescimento da comunidade</p>
@@ -170,7 +223,15 @@ function PublicarForm() {
             <label className="label" htmlFor="title">
               Título
             </label>
-            <input id="title" name="title" required minLength={3} className="field" />
+            <input
+              id="title"
+              name="title"
+              required
+              minLength={3}
+              className="field"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </div>
           <div>
             <label className="label" htmlFor="category">
@@ -299,6 +360,43 @@ function PublicarForm() {
               placeholder="Ex.: 2 sessões/semana · próximas 10 dias"
             />
           </div>
+
+          <fieldset>
+            <legend className="label">Dinâmica ativa</legend>
+            <div className="grid sm:grid-cols-3 gap-2">
+              {(Object.keys(DYNAMIC_KIND_LABELS) as DynamicKind[]).map((k) => (
+                <label key={k} className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="dynamic_kind"
+                    className="peer sr-only"
+                    checked={dynamicKind === k}
+                    onChange={() => setDynamicKind(k)}
+                  />
+                  <span className="block rounded-xl border-2 border-ink/10 p-2.5 text-xs font-semibold text-center peer-checked:border-emerald-600 peer-checked:bg-emerald-50">
+                    {DYNAMIC_KIND_LABELS[k]}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-ink/55 leading-relaxed">
+              Relâmpago notifica quem tem afinidade nas tags; Desafio abre escopo para resolvedores
+              brilharem. Padrão cobre o restante do palco.
+            </p>
+          </fieldset>
+
+          <label className="flex items-start gap-2 text-sm text-ink/80">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={availableNow}
+              onChange={(e) => setAvailableNow(e.target.checked)}
+            />
+            <span>
+              Estou <strong>disponível agora</strong> (destaque no feed e no ranking de
+              resolvedores).
+            </span>
+          </label>
 
           <div>
             <label className="label" htmlFor="testacoins_amount">

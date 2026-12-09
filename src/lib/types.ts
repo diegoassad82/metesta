@@ -14,6 +14,7 @@ export type ConnectionStatus =
   | "cancelada";
 
 export type TestacoinEntryType = "credito" | "debito" | "ajuste";
+export type DynamicKind = "padrao" | "relampago" | "desafio";
 
 export interface Profile {
   id: string;
@@ -53,6 +54,10 @@ export interface Post {
   validation_expected_return: string | null;
   /** Destaque: contribuição ao crescimento profissional da comunidade. */
   is_growth_contribution: boolean;
+  /** Dinâmica ativa: padrão, Teste Relâmpago ou Desafio de Solução. */
+  dynamic_kind: DynamicKind;
+  /** Disponibilidade imediata para destaque no ranking/feed. */
+  available_now: boolean;
   terms_accepted: boolean;
   is_active: boolean;
   created_at: string;

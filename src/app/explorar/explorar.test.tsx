@@ -58,7 +58,7 @@ describe("Explorar — feed e filtros", () => {
     await user.clear(search);
     await user.type(search, "agente");
     await waitFor(() => {
-      expect(screen.getByText(/Agente de IA de vendas/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Agente de IA de vendas/i).length).toBeGreaterThan(0);
     });
   });
 
@@ -81,6 +81,39 @@ describe("Explorar — feed e filtros", () => {
     await user.click(screen.getByRole("button", { name: /Contribuições de crescimento/i }));
     expect(await screen.findByText(/Mentoria de carreira/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Crescimento profissional/i).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Agente de IA de vendas/i)).not.toBeInTheDocument();
+    const feedArticles = Array.from(document.querySelectorAll("article"));
+    expect(
+      feedArticles.some((a) => /Mentoria de carreira/i.test(a.textContent || ""))
+    ).toBe(true);
+    expect(
+      feedArticles.some((a) => /Agente de IA de vendas/i.test(a.textContent || ""))
+    ).toBe(false);
+  });
+
+  it("atalhos equilibrados: ideias e agentes ao lado de design; ranking e relâmpago", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ExplorarPage />);
+    await screen.findByText(/Oportunidades abertas/i);
+
+    const shortcuts = screen.getByLabelText(/Atalhos de área/i);
+    expect(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i })).toBeInTheDocument();
+    expect(within(shortcuts).getByRole("button", { name: /Ajuda com Agentes/i })).toBeInTheDocument();
+    expect(within(shortcuts).getByRole("button", { name: /^Design$/i })).toBeInTheDocument();
+    expect(screen.getByText(/Ranking de resolvedores/i)).toBeInTheDocument();
+
+    await user.click(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i }));
+    expect(await screen.findByText(/Marketplace local/i)).toBeInTheDocument();
+    expect(
+      Array.from(document.querySelectorAll("article")).some((a) =>
+        /2 artes estratégicas/i.test(a.textContent || "")
+      )
+    ).toBe(false);
+
+    await user.click(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i }));
+    await user.selectOptions(screen.getByLabelText(/Dinâmica/i), "relampago");
+    await waitFor(() => {
+      expect(screen.getAllByText(/Agente de IA de vendas/i).length).toBeGreaterThan(0);
+    });
+    expect(screen.getAllByText(/Teste Relâmpago/i).length).toBeGreaterThan(0);
   });
 });

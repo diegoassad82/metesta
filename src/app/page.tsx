@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
+import { FEATURED_SHORTCUTS } from "@/lib/focus-areas";
 
 export default function HomePage() {
   const { joinWaitlist } = useApp();
@@ -59,13 +60,34 @@ export default function HomePage() {
               conecte-se em trocas voluntárias e construa reputação com avaliações verificadas —
               com espaço para gratificação voluntária e propostas reais. Sem bots no palco.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 mb-8">
               <a href="#cadastro" className="btn-primary">
                 Quero entrar na Lista VIP
               </a>
               <Link href="/explorar" className="btn-secondary">
                 Explorar o MVP
               </Link>
+            </div>
+            <div aria-label="Atalhos de área em destaque">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-ink/45 mb-2">
+                Comece por aqui — IA em destaque, sem engessar
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {FEATURED_SHORTCUTS.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={`/explorar`}
+                    title={s.hint}
+                    className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                      s.highlight
+                        ? "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-400"
+                        : "border-ink/10 bg-white/90 text-ink/70 hover:border-emerald-200"
+                    }`}
+                  >
+                    {s.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -90,21 +112,21 @@ export default function HomePage() {
                 </p>
                 <TestacoinsBadge amount={30} size="sm" label="Acordo" />
               </article>
-              <article className="bg-white/95 rounded-2xl border border-ink/10 shadow-sm p-5 lg:translate-x-4">
+              <article className="bg-white/95 rounded-2xl border border-amber-200 shadow-sm p-5 lg:translate-x-4">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
-                    <p className="font-bold text-ink">Lucas R.</p>
-                    <p className="text-sm text-emerald-700 font-medium">Criador Independente</p>
+                    <p className="font-bold text-ink">Diego F.</p>
+                    <p className="text-sm text-emerald-700 font-medium">Validação de Ideias &amp; Agentes</p>
                   </div>
-                  <span className="text-xs font-semibold bg-surface text-ink/70 px-2 py-1 rounded-full">
-                    Validação de MVP
+                  <span className="text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded-full">
+                    Teste Relâmpago
                   </span>
                 </div>
                 <p className="text-sm text-ink/65 leading-relaxed mb-3">
-                  “Desenvolvi um app de controle financeiro e busco 10 pessoas para testar na
-                  prática.”
+                  “Preciso de pessoas reais validando a hipótese do marketplace e testando meu
+                  agente de follow-up — olhos humanos, sem bots.”
                 </p>
-                <TestacoinsBadge amount={15} size="sm" label="Acordo" />
+                <TestacoinsBadge amount={35} size="sm" label="Acordo" />
               </article>
               <article className="bg-white/95 rounded-2xl border border-emerald-200 shadow-md p-5">
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -151,10 +173,49 @@ export default function HomePage() {
               </p>
               <h3 className="font-display text-xl font-bold mb-3">Laboratório de Ideias &amp; Apps</h3>
               <p className="text-ink/65 leading-relaxed">
-                Para criadores que têm protótipo, app ou site e precisam de validação real — mesmo
-                sem verba de marketing.
+                Para quem quer validar ideias, MVPs, sites e também fluxos de agentes de IA com
+                pessoas reais — mesmo sem verba de marketing. O palco continua aberto a qualquer
+                talento ou projeto.
               </p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-16 px-4 sm:px-6 bg-surface/80 border-b border-ink/10">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-8">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              Dinâmicas ativas no palco
+            </h2>
+            <p className="text-ink/60 text-sm">
+              Relâmpago, desafios, selos e ranking — sem transformar o Me Testa em &quot;só IA&quot;.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              [
+                "Teste Relâmpago",
+                "Notificação direcionada a quem tem afinidade na área ou tags do pedido.",
+              ],
+              [
+                "Desafio de Solução",
+                "Escopos abertos para resolvedores mostrarem entrega prática e criativa.",
+              ],
+              [
+                "Selos & disponibilidade",
+                "Indicação/contratação após troca, docs verificados e quem está disponível agora.",
+              ],
+              [
+                "Ranking de resolvedores",
+                "Destaque por conclusões, reputação e prontidão — em qualquer frente.",
+              ],
+            ].map(([title, body]) => (
+              <article key={title} className="rounded-2xl border border-ink/10 bg-white p-5">
+                <h3 className="font-bold text-ink mb-2">{title}</h3>
+                <p className="text-sm text-ink/65 leading-relaxed">{body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

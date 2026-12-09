@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { ValidationScriptBlock } from "@/components/ValidationScriptBlock";
+import { DYNAMIC_KIND_LABELS } from "@/lib/dynamics";
 import { isGrowthContribution } from "@/lib/growth";
 import type { Post } from "@/lib/types";
 
@@ -21,6 +22,7 @@ export function PostCard({
   onConnect?: (post: Post) => void;
 }) {
   const growth = isGrowthContribution(post);
+  const kind = post.dynamic_kind || "padrao";
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
@@ -39,6 +41,21 @@ export function PostCard({
           <span className="rounded-full border border-ink/10 bg-surface px-2.5 py-1 text-xs font-semibold text-ink/70">
             {formatLabel[post.format]}
           </span>
+          {kind === "relampago" ? (
+            <span className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+              {DYNAMIC_KIND_LABELS.relampago}
+            </span>
+          ) : null}
+          {kind === "desafio" ? (
+            <span className="rounded-lg border border-ink/20 bg-ink/5 px-2 py-0.5 text-[10px] font-bold text-ink/80">
+              {DYNAMIC_KIND_LABELS.desafio}
+            </span>
+          ) : null}
+          {post.available_now ? (
+            <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              Disponível agora
+            </span>
+          ) : null}
           {growth ? (
             <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
               Crescimento profissional

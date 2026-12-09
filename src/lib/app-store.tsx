@@ -68,6 +68,8 @@ interface AppContextValue {
     validation_where_fails?: string | null;
     validation_expected_return?: string | null;
     is_growth_contribution?: boolean;
+    dynamic_kind?: import("@/lib/types").DynamicKind;
+    available_now?: boolean;
   }) => void;
   proposeConnection: (input: {
     post: Post;
@@ -198,6 +200,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       validation_where_fails?: string | null;
       validation_expected_return?: string | null;
       is_growth_contribution?: boolean;
+      dynamic_kind?: import("@/lib/types").DynamicKind;
+      available_now?: boolean;
     }) => {
       if (!state.sessionUserId) return;
       setState((s) =>

@@ -77,6 +77,11 @@ export function createSupabaseRepository(): MetestaRepository | null {
           validation_where_fails: p.validation_where_fails ?? null,
           validation_expected_return: p.validation_expected_return ?? null,
           is_growth_contribution: Boolean(p.is_growth_contribution),
+          dynamic_kind:
+            p.dynamic_kind === "relampago" || p.dynamic_kind === "desafio"
+              ? p.dynamic_kind
+              : "padrao",
+          available_now: Boolean(p.available_now),
         })),
         connections: (connections.data || []).map((c) => ({
           ...c,

@@ -1,5 +1,7 @@
-/** Sugestões clicáveis de tags — categorias livres, sem nicho rígido */
+/** Sugestões clicáveis — IA em destaque, sem engessar (outras frentes ao lado). */
 export const SUGGESTED_TAGS = [
+  "Validação de Ideias",
+  "Agentes de IA",
   "Validação de IA",
   "Teste de MVP",
   "Design",

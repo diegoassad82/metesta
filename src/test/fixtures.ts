@@ -38,6 +38,8 @@ export function makePost(overrides: Partial<Post> = {}): Post {
     validation_where_fails: null,
     validation_expected_return: null,
     is_growth_contribution: false,
+    dynamic_kind: "padrao",
+    available_now: false,
     terms_accepted: true,
     is_active: true,
     created_at: new Date().toISOString(),

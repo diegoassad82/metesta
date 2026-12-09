@@ -156,6 +156,8 @@ export function suggestMatches(
         validation_where_fails: null,
         validation_expected_return: null,
         is_growth_contribution: false,
+        dynamic_kind: "padrao",
+        available_now: false,
         terms_accepted: true,
         is_active: true,
         created_at: me.created_at,
@@ -190,6 +192,8 @@ export function filterPosts(
     tag?: string;
     format?: "remoto" | "presencial" | "hibrido" | "todos";
     growthOnly?: boolean;
+    dynamicKind?: "todos" | "padrao" | "relampago" | "desafio";
+    availableNowOnly?: boolean;
   }
 ): Post[] {
   const q = (opts.q || "").trim().toLowerCase();
@@ -200,6 +204,14 @@ export function filterPosts(
     if (opts.type && opts.type !== "todos" && p.post_type !== opts.type) return false;
     if (opts.format && opts.format !== "todos" && p.format !== opts.format) return false;
     if (opts.growthOnly && !isGrowthContribution(p)) return false;
+    if (
+      opts.dynamicKind &&
+      opts.dynamicKind !== "todos" &&
+      (p.dynamic_kind || "padrao") !== opts.dynamicKind
+    ) {
+      return false;
+    }
+    if (opts.availableNowOnly && !p.available_now) return false;
     if (tag) {
       const hay = [...p.tags, p.category, p.title].join(" ").toLowerCase();
       if (!hay.includes(tag)) return false;

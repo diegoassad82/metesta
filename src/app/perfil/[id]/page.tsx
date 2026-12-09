@@ -6,10 +6,11 @@ import { PostCard } from "@/components/PostCard";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { computeProfileSeals } from "@/lib/dynamics";
 
 export default function PerfilPage() {
   const params = useParams<{ id: string }>();
-  const { profiles, posts, reviews, me, testacoinLedger } = useApp();
+  const { profiles, posts, reviews, connections, me, testacoinLedger } = useApp();
   const profile = profiles.find((p) => p.id === params.id);
 
   if (!profile) {
@@ -25,6 +26,11 @@ export default function PerfilPage() {
 
   const userPosts = posts.filter((p) => p.author_id === profile.id && p.is_active);
   const received = reviews.filter((r) => r.reviewee_id === profile.id);
+  const seals = computeProfileSeals({
+    profile,
+    connections,
+    reviews,
+  });
   const ledger = testacoinLedger
     .filter((e) => e.profile_id === profile.id)
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
@@ -61,6 +67,18 @@ export default function PerfilPage() {
               </p>
             </div>
           </div>
+          {seals.length ? (
+            <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Selos do perfil">
+              {seals.map((s) => (
+                <span
+                  key={s.id}
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-900"
+                >
+                  {s.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
           {profile.bio ? (
             <p className="mt-5 text-ink/70 leading-relaxed">{profile.bio}</p>
           ) : null}

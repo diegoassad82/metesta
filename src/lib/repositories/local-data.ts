@@ -1,6 +1,7 @@
 import type { AppDataState } from "@/lib/repositories/types";
 import type {
   Connection,
+  DynamicKind,
   FormatType,
   Post,
   PostType,
@@ -43,8 +44,14 @@ export function createPostInState(
     validation_where_fails?: string | null;
     validation_expected_return?: string | null;
     is_growth_contribution?: boolean;
+    dynamic_kind?: DynamicKind;
+    available_now?: boolean;
   }
 ): AppDataState {
+  const kind: DynamicKind =
+    input.dynamic_kind === "relampago" || input.dynamic_kind === "desafio"
+      ? input.dynamic_kind
+      : "padrao";
   const post: Post = {
     id: `post-${crypto.randomUUID()}`,
     author_id: authorId,
@@ -62,6 +69,8 @@ export function createPostInState(
     validation_where_fails: input.validation_where_fails?.trim() || null,
     validation_expected_return: input.validation_expected_return?.trim() || null,
     is_growth_contribution: Boolean(input.is_growth_contribution),
+    dynamic_kind: kind,
+    available_now: Boolean(input.available_now),
     terms_accepted: true,
     is_active: true,
     created_at: new Date().toISOString(),
