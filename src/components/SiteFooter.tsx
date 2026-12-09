@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP_SCREENS } from "@/lib/screens";
 
 export function SiteFooter() {
   return (
@@ -10,17 +11,17 @@ export function SiteFooter() {
         <strong className="text-ink/80">voluntárias</strong>,{" "}
         <strong className="text-ink/80">sem vínculo empregatício</strong> e{" "}
         <strong className="text-ink/80">sem cobrança obrigatória</strong>. Gratificação financeira,
-        quando houver, é sempre voluntária.
+        quando houver, é sempre voluntária. Testacoins são créditos internos pelo valor acordado na
+        troca.
       </p>
-      <div className="flex justify-center gap-4 text-xs font-semibold">
+      <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold px-4">
+        {APP_SCREENS.map((s) => (
+          <Link key={s.id} href={s.href} className="hover:text-emerald-700">
+            {s.shortLabel}
+          </Link>
+        ))}
         <Link href="/termos" className="hover:text-emerald-700">
           Termos
-        </Link>
-        <Link href="/explorar" className="hover:text-emerald-700">
-          Explorar
-        </Link>
-        <Link href="/entrar" className="hover:text-emerald-700">
-          Entrar
         </Link>
       </div>
       <p className="mt-4">© {new Date().getFullYear()} Me Testa. Todos os direitos reservados.</p>

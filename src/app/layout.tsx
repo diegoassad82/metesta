@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { DemoBanner } from "@/components/DemoBanner";
+import { MobileNav } from "@/components/MobileNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Providers } from "@/app/providers";
 import "./globals.css";
 
-const body = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+/** Fontes locais (Fraunces + Plus Jakarta Sans) — evita falha de build no next/font/google. */
+const body = localFont({
+  src: [
+    { path: "../fonts/jakarta-400.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/jakarta-500.ttf", weight: "500", style: "normal" },
+    { path: "../fonts/jakarta-600.ttf", weight: "600", style: "normal" },
+    { path: "../fonts/jakarta-700.ttf", weight: "700", style: "normal" },
+    { path: "../fonts/jakarta-800.ttf", weight: "800", style: "normal" },
+  ],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
-const display = Fraunces({
-  subsets: ["latin"],
+const display = localFont({
+  src: [
+    { path: "../fonts/fraunces-600.ttf", weight: "600", style: "normal" },
+    { path: "../fonts/fraunces-700.ttf", weight: "700", style: "normal" },
+    { path: "../fonts/fraunces-800.ttf", weight: "800", style: "normal" },
+  ],
   variable: "--font-display",
-  weight: ["600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -35,8 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <DemoBanner />
           <SiteHeader />
-          <main className="min-h-[70vh]">{children}</main>
+          <main className="min-h-[70vh] pb-20 lg:pb-0">{children}</main>
           <SiteFooter />
+          <MobileNav />
         </Providers>
       </body>
     </html>

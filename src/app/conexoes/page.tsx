@@ -69,7 +69,8 @@ export default function ConexoesPage() {
           Minhas Conexões
         </h1>
         <p className="text-sm text-ink/60 mb-6 leading-relaxed">
-          Contato acordado só aparece depois do aceite do dono do post. Pessoas reais — sem bots.
+          Recebidas, enviadas, em andamento e concluídas — com o valor acordado em TC. Contato só
+          após aceite. Pessoas reais, sem bots.
         </p>
 
         <div className="flex flex-wrap gap-2 mb-6">

@@ -24,7 +24,7 @@ test.describe("Jornada de Match", () => {
     ]);
     await waitForAppReady(page);
 
-    await page.getByRole("button", { name: /Matches Sugeridos/i }).click();
+    await page.getByRole("button", { name: /Matches Inteligentes/i }).click();
     await expect(page.getByText(/Compatibilidade \d+%/i).first()).toBeVisible();
 
     const propose = page.getByRole("button", { name: /Propor Troca \/ Conectar/i }).first();

@@ -62,11 +62,11 @@ describe("Explorar — feed e filtros", () => {
     });
   });
 
-  it("aba Matches Sugeridos mostra compatibilidade %", async () => {
+  it("aba Matches Inteligentes mostra compatibilidade %", async () => {
     const user = userEvent.setup();
     renderWithApp(<ExplorarPage />);
     await screen.findByText(/Oportunidades abertas/i);
-    await user.click(screen.getByRole("button", { name: /Matches Sugeridos/i }));
+    await user.click(screen.getByRole("button", { name: /Matches Inteligentes/i }));
     expect(await screen.findAllByText(/Compatibilidade \d+%/i)).not.toHaveLength(0);
   });
 });

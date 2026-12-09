@@ -31,12 +31,10 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     await page.getByRole("button", { name: /Publicar avaliação/i }).click();
     await expect(page.getByText(/Avaliação registrada/i)).toBeVisible();
 
-    // Extrato / saldo do usuário local após débito
-    await page.goto("/perfil/00000000-0000-4000-8000-000000000001", {
-      waitUntil: "domcontentloaded",
-    });
+    // Extrato / saldo na tela Perfil & Carteira após débito
+    await page.goto("/carteira", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
-    await expect(page.getByText(/Extrato de Testacoins/i)).toBeVisible();
+    await expect(page.getByText(/Carteira de Testacoins/i)).toBeVisible();
     await expect(page.getByText(/Saída/i).first()).toBeVisible();
     const pageText = await page.locator("body").innerText();
     expect(pageText.toLowerCase()).not.toContain("gorjeta");

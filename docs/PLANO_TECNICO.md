@@ -20,19 +20,22 @@ Entregar o MVP da plataforma comunitária **Me Testa** (`metesta.com.br`) com ve
 ├── public/                    # favicon, assets
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx           # Landing (Lista VIP)
-│   │   ├── explorar/          # Feed + Matches sugeridos
-│   │   ├── publicar/          # Formulário oferta/busca
-│   │   ├── conexoes/          # Painel pendente/aceita/concluída
+│   │   ├── page.tsx           # 1. Vitrine (Lista VIP + jornada)
+│   │   ├── explorar/          # 2. Explorar & Matches Inteligentes
+│   │   ├── publicar/          # 3. + Publicar (Oferecer / Procurar)
+│   │   ├── conexoes/          # 4. Minhas Conexões + pós-troca
+│   │   ├── carteira/          # 5. Perfil & Carteira (saldo TC)
 │   │   ├── perfil/[id]/       # Perfil público + avaliações
 │   │   ├── conta/             # Editar perfil
 │   │   ├── entrar/            # Login / cadastro
 │   │   └── termos/            # Termos voluntários
-│   ├── components/            # UI (Brand, PostCard, MatchCard…)
+│   ├── components/            # UI (Brand, SiteHeader/MobileNav, PostCard…)
 │   ├── lib/
 │   │   ├── repositories/      # Supabase + localStorage (fallback automático)
 │   │   ├── supabase/          # client, server, middleware helpers
+│   │   ├── screens.ts         # APP_SCREENS — as 5 telas do protótipo
 │   │   ├── matching.ts        # score 0–100% + motivos
+│   │   ├── testacoins.ts      # valor acordado + liquidação na conclusão
 │   │   ├── seed.ts            # perfis/posts realistas
 │   │   ├── app-store.tsx      # estado da UI
 │   │   └── types.ts
@@ -77,12 +80,13 @@ Exibe **motivo do match** junto ao score.
 7. Aceite explícito de termos (`terms_accepted_at`) antes de publicar ou propor conexão
 8. Copy obrigatória: ação **voluntária**, **sem vínculo empregatício**, **sem cobrança obrigatória**; gratificação = voluntária (nunca “gorjeta”)
 
-## Fluxos do MVP
-1. Cadastro/login → perfil (oferecer / procurar / ambos)
-2. Publicar oferta ou busca com aceite de termos
-3. Explorar (busca + filtros) + aba Matches sugeridos
-4. Propor conexão → painel → aceite revela contato
-5. Concluir → avaliação + flags (gratificação / convite-emprego)
+## Fluxos do MVP (5 telas)
+1. **Vitrine** — visão geral + Lista VIP (`lista_espera` intacta)
+2. Cadastro/login → **Perfil & Carteira** (saldo TC / extrato)
+3. **+ Publicar** oferta ou busca com TC sugeridos e aceite de termos
+4. **Explorar & Matches** (busca + filtros + tags + Matches Inteligentes 0–100%)
+5. Propor conexão com **valor acordado em TC** → **Minhas Conexões** → aceite revela contato
+6. Concluir → liquidação de TC + avaliação + gratificação voluntária / interesse em emprego-parceria
 
 ## Ordem de implementação
 1. Schema SQL + RLS

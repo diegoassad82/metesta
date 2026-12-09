@@ -5,12 +5,7 @@ import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
-
-const links = [
-  { href: "/explorar", label: "Explorar" },
-  { href: "/publicar", label: "Publicar" },
-  { href: "/conexoes", label: "Minhas Conexões" },
-];
+import { APP_SCREENS, isScreenActive } from "@/lib/screens";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -19,25 +14,29 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-surface/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="min-w-0">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="min-w-0" aria-label="metesta — Vitrine">
           <BrandMark compact={false} />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {links.map((l) => {
-            const active = pathname.startsWith(l.href);
+        <nav
+          className="hidden items-center gap-1 lg:flex"
+          aria-label="Navegação das 5 telas"
+        >
+          {APP_SCREENS.map((s) => {
+            const active = isScreenActive(pathname, s.href);
             return (
               <Link
-                key={l.href}
-                href={l.href}
+                key={s.id}
+                href={s.href}
+                data-screen={s.id}
                 className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   active
                     ? "bg-emerald-50 text-emerald-800"
                     : "text-ink/70 hover:bg-ink/5 hover:text-ink"
                 }`}
               >
-                {l.label}
+                {s.label}
               </Link>
             );
           })}
@@ -51,17 +50,8 @@ export function SiteHeader() {
           ) : null}
           {me ? (
             <>
-              <Link href={`/perfil/${me.id}`} className="hidden sm:inline-flex">
+              <Link href="/carteira" className="hidden sm:inline-flex" aria-label="Saldo Testacoins">
                 <TestacoinsBadge amount={me.testacoins_balance} size="sm" />
-              </Link>
-              <Link
-                href={`/perfil/${me.id}`}
-                className="hidden sm:inline text-sm font-semibold text-ink/70 hover:text-ink"
-              >
-                {me.full_name.split(" ")[0]}
-              </Link>
-              <Link href="/conta" className="btn-ghost text-sm px-3 py-2">
-                Conta
               </Link>
               <button type="button" onClick={signOut} className="btn-ghost text-sm px-3 py-2">
                 Sair

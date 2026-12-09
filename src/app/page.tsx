@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { TermsNotice } from "@/components/TermsNotice";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 
 export default function HomePage() {
@@ -84,9 +85,10 @@ export default function HomePage() {
                     ★ 5.0 (4)
                   </span>
                 </div>
-                <p className="text-sm text-ink/65 leading-relaxed">
+                <p className="text-sm text-ink/65 leading-relaxed mb-3">
                   “Disponibilizo 2 artes estratégicas para impulsionar o Instagram do seu negócio.”
                 </p>
+                <TestacoinsBadge amount={30} size="sm" label="Acordo" />
               </article>
               <article className="bg-white/95 rounded-2xl border border-ink/10 shadow-sm p-5 lg:translate-x-4">
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -98,10 +100,11 @@ export default function HomePage() {
                     Validação de MVP
                   </span>
                 </div>
-                <p className="text-sm text-ink/65 leading-relaxed">
+                <p className="text-sm text-ink/65 leading-relaxed mb-3">
                   “Desenvolvi um app de controle financeiro e busco 10 pessoas para testar na
                   prática.”
                 </p>
+                <TestacoinsBadge amount={15} size="sm" label="Acordo" />
               </article>
               <article className="bg-white/95 rounded-2xl border border-emerald-200 shadow-md p-5">
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -114,7 +117,8 @@ export default function HomePage() {
                   </span>
                 </div>
                 <p className="text-sm text-ink/65 leading-relaxed">
-                  “Começou revisando planilhas, conquistou avaliações 5 estrelas e recebeu proposta.”
+                  “Começou revisando planilhas, conquistou avaliações 5 estrelas, recebeu
+                  gratificação voluntária e proposta de parceria.”
                 </p>
               </article>
             </div>
@@ -168,15 +172,15 @@ export default function HomePage() {
               ["A Iniciativa", "Você publica o que sabe fazer ou o projeto que deseja validar."],
               [
                 "Acordo Sem Compromisso",
-                "As partes combinam um escopo curto. Contato só após aceite.",
+                "As partes combinam escopo curto e o valor em Testacoins (TC) registrado na plataforma — sem horas por relógio. Contato só após aceite.",
               ],
               [
                 "Avaliações e Gratificações",
-                "Avaliação no perfil e gratificação financeira voluntária, se fizer sentido.",
+                "Na conclusão, liquidam-se os TC acordados. Avaliação no perfil e gratificação financeira voluntária (separada), se fizer sentido.",
               ],
               [
                 "Convite / Contratação",
-                "Com fit, nasce proposta comercial ou de emprego — nunca obrigação.",
+                "Com fit, nasce proposta comercial ou de emprego — nunca obrigação nem vínculo automático.",
               ],
             ].map(([title, body], i) => (
               <li key={title} className="bg-white rounded-2xl border border-ink/10 p-6">

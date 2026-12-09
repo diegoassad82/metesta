@@ -3,13 +3,15 @@
 Plataforma comunitária aberta — **O palco de quem sabe fazer.**  
 Slogan: *Aqui você faz o seu talento brilhar.*
 
-## MVP v1
+## MVP v1 — 5 telas do protótipo
 
-- Landing + Lista VIP (`lista_espera` no Supabase)
-- Auth/perfil (modo demo local; Supabase Auth quando envs estão setadas)
-- Publicar oferta/busca com aceite de termos
-- Feed Explorar + Matches sugeridos (score 0–100)
-- Conexões (pendente → aceita → concluída) + avaliações
+1. **Vitrine** (`/`) — landing, jornada, blindagem jurídica e Lista VIP (`lista_espera`)
+2. **Explorar & Matches** (`/explorar`) — busca, filtros, tags e Matches Inteligentes (0–100%)
+3. **+ Publicar** (`/publicar`) — Oferecer ou Procurar / Validar com TC acordados
+4. **Minhas Conexões** (`/conexoes`) — recebidas/enviadas/andamento/concluídas + pós-troca
+5. **Perfil & Carteira** (`/carteira`) — reputação, saldo e extrato de Testacoins
+
+Também: auth/perfil (demo local ou Supabase), repositório localStorage com fallback Supabase.
 
 ## Stack
 

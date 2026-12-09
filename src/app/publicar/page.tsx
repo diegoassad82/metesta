@@ -74,13 +74,16 @@ export default function PublicarPage() {
   return (
     <div className="stage-bg px-4 sm:px-6 py-10">
       <div className="max-w-2xl mx-auto">
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+          + Publicar
+        </p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
           Cadastrar oportunidade
         </h1>
         <p className="text-ink/60 text-sm mb-8 leading-relaxed">
-          Diga o que você <strong>oferece</strong> ou o que <strong>procura</strong>. Sem nicho
-          fixo — título, escopo, tags livres, formato e Testacoins. Pessoas reais conectando com
-          pessoas reais.
+          Alternar entre <strong>Oferecer</strong> e <strong>Procurar / Validar</strong>. Sem nicho
+          fixo — título, escopo, tags livres, modalidade, prazo e valor sugerido em Testacoins.
+          Pessoas reais conectando com pessoas reais.
         </p>
 
         <form

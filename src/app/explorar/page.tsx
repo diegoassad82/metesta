@@ -6,6 +6,7 @@ import { ConnectModal } from "@/components/ConnectModal";
 import { MatchCard } from "@/components/MatchCard";
 import { PostCard } from "@/components/PostCard";
 import { useApp } from "@/lib/app-store";
+import { SUGGESTED_TAGS } from "@/lib/constants";
 import { filterPosts, suggestMatches } from "@/lib/matching";
 import type { Post } from "@/lib/types";
 
@@ -39,18 +40,18 @@ export default function ExplorarPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-              Explorar
+              Explorar &amp; Matches
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
               Oportunidades abertas
             </h1>
             <p className="text-ink/60 mt-2 max-w-xl text-sm leading-relaxed">
-              Conecte pessoas reais: ofertas práticas e buscas de validação. Em Matches Sugeridos,
-              veja a compatibilidade (0–100%) com o motivo do cruzamento.
+              Conecte pessoas reais: ofertas práticas e buscas de validação. Veja o valor acordado em
+              TC nos cards e, em Matches Inteligentes, a compatibilidade (0–100%) com o motivo.
             </p>
           </div>
           <Link href="/publicar" className="btn-primary shrink-0">
-            Publicar oferta ou busca
+            + Publicar
           </Link>
         </div>
 
@@ -71,13 +72,13 @@ export default function ExplorarPage() {
               tab === "matches" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
             }`}
           >
-            Matches Sugeridos
+            Matches Inteligentes
           </button>
         </div>
 
         {tab === "feed" ? (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8 bg-white/80 border border-ink/10 rounded-2xl p-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4 bg-white/80 border border-ink/10 rounded-2xl p-4">
               <input
                 className="field"
                 placeholder="Busca textual"
@@ -109,6 +110,25 @@ export default function ExplorarPage() {
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
               />
+            </div>
+            <div className="flex flex-wrap gap-2 mb-8" aria-label="Tags sugeridas">
+              {SUGGESTED_TAGS.map((t) => {
+                const active = tag.toLowerCase() === t.toLowerCase();
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTag(active ? "" : t)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
+                      active
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                        : "border-ink/10 bg-white text-ink/70 hover:border-emerald-200"
+                    }`}
+                  >
+                    #{t}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="grid md:grid-cols-2 gap-5">
