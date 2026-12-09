@@ -6,10 +6,14 @@ async function waitForAppReady(page: Page) {
     const w = window as unknown as { __next_f?: unknown };
     return Boolean(w.__next_f) || Boolean(document.querySelector("next-route-announcer"));
   });
-  // dá tempo da hidratação React anexar handlers
-  await page.waitForTimeout(400);
+  // Fast Refresh / primeira compilação podem atrasar a hidratação
+  await page.waitForTimeout(800);
+  // Garante que o JS de app anexou: botões client não devem fazer submit nativo
+  await page.waitForFunction(() => {
+    const scripts = [...document.scripts].some((s) => s.src.includes("/_next/static/chunks/main-app"));
+    return scripts;
+  });
 }
-
 /** Limpa storage e entra como usuário local com termos aceitos */
 export async function signInLocal(page: Page) {
   await page.goto("/entrar", { waitUntil: "domcontentloaded" });

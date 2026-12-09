@@ -34,6 +34,7 @@ describe("Conexões e pós-troca", () => {
 
     await user.click(screen.getByRole("button", { name: /Em Andamento/i }));
     expect((await screen.findAllByText(/Canal de contato/i)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/TC/i).length).toBeGreaterThan(0);
 
     const concluir = await screen.findAllByRole("button", { name: /Marcar como concluída/i });
     await user.click(concluir[0]);

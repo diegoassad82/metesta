@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import type { ActingType } from "@/lib/types";
 
@@ -44,6 +45,9 @@ export default function ContaPage() {
     <div className="stage-bg px-4 sm:px-6 py-10">
       <div className="max-w-xl mx-auto">
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">Editar perfil</h1>
+        <div className="mb-3">
+          <TestacoinsBadge amount={me.testacoins_balance} label="Saldo" />
+        </div>
         <p className="text-sm text-ink/60 mb-6">
           Status de verificação:{" "}
           <strong className="text-ink">{me.verification_status}</strong> · Reputação: ★{" "}

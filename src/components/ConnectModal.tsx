@@ -3,7 +3,10 @@
 import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { TermsNotice } from "@/components/TermsNotice";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { canAfford } from "@/lib/testacoins";
 import { validateConnectionProposal } from "@/lib/validations";
 
 export function ConnectModal({
@@ -20,6 +23,8 @@ export function ConnectModal({
   const [done, setDone] = useState(false);
 
   if (!post) return null;
+
+  const amount = post.testacoins_amount || 0;
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,11 +45,21 @@ export function ConnectModal({
       setError(check.error);
       return;
     }
+
+    if (post.post_type === "oferta" && amount > 0) {
+      const afford = canAfford(me.testacoins_balance, amount);
+      if (!afford.ok) {
+        setError(afford.error);
+        return;
+      }
+    }
+
     if (!me.terms_accepted_at) acceptTerms();
     const res = proposeConnection({
       post,
       message: message.trim(),
       scope_summary,
+      testacoins_amount: amount,
     });
     if (!res.ok) {
       setError(res.error || "Não foi possível enviar.");
@@ -66,6 +81,15 @@ export function ConnectModal({
               Propor Troca / Conectar
             </p>
             <h2 className="font-display text-xl font-bold text-ink mt-1">{post.title}</h2>
+            {amount > 0 ? (
+              <div className="mt-2">
+                <TestacoinsBadge
+                  amount={amount}
+                  size="sm"
+                  label={post.post_type === "oferta" ? "Custo de resgate" : "Você receberá"}
+                />
+              </div>
+            ) : null}
           </div>
           <button type="button" onClick={onClose} className="btn-ghost text-sm px-2 py-1">
             Fechar
@@ -76,7 +100,7 @@ export function ConnectModal({
           <div className="space-y-4">
             <p className="text-sm text-ink/70 leading-relaxed">
               Interesse enviado. Acompanhe em <strong>Conexões</strong>. O contato só é revelado
-              após aceite.
+              após aceite. Testacoins só movem na conclusão.
             </p>
             <button type="button" className="btn-primary w-full" onClick={onClose}>
               Entendi
@@ -84,6 +108,14 @@ export function ConnectModal({
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
+            {me ? (
+              <p className="text-xs text-ink/60">
+                Seu saldo: <strong>{me.testacoins_balance} TC</strong>
+                {post.post_type === "oferta" && amount > 0
+                  ? ` · necessário para resgatar: ${amount} TC`
+                  : null}
+              </p>
+            ) : null}
             <div>
               <label className="label" htmlFor="msg">
                 Mensagem inicial
@@ -110,6 +142,7 @@ export function ConnectModal({
                 placeholder="Ex.: 1 sessão de teste + feedback em 48h"
               />
             </div>
+            <TestacoinsNotice compact />
             <TermsNotice compact />
             <label className="flex items-start gap-2 text-sm text-ink/80">
               <input type="checkbox" name="terms" className="mt-1" />

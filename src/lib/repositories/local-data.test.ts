@@ -98,4 +98,52 @@ describe("local-data CRUD", () => {
     expect(after.reputation_count).toBe(beforeCount + 1);
     expect(after.reputation_avg).toBeGreaterThan(0);
   });
+
+  it("liquida Testacoins só na conclusão e bloqueia saldo insuficiente", () => {
+    let state = createInitialLocalState();
+    // conn-2: local user resgata oferta da Mariana (30 TC)
+    const beforeMe = state.profiles.find((p) => p.id === LOCAL_USER_ID)!.testacoins_balance;
+    const beforeMariana = state.profiles.find(
+      (p) => p.id === "00000000-0000-4000-8000-000000000002"
+    )!.testacoins_balance;
+
+    const done = transitionConnectionInState(state, "conn-2", "concluida", LOCAL_USER_ID);
+    expect(done.error).toBeUndefined();
+    state = done.state;
+    const afterMe = state.profiles.find((p) => p.id === LOCAL_USER_ID)!.testacoins_balance;
+    const afterMariana = state.profiles.find(
+      (p) => p.id === "00000000-0000-4000-8000-000000000002"
+    )!.testacoins_balance;
+    expect(afterMe).toBe(beforeMe - 30);
+    expect(afterMariana).toBe(beforeMariana + 30);
+    expect(
+      state.testacoinLedger.some(
+        (e) => e.connection_id === "conn-2" && e.entry_type === "credito"
+      )
+    ).toBe(true);
+
+    // oferta cara sem saldo
+    state = {
+      ...state,
+      profiles: state.profiles.map((p) =>
+        p.id === LOCAL_USER_ID ? { ...p, testacoins_balance: 5 } : p
+      ),
+      posts: [
+        makePost({
+          id: "post-caro",
+          author_id: "00000000-0000-4000-8000-000000000008",
+          post_type: "oferta",
+          testacoins_amount: 50,
+        }),
+        ...state.posts,
+      ],
+    };
+    const blocked = createConnectionInState(state, {
+      post: state.posts[0],
+      requesterId: LOCAL_USER_ID,
+      message: "quero",
+      scope_summary: "1",
+    });
+    expect(blocked.error).toMatch(/Saldo insuficiente/i);
+  });
 });

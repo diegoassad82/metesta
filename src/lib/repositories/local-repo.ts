@@ -1,9 +1,53 @@
 import { LOCAL_STORAGE_KEY, WAITLIST_STORAGE_KEY } from "@/lib/constants";
 import { createInitialLocalState } from "@/lib/seed";
 import type { AppDataState, MetestaRepository, WaitlistInput } from "@/lib/repositories/types";
+import type { Connection, Post, Profile, TestacoinLedgerEntry } from "@/lib/types";
 
 function isBrowser() {
   return typeof window !== "undefined";
+}
+
+/** Normaliza estado legado (pré-Testacoins) sem apagar dados do usuário. */
+export function normalizeAppState(raw: Partial<AppDataState> | null | undefined): AppDataState {
+  const fallback = createInitialLocalState();
+  if (!raw?.profiles?.length || !raw?.posts?.length) return fallback;
+
+  const profiles: Profile[] = raw.profiles.map((p) => ({
+    ...p,
+    testacoins_balance:
+      typeof p.testacoins_balance === "number" && p.testacoins_balance >= 0
+        ? p.testacoins_balance
+        : 50,
+  }));
+
+  const posts: Post[] = raw.posts.map((p) => ({
+    ...p,
+    testacoins_amount:
+      typeof p.testacoins_amount === "number" && p.testacoins_amount >= 0
+        ? p.testacoins_amount
+        : 20,
+  }));
+
+  const connections: Connection[] = (raw.connections || []).map((c) => ({
+    ...c,
+    testacoins_amount:
+      typeof c.testacoins_amount === "number" && c.testacoins_amount >= 0
+        ? c.testacoins_amount
+        : posts.find((p) => p.id === c.post_id)?.testacoins_amount || 0,
+  }));
+
+  const ledger: TestacoinLedgerEntry[] = Array.isArray(raw.testacoinLedger)
+    ? raw.testacoinLedger
+    : [];
+
+  return {
+    sessionUserId: raw.sessionUserId ?? null,
+    profiles,
+    posts,
+    connections,
+    reviews: raw.reviews || [],
+    testacoinLedger: ledger,
+  };
 }
 
 export function createLocalRepository(): MetestaRepository {
@@ -19,11 +63,7 @@ export function createLocalRepository(): MetestaRepository {
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initial));
           return initial;
         }
-        const parsed = JSON.parse(raw) as AppDataState;
-        if (!parsed.profiles?.length || !parsed.posts?.length) {
-          return createInitialLocalState();
-        }
-        return parsed;
+        return normalizeAppState(JSON.parse(raw) as AppDataState);
       } catch {
         return createInitialLocalState();
       }
@@ -31,7 +71,7 @@ export function createLocalRepository(): MetestaRepository {
 
     async save(state) {
       if (!isBrowser()) return;
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalizeAppState(state)));
     },
 
     async joinWaitlist(input: WaitlistInput) {

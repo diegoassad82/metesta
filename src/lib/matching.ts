@@ -150,6 +150,7 @@ export function suggestMatches(
         availability: null,
         city: me.city,
         state_uf: me.state_uf,
+        testacoins_amount: 0,
         terms_accepted: true,
         is_active: true,
         created_at: me.created_at,

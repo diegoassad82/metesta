@@ -1,4 +1,10 @@
-import type { Connection, Post, Profile, Review } from "@/lib/types";
+import type {
+  Connection,
+  Post,
+  Profile,
+  Review,
+  TestacoinLedgerEntry,
+} from "@/lib/types";
 
 /** Usuário local padrão do modo demonstração */
 export const LOCAL_USER_ID = "00000000-0000-4000-8000-000000000001";
@@ -8,7 +14,7 @@ const t = (daysAgo: number) =>
 
 /**
  * Seed realista: profissionais em recolocação, empresas buscando soluções,
- * criadores validando protótipos/fluxos de IA com pessoas reais.
+ * criadores validando protótipos/fluxos de IA com pessoas reais + Testacoins.
  */
 export const seedProfiles: Profile[] = [
   {
@@ -22,6 +28,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 4.8,
     reputation_count: 3,
+    testacoins_balance: 120,
     terms_accepted_at: t(10),
     avatar_url: null,
     created_at: t(30),
@@ -37,6 +44,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 5,
     reputation_count: 4,
+    testacoins_balance: 80,
     terms_accepted_at: t(20),
     avatar_url: null,
     created_at: t(40),
@@ -52,6 +60,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "pendente",
     reputation_avg: 4.2,
     reputation_count: 2,
+    testacoins_balance: 55,
     terms_accepted_at: t(15),
     avatar_url: null,
     created_at: t(25),
@@ -67,6 +76,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 5,
     reputation_count: 3,
+    testacoins_balance: 95,
     terms_accepted_at: t(18),
     avatar_url: null,
     created_at: t(35),
@@ -82,6 +92,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 4.6,
     reputation_count: 5,
+    testacoins_balance: 140,
     terms_accepted_at: t(12),
     avatar_url: null,
     created_at: t(28),
@@ -97,6 +108,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 4.0,
     reputation_count: 1,
+    testacoins_balance: 70,
     terms_accepted_at: t(8),
     avatar_url: null,
     created_at: t(14),
@@ -112,6 +124,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "pendente",
     reputation_avg: 0,
     reputation_count: 0,
+    testacoins_balance: 60,
     terms_accepted_at: t(5),
     avatar_url: null,
     created_at: t(7),
@@ -127,6 +140,7 @@ export const seedProfiles: Profile[] = [
     verification_status: "verificado",
     reputation_avg: 4.9,
     reputation_count: 6,
+    testacoins_balance: 110,
     terms_accepted_at: t(22),
     avatar_url: null,
     created_at: t(45),
@@ -147,6 +161,7 @@ export const seedPosts: Post[] = [
     availability: "2 sessões/semana",
     city: "São Paulo",
     state_uf: "SP",
+    testacoins_amount: 25,
     terms_accepted: true,
     is_active: true,
     created_at: t(3),
@@ -164,6 +179,7 @@ export const seedPosts: Post[] = [
     availability: "próximas 2 semanas",
     city: "São Paulo",
     state_uf: "SP",
+    testacoins_amount: 20,
     terms_accepted: true,
     is_active: true,
     created_at: t(2),
@@ -181,6 +197,7 @@ export const seedPosts: Post[] = [
     availability: "entrega em 5 dias",
     city: "Campinas",
     state_uf: "SP",
+    testacoins_amount: 30,
     terms_accepted: true,
     is_active: true,
     created_at: t(4),
@@ -198,6 +215,7 @@ export const seedPosts: Post[] = [
     availability: "agora",
     city: "São Paulo",
     state_uf: "SP",
+    testacoins_amount: 15,
     terms_accepted: true,
     is_active: true,
     created_at: t(1),
@@ -215,6 +233,7 @@ export const seedPosts: Post[] = [
     availability: "1 revisão/semana",
     city: "Guarulhos",
     state_uf: "SP",
+    testacoins_amount: 25,
     terms_accepted: true,
     is_active: true,
     created_at: t(6),
@@ -232,6 +251,7 @@ export const seedPosts: Post[] = [
     availability: "flexível",
     city: "Belo Horizonte",
     state_uf: "MG",
+    testacoins_amount: 40,
     terms_accepted: true,
     is_active: true,
     created_at: t(2),
@@ -249,6 +269,7 @@ export const seedPosts: Post[] = [
     availability: "esta semana",
     city: "Curitiba",
     state_uf: "PR",
+    testacoins_amount: 20,
     terms_accepted: true,
     is_active: true,
     created_at: t(3),
@@ -266,6 +287,7 @@ export const seedPosts: Post[] = [
     availability: "10 sessões nas próximas 3 semanas",
     city: "Florianópolis",
     state_uf: "SC",
+    testacoins_amount: 35,
     terms_accepted: true,
     is_active: true,
     created_at: t(1),
@@ -283,6 +305,7 @@ export const seedPosts: Post[] = [
     availability: "2 entregas/semana",
     city: "Rio de Janeiro",
     state_uf: "RJ",
+    testacoins_amount: 25,
     terms_accepted: true,
     is_active: true,
     created_at: t(5),
@@ -299,6 +322,7 @@ export const seedConnections: Connection[] = [
     message: "Quero uma sessão de usabilidade no meu fluxo de checkout.",
     scope_summary: "1 sessão remota + notas de fricção",
     agreed_contact: null,
+    testacoins_amount: 25,
     terms_accepted: true,
     created_at: t(1),
     accepted_at: null,
@@ -313,6 +337,7 @@ export const seedConnections: Connection[] = [
     message: "Posso testar o onboarding e enviar feedback estruturado em 48h.",
     scope_summary: "1 sessão de teste + relatório curto",
     agreed_contact: null,
+    testacoins_amount: 15,
     terms_accepted: true,
     created_at: t(1),
     accepted_at: null,
@@ -327,6 +352,7 @@ export const seedConnections: Connection[] = [
     message: "Quero as 2 artes para um projeto social local.",
     scope_summary: "2 artes Instagram — demonstração voluntária",
     agreed_contact: "Combinar via canal interno após aceite",
+    testacoins_amount: 30,
     terms_accepted: true,
     created_at: t(4),
     accepted_at: t(3),
@@ -341,6 +367,7 @@ export const seedConnections: Connection[] = [
     message: "Preciso revisar meu fluxo de caixa mensal.",
     scope_summary: "1 revisão de planilha",
     agreed_contact: "Canal combinado entre as partes",
+    testacoins_amount: 25,
     terms_accepted: true,
     created_at: t(10),
     accepted_at: t(9),
@@ -359,6 +386,30 @@ export const seedReviews: Review[] = [
     had_voluntary_gratification: true,
     interest_in_job_or_partnership: true,
     created_at: t(6),
+  },
+];
+
+/** Extrato já liquidado da conexão concluída (Lucas pagou 25 → Roberto) */
+export const seedTestacoinLedger: TestacoinLedgerEntry[] = [
+  {
+    id: "tc-cred-conn-3",
+    profile_id: "00000000-0000-4000-8000-000000000004",
+    connection_id: "conn-3",
+    entry_type: "credito",
+    amount: 25,
+    balance_after: 95,
+    description: "Crédito por entrega/validação · Revisão de planilha de fluxo de caixa",
+    created_at: t(7),
+  },
+  {
+    id: "tc-deb-conn-3",
+    profile_id: "00000000-0000-4000-8000-000000000003",
+    connection_id: "conn-3",
+    entry_type: "debito",
+    amount: 25,
+    balance_after: 55,
+    description: "Resgate/conclusão · Revisão de planilha de fluxo de caixa",
+    created_at: t(7),
   },
 ];
 
@@ -389,5 +440,6 @@ export function createInitialLocalState() {
     posts: structuredClone(seedPosts),
     connections: structuredClone(seedConnections),
     reviews: structuredClone(seedReviews),
+    testacoinLedger: structuredClone(seedTestacoinLedger),
   };
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ReviewModal } from "@/components/ReviewModal";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import type { Connection } from "@/lib/types";
 
@@ -131,9 +132,17 @@ export default function ConexoesPage() {
                 <p className="text-sm text-ink/70 mb-2">
                   <strong>Mensagem:</strong> {c.message}
                 </p>
-                <p className="text-sm text-ink/70 mb-3">
+                <p className="text-sm text-ink/70 mb-2">
                   <strong>Escopo:</strong> {c.scope_summary}
                 </p>
+                {c.testacoins_amount > 0 ? (
+                  <div className="mb-3">
+                    <TestacoinsBadge amount={c.testacoins_amount} size="sm" label="Acordado" />
+                    <p className="text-[11px] text-ink/50 mt-1">
+                      Crédito move só ao marcar como concluída (não é gratificação financeira).
+                    </p>
+                  </div>
+                ) : null}
                 {showContact ? (
                   <p className="text-sm rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-emerald-950 mb-3">
                     <strong>Canal de contato:</strong>{" "}

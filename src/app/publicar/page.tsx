@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
+import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { TESTACOIN_SUGGESTIONS } from "@/lib/testacoins";
 import { validatePostForm } from "@/lib/validations";
 import type { FormatType, PostType } from "@/lib/types";
 
@@ -15,6 +17,7 @@ export default function PublicarPage() {
   const [postType, setPostType] = useState<PostType>("oferta");
   const [format, setFormat] = useState<FormatType>("remoto");
   const [tags, setTags] = useState<string[]>([]);
+  const [testacoins, setTestacoins] = useState(25);
   const [error, setError] = useState("");
 
   if (!me) {
@@ -36,6 +39,7 @@ export default function PublicarPage() {
     const fd = new FormData(e.currentTarget);
     const title = String(fd.get("title") || "").trim();
     const description = String(fd.get("description") || "").trim();
+    const amount = Math.max(0, Math.floor(Number(fd.get("testacoins_amount") || testacoins) || 0));
     const check = validatePostForm({
       title,
       description,
@@ -62,6 +66,7 @@ export default function PublicarPage() {
         .trim()
         .toUpperCase()
         .slice(0, 2),
+      testacoins_amount: amount,
     });
     router.push("/explorar");
   }
@@ -74,7 +79,8 @@ export default function PublicarPage() {
         </h1>
         <p className="text-ink/60 text-sm mb-8 leading-relaxed">
           Diga o que você <strong>oferece</strong> ou o que <strong>procura</strong>. Sem nicho
-          fixo — título, escopo, tags livres e formato. Pessoas reais conectando com pessoas reais.
+          fixo — título, escopo, tags livres, formato e Testacoins. Pessoas reais conectando com
+          pessoas reais.
         </p>
 
         <form
@@ -179,6 +185,40 @@ export default function PublicarPage() {
             />
           </div>
 
+          <div>
+            <label className="label" htmlFor="testacoins_amount">
+              Testacoins ({postType === "oferta" ? "recompensa ao concluir" : "custo para resgatar ajuda"})
+            </label>
+            <input
+              id="testacoins_amount"
+              name="testacoins_amount"
+              type="number"
+              min={0}
+              step={1}
+              className="field"
+              value={testacoins}
+              onChange={(e) => setTestacoins(Math.max(0, Number(e.target.value) || 0))}
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {TESTACOIN_SUGGESTIONS.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900"
+                  onClick={() => setTestacoins(s.amount)}
+                  title={s.hint}
+                >
+                  {s.label}: {s.amount} TC
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-ink/55 leading-relaxed">
+              Só move saldo quando a troca for marcada como concluída. Seu saldo atual:{" "}
+              <strong>{me.testacoins_balance} TC</strong>.
+            </p>
+          </div>
+
+          <TestacoinsNotice compact />
           <TermsNotice />
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="terms" className="mt-1" />

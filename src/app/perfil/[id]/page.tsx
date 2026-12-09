@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PostCard } from "@/components/PostCard";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
 
 export default function PerfilPage() {
   const params = useParams<{ id: string }>();
-  const { profiles, posts, reviews, me } = useApp();
+  const { profiles, posts, reviews, me, testacoinLedger } = useApp();
   const profile = profiles.find((p) => p.id === params.id);
 
   if (!profile) {
@@ -23,6 +25,11 @@ export default function PerfilPage() {
 
   const userPosts = posts.filter((p) => p.author_id === profile.id && p.is_active);
   const received = reviews.filter((r) => r.reviewee_id === profile.id);
+  const ledger = testacoinLedger
+    .filter((e) => e.profile_id === profile.id)
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    .slice(0, 8);
+  const isMe = me?.id === profile.id;
 
   return (
     <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10">
@@ -40,6 +47,9 @@ export default function PerfilPage() {
                 {[profile.city, profile.state_uf].filter(Boolean).join(" / ") || "Brasil"} ·{" "}
                 {profile.acting_type}
               </p>
+              <div className="mt-3">
+                <TestacoinsBadge amount={profile.testacoins_balance} label="Saldo" />
+              </div>
             </div>
             <div className="text-right">
               <p className="text-2xl font-extrabold text-amber-700">
@@ -54,12 +64,39 @@ export default function PerfilPage() {
           {profile.bio ? (
             <p className="mt-5 text-ink/70 leading-relaxed">{profile.bio}</p>
           ) : null}
-          {me?.id === profile.id ? (
+          {isMe ? (
             <Link href="/conta" className="inline-block mt-4 text-sm font-bold text-emerald-700 underline">
               Editar perfil
             </Link>
           ) : null}
         </div>
+
+        {isMe ? (
+          <section className="mb-10">
+            <h2 className="font-display text-xl font-bold mb-3">Extrato de Testacoins</h2>
+            <TestacoinsNotice compact />
+            <div className="mt-3 space-y-2">
+              {ledger.map((e) => (
+                <article
+                  key={e.id}
+                  className="rounded-xl border border-ink/10 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      {e.entry_type === "credito" ? "Entrada +" : e.entry_type === "debito" ? "Saída −" : "Ajuste"}
+                      {e.amount} TC
+                    </p>
+                    <p className="text-xs text-ink/55">{e.description}</p>
+                  </div>
+                  <p className="text-xs font-bold text-amber-800">saldo {e.balance_after}</p>
+                </article>
+              ))}
+              {!ledger.length ? (
+                <p className="text-sm text-ink/50">Sem movimentações ainda.</p>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
 
         <h2 className="font-display text-xl font-bold mb-4">Publicações ativas</h2>
         <div className="grid md:grid-cols-2 gap-4 mb-10">

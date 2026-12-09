@@ -15,7 +15,10 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     await page.getByRole("button", { name: /Em Andamento/i }).click();
     await expect(page.getByText(/Canal de contato/i).first()).toBeVisible();
 
-    await page.getByRole("button", { name: /Marcar como concluída/i }).first().click();
+    // Conclui a troca com Mariana (oferta resgatada = débito de Testacoins do usuário local)
+    const marianaCard = page.getByRole("article").filter({ hasText: /artes estratégicas/i });
+    await expect(marianaCard.getByText(/Acordado/i)).toBeVisible();
+    await marianaCard.getByRole("button", { name: /Marcar como concluída/i }).click();
     await page.getByRole("button", { name: /Concluídas/i }).click();
 
     await page.getByRole("button", { name: /Avaliar troca/i }).first().click();
@@ -28,11 +31,22 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     await page.getByRole("button", { name: /Publicar avaliação/i }).click();
     await expect(page.getByText(/Avaliação registrada/i)).toBeVisible();
 
-    await page.goto("/perfil/00000000-0000-4000-8000-000000000005", {
+    // Extrato / saldo do usuário local após débito
+    await page.goto("/perfil/00000000-0000-4000-8000-000000000001", {
       waitUntil: "domcontentloaded",
     });
     await waitForAppReady(page);
-    await expect(page.getByRole("heading", { name: /Ana Paula Costa/i })).toBeVisible();
+    await expect(page.getByText(/Extrato de Testacoins/i)).toBeVisible();
+    await expect(page.getByText(/Saída/i).first()).toBeVisible();
+    const pageText = await page.locator("body").innerText();
+    expect(pageText.toLowerCase()).not.toContain("gorjeta");
+
+    // Avaliação pós-troca (gratificação voluntária ≠ Testacoins) no perfil da Mariana
+    await page.goto("/perfil/00000000-0000-4000-8000-000000000002", {
+      waitUntil: "domcontentloaded",
+    });
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { name: /Mariana Souza/i })).toBeVisible();
     await expect(page.getByText(/Validação excelente/i)).toBeVisible();
     await expect(page.getByText(/Gratificação voluntária/i)).toBeVisible();
     await expect(page.getByText(/Interesse em emprego\/parceria/i)).toBeVisible();

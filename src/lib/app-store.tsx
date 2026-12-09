@@ -15,8 +15,19 @@ import {
   persistAppState,
   submitWaitlist,
 } from "@/lib/repositories";
+import {
+  createConnectionInState,
+  createPostInState,
+  createReviewInState,
+  transitionConnectionInState,
+} from "@/lib/repositories/local-data";
 import type { AppDataState } from "@/lib/repositories/types";
-import { createInitialLocalState, enrichSeedConnections, enrichSeedPosts, LOCAL_USER_ID } from "@/lib/seed";
+import {
+  createInitialLocalState,
+  enrichSeedConnections,
+  enrichSeedPosts,
+  LOCAL_USER_ID,
+} from "@/lib/seed";
 import type {
   Connection,
   ConnectionStatus,
@@ -25,6 +36,7 @@ import type {
   PostType,
   Profile,
   Review,
+  TestacoinLedgerEntry,
 } from "@/lib/types";
 
 interface AppContextValue {
@@ -35,6 +47,8 @@ interface AppContextValue {
   posts: Post[];
   connections: Connection[];
   reviews: Review[];
+  testacoinLedger: TestacoinLedgerEntry[];
+  myLedger: TestacoinLedgerEntry[];
   signInLocal: () => void;
   signOut: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -49,11 +63,13 @@ interface AppContextValue {
     availability: string;
     city: string;
     state_uf: string;
+    testacoins_amount: number;
   }) => void;
   proposeConnection: (input: {
     post: Post;
     message: string;
     scope_summary: string;
+    testacoins_amount?: number;
   }) => { ok: boolean; error?: string };
   updateConnectionStatus: (
     id: string,
@@ -89,7 +105,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (async () => {
       const loaded = await loadAppState();
       if (cancelled) return;
-      setState(loaded);
+      setState({
+        ...loaded,
+        testacoinLedger: loaded.testacoinLedger || [],
+      });
       setMode(getResolvedMode());
       setReady(true);
     })();
@@ -127,6 +146,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [state.reviews, state.profiles]
   );
 
+  const testacoinLedger = useMemo(
+    () => state.testacoinLedger || [],
+    [state.testacoinLedger]
+  );
+  const myLedger = useMemo(() => {
+    if (!me) return [];
+    return testacoinLedger
+      .filter((e) => e.profile_id === me.id)
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  }, [testacoinLedger, me]);
+
   const signInLocal = useCallback(() => {
     setState((s) => ({ ...s, sessionUserId: LOCAL_USER_ID }));
   }, []);
@@ -159,59 +189,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
       availability: string;
       city: string;
       state_uf: string;
+      testacoins_amount: number;
     }) => {
       if (!state.sessionUserId) return;
-      const post: Post = {
-        id: `post-${crypto.randomUUID()}`,
-        author_id: state.sessionUserId,
-        title: input.title,
-        post_type: input.post_type,
-        category: input.category,
-        tags: input.tags,
-        description: input.description,
-        format: input.format,
-        availability: input.availability || null,
-        city: input.city || null,
-        state_uf: input.state_uf || null,
-        terms_accepted: true,
-        is_active: true,
-        created_at: new Date().toISOString(),
-      };
-      setState((s) => ({ ...s, posts: [post, ...s.posts] }));
+      setState((s) =>
+        createPostInState(s, state.sessionUserId!, {
+          ...input,
+          testacoins_amount: input.testacoins_amount,
+        })
+      );
     },
     [state.sessionUserId]
   );
 
   const proposeConnection = useCallback(
-    (input: { post: Post; message: string; scope_summary: string }) => {
+    (input: {
+      post: Post;
+      message: string;
+      scope_summary: string;
+      testacoins_amount?: number;
+    }) => {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
-      if (input.post.author_id === state.sessionUserId) {
-        return { ok: false, error: "Você não pode conectar no próprio post." };
-      }
-      const exists = state.connections.some(
-        (c) =>
-          c.post_id === input.post.id && c.requester_id === state.sessionUserId
-      );
-      if (exists) return { ok: false, error: "Você já propôs conexão neste post." };
-
-      const connection: Connection = {
-        id: `conn-${crypto.randomUUID()}`,
-        post_id: input.post.id,
-        requester_id: state.sessionUserId,
-        owner_id: input.post.author_id,
-        status: "pendente",
-        message: input.message,
-        scope_summary: input.scope_summary,
-        agreed_contact: null,
-        terms_accepted: true,
-        created_at: new Date().toISOString(),
-        accepted_at: null,
-        completed_at: null,
-      };
-      setState((s) => ({ ...s, connections: [connection, ...s.connections] }));
-      return { ok: true };
+      let error: string | undefined;
+      let ok = false;
+      setState((s) => {
+        const res = createConnectionInState(s, {
+          post: input.post,
+          requesterId: state.sessionUserId!,
+          message: input.message,
+          scope_summary: input.scope_summary,
+          testacoins_amount: input.testacoins_amount,
+        });
+        if (res.error) {
+          error = res.error;
+          return s;
+        }
+        ok = true;
+        return res.state;
+      });
+      return { ok, error };
     },
-    [state.sessionUserId, state.connections]
+    [state.sessionUserId]
   );
 
   const updateConnectionStatus = useCallback(
@@ -220,62 +238,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       let error: string | undefined;
       setState((s) => {
         const uid = s.sessionUserId;
-        const target = s.connections.find((c) => c.id === id);
-        if (!target || !uid) {
-          error = "Conexão não encontrada.";
+        if (!uid) {
+          error = "Faça login.";
           return s;
         }
-
-        if (status === "aceita" || status === "recusada") {
-          if (uid !== target.owner_id || target.status !== "pendente") {
-            error = "Somente o dono do post pode aceitar ou recusar.";
-            return s;
-          }
-        } else if (status === "cancelada") {
-          if (uid !== target.requester_id || target.status !== "pendente") {
-            error = "Somente o solicitante pode cancelar.";
-            return s;
-          }
-        } else if (status === "concluida") {
-          if (
-            target.status !== "aceita" ||
-            (uid !== target.owner_id && uid !== target.requester_id)
-          ) {
-            error = "Somente as partes podem concluir uma troca aceita.";
-            return s;
-          }
-        } else {
-          error = "Transição inválida.";
+        const res = transitionConnectionInState(s, id, status, uid, agreed_contact);
+        if (res.error) {
+          error = res.error;
           return s;
         }
-
         ok = true;
-        const owner = s.profiles.find((p) => p.id === target.owner_id);
-        const requester = s.profiles.find((p) => p.id === target.requester_id);
-
-        return {
-          ...s,
-          connections: s.connections.map((c) => {
-            if (c.id !== id) return c;
-            const next: Connection = { ...c, status };
-            if (status === "aceita") {
-              next.accepted_at = new Date().toISOString();
-              next.agreed_contact =
-                agreed_contact ||
-                [owner?.contact_channel, requester?.contact_channel]
-                  .filter(Boolean)
-                  .join(" · ") ||
-                "Canal combinado entre as partes";
-            }
-            if (status === "recusada" || status === "cancelada") {
-              next.agreed_contact = null;
-            }
-            if (status === "concluida") {
-              next.completed_at = new Date().toISOString();
-            }
-            return next;
-          }),
-        };
+        return res.state;
       });
       return { ok, error };
     },
@@ -292,56 +265,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       interest_in_job_or_partnership: boolean;
     }) => {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
-      const dup = state.reviews.some(
-        (r) =>
-          r.connection_id === input.connection_id &&
-          r.reviewer_id === state.sessionUserId
-      );
-      if (dup) return { ok: false, error: "Você já avaliou esta troca." };
-
-      const review: Review = {
-        id: `rev-${crypto.randomUUID()}`,
-        connection_id: input.connection_id,
-        reviewer_id: state.sessionUserId,
-        reviewee_id: input.reviewee_id,
-        rating: input.rating,
-        comment: input.comment,
-        had_voluntary_gratification: input.had_voluntary_gratification,
-        interest_in_job_or_partnership: input.interest_in_job_or_partnership,
-        created_at: new Date().toISOString(),
-      };
-
+      let error: string | undefined;
+      let ok = false;
       setState((s) => {
-        const reviews = [review, ...s.reviews];
-        const mine = reviews.filter((r) => r.reviewee_id === input.reviewee_id);
-        const avg =
-          mine.reduce((acc, r) => acc + r.rating, 0) / Math.max(mine.length, 1);
-        return {
-          ...s,
-          reviews,
-          profiles: s.profiles.map((p) =>
-            p.id === input.reviewee_id
-              ? {
-                  ...p,
-                  reputation_avg: Math.round(avg * 100) / 100,
-                  reputation_count: mine.length,
-                }
-              : p
-          ),
-        };
+        const res = createReviewInState(s, {
+          ...input,
+          reviewer_id: state.sessionUserId!,
+        });
+        if (res.error) {
+          error = res.error;
+          return s;
+        }
+        ok = true;
+        return res.state;
       });
-      return { ok: true };
+      return { ok, error };
     },
-    [state.sessionUserId, state.reviews]
+    [state.sessionUserId]
   );
 
-  const joinWaitlist = useCallback(async (input: {
-    nome: string;
-    contato: string;
-    tipo_interesse: string;
-    area_ou_talento: string;
-    cidade_estado: string;
-  }) => submitWaitlist(input), []);
+  const joinWaitlist = useCallback(
+    async (input: {
+      nome: string;
+      contato: string;
+      tipo_interesse: string;
+      area_ou_talento: string;
+      cidade_estado: string;
+    }) => submitWaitlist(input),
+    []
+  );
 
   const value: AppContextValue = {
     ready,
@@ -351,6 +303,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     posts,
     connections,
     reviews,
+    testacoinLedger,
+    myLedger,
     signInLocal,
     signOut,
     updateProfile,

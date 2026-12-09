@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import type { Post } from "@/lib/types";
 
 const typeLabel = { oferta: "Oferta", busca: "Busca" } as const;
@@ -30,9 +31,18 @@ export function PostCard({
             {post.title}
           </h3>
         </div>
-        <span className="shrink-0 rounded-full border border-ink/10 bg-surface px-2.5 py-1 text-xs font-semibold text-ink/70">
-          {formatLabel[post.format]}
-        </span>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <span className="rounded-full border border-ink/10 bg-surface px-2.5 py-1 text-xs font-semibold text-ink/70">
+            {formatLabel[post.format]}
+          </span>
+          {post.testacoins_amount > 0 ? (
+            <TestacoinsBadge
+              amount={post.testacoins_amount}
+              size="sm"
+              label={post.post_type === "oferta" ? "Recompensa" : "Custo"}
+            />
+          ) : null}
+        </div>
       </div>
 
       <p className="text-sm text-ink/70 leading-relaxed line-clamp-3">{post.description}</p>

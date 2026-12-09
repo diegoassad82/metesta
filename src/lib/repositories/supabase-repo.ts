@@ -49,11 +49,14 @@ export function createSupabaseRepository(): MetestaRepository | null {
     },
 
     async load() {
-      const [profiles, posts, connections, reviews] = await Promise.all([
+      const [profiles, posts, connections, reviews, ledger] = await Promise.all([
         rest<Profile[]>("profiles?select=*&order=created_at.desc"),
         rest<Post[]>("posts?select=*&is_active=eq.true&order=created_at.desc"),
         rest<Connection[]>("connections_safe?select=*&order=created_at.desc"),
         rest<Review[]>("reviews?select=*&order=created_at.desc"),
+        rest<import("@/lib/types").TestacoinLedgerEntry[]>(
+          "testacoin_ledger?select=*&order=created_at.desc"
+        ),
       ]);
 
       if (profiles.error || posts.error) {
@@ -62,13 +65,21 @@ export function createSupabaseRepository(): MetestaRepository | null {
 
       return {
         sessionUserId: null,
-        profiles: profiles.data || [],
+        profiles: (profiles.data || []).map((p) => ({
+          ...p,
+          testacoins_balance: p.testacoins_balance ?? 0,
+        })),
         posts: (posts.data || []).map((p) => ({
           ...p,
           tags: Array.isArray(p.tags) ? p.tags : [],
+          testacoins_amount: p.testacoins_amount ?? 0,
         })),
-        connections: connections.data || [],
+        connections: (connections.data || []).map((c) => ({
+          ...c,
+          testacoins_amount: c.testacoins_amount ?? 0,
+        })),
         reviews: reviews.data || [],
+        testacoinLedger: ledger.data || [],
       };
     },
 

@@ -6,6 +6,7 @@ import type {
   PostType,
   Profile,
   Review,
+  TestacoinLedgerEntry,
 } from "@/lib/types";
 
 export interface AppDataState {
@@ -14,6 +15,7 @@ export interface AppDataState {
   posts: Post[];
   connections: Connection[];
   reviews: Review[];
+  testacoinLedger: TestacoinLedgerEntry[];
 }
 
 export type CreatePostInput = {
@@ -26,12 +28,14 @@ export type CreatePostInput = {
   availability: string;
   city: string;
   state_uf: string;
+  testacoins_amount: number;
 };
 
 export type ProposeConnectionInput = {
   post: Post;
   message: string;
   scope_summary: string;
+  testacoins_amount?: number;
 };
 
 export type CreateReviewInput = {
@@ -60,4 +64,4 @@ export interface MetestaRepository {
   joinWaitlist(input: WaitlistInput): Promise<{ ok: boolean; error?: string }>;
 }
 
-export type { ConnectionStatus, Profile, Post, Connection, Review };
+export type { ConnectionStatus, Profile, Post, Connection, Review, TestacoinLedgerEntry };

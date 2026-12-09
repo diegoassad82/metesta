@@ -8,6 +8,7 @@ import type {
   Review,
 } from "@/lib/types";
 import { applyConnectionTransition } from "@/lib/connections";
+import { canAfford, partiesForSettlement, settleTestacoinsOnCompletion } from "@/lib/testacoins";
 
 export function upsertProfile(state: AppDataState, profile: Profile): AppDataState {
   const idx = state.profiles.findIndex((p) => p.id === profile.id);
@@ -31,6 +32,7 @@ export function createPostInState(
     availability?: string;
     city?: string;
     state_uf?: string;
+    testacoins_amount?: number;
   }
 ): AppDataState {
   const post: Post = {
@@ -45,6 +47,7 @@ export function createPostInState(
     availability: input.availability || null,
     city: input.city || null,
     state_uf: input.state_uf || null,
+    testacoins_amount: Math.max(0, Math.floor(input.testacoins_amount ?? 0)),
     terms_accepted: true,
     is_active: true,
     created_at: new Date().toISOString(),
@@ -79,6 +82,7 @@ export function createConnectionInState(
     requesterId: string;
     message: string;
     scope_summary: string;
+    testacoins_amount?: number;
   }
 ): { state: AppDataState; error?: string; connection?: Connection } {
   if (input.post.author_id === input.requesterId) {
@@ -89,6 +93,18 @@ export function createConnectionInState(
   );
   if (exists) return { state, error: "Você já propôs conexão neste post." };
 
+  const amount = Math.max(
+    0,
+    Math.floor(input.testacoins_amount ?? input.post.testacoins_amount ?? 0)
+  );
+
+  // Aviso/bloqueio antecipado: quem resgata oferta precisa ter saldo
+  if (input.post.post_type === "oferta" && amount > 0) {
+    const requester = state.profiles.find((p) => p.id === input.requesterId);
+    const afford = canAfford(requester?.testacoins_balance ?? 0, amount);
+    if (!afford.ok) return { state, error: afford.error };
+  }
+
   const connection: Connection = {
     id: `conn-${crypto.randomUUID()}`,
     post_id: input.post.id,
@@ -98,6 +114,7 @@ export function createConnectionInState(
     message: input.message,
     scope_summary: input.scope_summary,
     agreed_contact: null,
+    testacoins_amount: amount,
     terms_accepted: true,
     created_at: new Date().toISOString(),
     accepted_at: null,
@@ -126,13 +143,43 @@ export function transitionConnectionInState(
     agreedContact
   );
   if (!result.ok) return { state, error: result.error };
+
+  let nextState: AppDataState = {
+    ...state,
+    connections: state.connections.map((c) =>
+      c.id === connectionId ? result.connection : c
+    ),
+  };
+
+  if (nextStatus === "concluida") {
+    const post = state.posts.find((p) => p.id === result.connection.post_id);
+    if (!post) return { state, error: "Post da conexão não encontrado." };
+
+    // Pré-checagem de saldo antes de marcar concluída
+    const amount = result.connection.testacoins_amount || 0;
+    if (amount > 0) {
+      const { payerId } = partiesForSettlement(post, result.connection);
+      const payer = state.profiles.find((p) => p.id === payerId);
+      const afford = canAfford(payer?.testacoins_balance ?? 0, amount);
+      if (!afford.ok) return { state, error: afford.error };
+    }
+
+    const settled = settleTestacoinsOnCompletion({
+      profiles: nextState.profiles,
+      ledger: nextState.testacoinLedger || [],
+      connection: result.connection,
+      post,
+    });
+    if (!settled.ok) return { state, error: settled.error };
+    nextState = {
+      ...nextState,
+      profiles: settled.profiles,
+      testacoinLedger: settled.ledger,
+    };
+  }
+
   return {
-    state: {
-      ...state,
-      connections: state.connections.map((c) =>
-        c.id === connectionId ? result.connection : c
-      ),
-    },
+    state: nextState,
     connection: result.connection,
   };
 }

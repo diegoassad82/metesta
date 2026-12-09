@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
+import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 
 const links = [
@@ -50,6 +51,9 @@ export function SiteHeader() {
           ) : null}
           {me ? (
             <>
+              <Link href={`/perfil/${me.id}`} className="hidden sm:inline-flex">
+                <TestacoinsBadge amount={me.testacoins_balance} size="sm" />
+              </Link>
               <Link
                 href={`/perfil/${me.id}`}
                 className="hidden sm:inline text-sm font-semibold text-ink/70 hover:text-ink"

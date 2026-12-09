@@ -15,7 +15,7 @@ describe("local repository + fallback", () => {
     vi.unstubAllGlobals();
   });
 
-  it("persiste estado no localStorage", async () => {
+  it("persiste estado no localStorage com Testacoins", async () => {
     const repo = createLocalRepository();
     const state = createInitialLocalState();
     state.sessionUserId = "local-user";
@@ -25,6 +25,9 @@ describe("local repository + fallback", () => {
     const loaded = await repo.load();
     expect(loaded.sessionUserId).toBe("local-user");
     expect(loaded.posts.length).toBeGreaterThan(0);
+    expect(loaded.profiles[0].testacoins_balance).toBeGreaterThanOrEqual(0);
+    expect(loaded.testacoinLedger.length).toBeGreaterThan(0);
+    expect(JSON.stringify(loaded).toLowerCase()).not.toMatch(/gorjeta/);
   });
 
   it("joinWaitlist local não toca lista_espera remota", async () => {

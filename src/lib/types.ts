@@ -13,6 +13,8 @@ export type ConnectionStatus =
   | "recusada"
   | "cancelada";
 
+export type TestacoinEntryType = "credito" | "debito" | "ajuste";
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -24,6 +26,8 @@ export interface Profile {
   verification_status: VerificationStatus;
   reputation_avg: number;
   reputation_count: number;
+  /** Crédito interno de troca comunitária (sem conversão automática em dinheiro). */
+  testacoins_balance: number;
   terms_accepted_at: string | null;
   avatar_url: string | null;
   created_at: string;
@@ -41,6 +45,8 @@ export interface Post {
   availability: string | null;
   city: string | null;
   state_uf: string | null;
+  /** Oferta = recompensa ao prestador; Busca = custo para quem pede ajuda. */
+  testacoins_amount: number;
   terms_accepted: boolean;
   is_active: boolean;
   created_at: string;
@@ -56,6 +62,7 @@ export interface Connection {
   message: string;
   scope_summary: string;
   agreed_contact: string | null;
+  testacoins_amount: number;
   terms_accepted: boolean;
   created_at: string;
   accepted_at: string | null;
@@ -76,6 +83,17 @@ export interface Review {
   interest_in_job_or_partnership: boolean;
   created_at: string;
   reviewer?: Profile;
+}
+
+export interface TestacoinLedgerEntry {
+  id: string;
+  profile_id: string;
+  connection_id: string | null;
+  entry_type: TestacoinEntryType;
+  amount: number;
+  balance_after: number;
+  description: string;
+  created_at: string;
 }
 
 export interface MatchResult {
