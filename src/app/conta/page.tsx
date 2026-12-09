@@ -35,7 +35,6 @@ export default function ContaPage() {
       bio: String(fd.get("bio") || "").trim() || null,
       acting_type: String(fd.get("acting_type") || "ambos") as ActingType,
       contact_channel: String(fd.get("contact_channel") || "").trim() || null,
-      verification_status: "pendente",
     });
     if (fd.get("terms") === "on" && !me.terms_accepted_at) acceptTerms();
     setSaved(true);
@@ -48,11 +47,26 @@ export default function ContaPage() {
         <div className="mb-3">
           <TestacoinsBadge amount={me.testacoins_balance} label="Saldo" />
         </div>
-        <p className="text-sm text-ink/60 mb-6">
-          Status de verificação:{" "}
-          <strong className="text-ink">{me.verification_status}</strong> · Reputação: ★{" "}
-          {me.reputation_avg.toFixed(1)} ({me.reputation_count})
+        <p className="text-sm text-ink/60 mb-2">
+          Conta de pessoa real · em cada troca você atua como Contratante ou Contratado.
         </p>
+        <p className="text-sm text-ink/60 mb-6">
+          Verificação: <strong className="text-ink">{me.verification_status}</strong>
+          {me.suspended_at ? " · conta suspensa" : ""} · Reputação: ★ {me.reputation_avg.toFixed(1)} (
+          {me.reputation_count})
+        </p>
+        {me.verification_status !== "verificado" ? (
+          <button
+            type="button"
+            className="btn-secondary text-sm mb-4"
+            onClick={() => {
+              updateProfile({ verification_status: "pendente" });
+              setSaved(true);
+            }}
+          >
+            Solicitar verificação de identidade
+          </button>
+        ) : null}
 
         <form onSubmit={onSubmit} className="space-y-4 bg-white border border-ink/10 rounded-3xl p-6 sm:p-8">
           <div>

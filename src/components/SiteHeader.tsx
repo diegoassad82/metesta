@@ -53,6 +53,11 @@ export function SiteHeader() {
               <Link href="/carteira" className="hidden sm:inline-flex" aria-label="Saldo Testacoins">
                 <TestacoinsBadge amount={me.testacoins_balance} size="sm" />
               </Link>
+              {me.role === "admin" ? (
+                <Link href="/admin" className="btn-ghost text-sm px-3 py-2">
+                  Moderação
+                </Link>
+              ) : null}
               <button type="button" onClick={signOut} className="btn-ghost text-sm px-3 py-2">
                 Sair
               </button>

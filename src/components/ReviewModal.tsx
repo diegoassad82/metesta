@@ -136,8 +136,8 @@ export function ReviewModal({
                 onChange={(e) => setGratification(e.target.checked)}
               />
               <span>
-                <strong>Gratificação financeira voluntária enviada</strong> (nunca “gorjeta”
-                obrigatória).
+                <strong>Gratificação financeira voluntária enviada</strong> — opcional e separada
+                dos Testacoins.
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">

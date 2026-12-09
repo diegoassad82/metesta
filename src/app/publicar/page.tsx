@@ -89,7 +89,7 @@ function PublicarForm() {
     }
     if (!me.terms_accepted_at) acceptTerms();
 
-    createPost({
+    const published = createPost({
       title: nextTitle,
       post_type: postType,
       category: String(fd.get("category") || "").trim(),
@@ -110,6 +110,10 @@ function PublicarForm() {
       dynamic_kind: dynamicKind,
       available_now: availableNow,
     });
+    if (!published.ok) {
+      setError(published.error || "Não foi possível publicar.");
+      return;
+    }
     router.push("/explorar");
   }
 
@@ -209,6 +213,9 @@ function PublicarForm() {
                 </label>
               ))}
             </div>
+            <p className="mt-2 text-xs font-semibold text-emerald-800">
+              {postType === "oferta" ? "Você como Contratado" : "Você como Contratante"} nesta publicação.
+            </p>
           </fieldset>
 
           {postType === "oferta" ? (

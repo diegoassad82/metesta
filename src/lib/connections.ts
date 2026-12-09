@@ -1,3 +1,4 @@
+import { actorFromProfile, canActAsMember } from "@/lib/access";
 import type { Connection, ConnectionStatus, Profile } from "@/lib/types";
 
 export type TransitionResult =
@@ -34,6 +35,10 @@ export function applyConnectionTransition(
   } else {
     return { ok: false, error: "Transição inválida." };
   }
+
+  const actor = actorFromProfile(profiles.find((p) => p.id === actorId));
+  const eligible = canActAsMember(actor);
+  if (!eligible.ok) return eligible;
 
   const owner = profiles.find((p) => p.id === connection.owner_id);
   const requester = profiles.find((p) => p.id === connection.requester_id);

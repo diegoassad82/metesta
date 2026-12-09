@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ReviewModal } from "@/components/ReviewModal";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { EXCHANGE_SIDE_LABEL, exchangeSideOnConnection, visibleAgreedContact } from "@/lib/access";
 import { useApp } from "@/lib/app-store";
 import type { Connection } from "@/lib/types";
 
@@ -17,7 +18,7 @@ const tabs: { id: Panel; label: string }[] = [
 ];
 
 export default function ConexoesPage() {
-  const { me, connections, updateConnectionStatus, reviews } = useApp();
+  const { me, connections, updateConnectionStatus, reviews, fileReport } = useApp();
   const [filter, setFilter] = useState<Panel>("recebidas");
   const [reviewTarget, setReviewTarget] = useState<Connection | null>(null);
   const [flash, setFlash] = useState("");
@@ -101,7 +102,8 @@ export default function ConexoesPage() {
             const alreadyReviewed = reviews.some(
               (r) => r.connection_id === c.id && r.reviewer_id === me.id
             );
-            const showContact = c.status === "aceita" || c.status === "concluida";
+            const side = c.post ? exchangeSideOnConnection(c.post, c, me.id) : null;
+            const contact = visibleAgreedContact(me.id, c);
 
             return (
               <article
@@ -127,7 +129,7 @@ export default function ConexoesPage() {
                     ) : (
                       "parceiro"
                     )}{" "}
-                    · você é {iAmOwner ? "dono do post" : "solicitante"}
+                    · {side ? EXCHANGE_SIDE_LABEL[side] : iAmOwner ? "Você publicou" : "Você propôs"}
                   </p>
                 </div>
                 <p className="text-sm text-ink/70 mb-2">
@@ -165,10 +167,9 @@ export default function ConexoesPage() {
                     separada na avaliação.
                   </p>
                 </div>
-                {showContact ? (
+                {contact ? (
                   <p className="text-sm rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-emerald-950 mb-3">
-                    <strong>Canal de contato:</strong>{" "}
-                    {c.agreed_contact || "Combinar entre as partes"}
+                    <strong>Canal de contato:</strong> {contact}
                   </p>
                 ) : (
                   <p className="text-xs text-ink/50 mb-3">
@@ -227,6 +228,35 @@ export default function ConexoesPage() {
                       Avaliação enviada
                     </span>
                   ) : null}
+                  <details className="text-xs text-ink/60">
+                    <summary className="cursor-pointer font-semibold">Denunciar</summary>
+                    <form
+                      className="mt-2 flex flex-wrap gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.currentTarget);
+                        const reason = String(fd.get("reason") || "");
+                        const res = fileReport({
+                          target_type: "post",
+                          target_id: c.post_id,
+                          reason,
+                        });
+                        setFlash(res.ok ? "Denúncia registrada." : res.error || "Não foi possível denunciar.");
+                        if (res.ok) e.currentTarget.reset();
+                      }}
+                    >
+                      <input
+                        name="reason"
+                        required
+                        minLength={8}
+                        className="field text-xs py-1.5"
+                        placeholder="Motivo da denúncia"
+                      />
+                      <button type="submit" className="btn-secondary text-xs py-1.5">
+                        Enviar
+                      </button>
+                    </form>
+                  </details>
                 </div>
               </article>
             );

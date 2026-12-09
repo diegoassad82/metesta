@@ -41,7 +41,7 @@ export function buildProofCardData(input: ProofCardInput): ProofCardData {
   };
 }
 
-/** Texto estruturado copiável/compartilhável — sem “gorjeta”. */
+/** Texto estruturado copiável/compartilhável da troca concluída. */
 export function formatProofCardText(data: ProofCardData): string {
   const lines = [
     "—— Cartão de Prova de Execução · Me Testa ——",

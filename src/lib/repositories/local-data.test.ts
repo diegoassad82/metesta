@@ -82,11 +82,11 @@ describe("local-data CRUD", () => {
 
   it("avaliações atualizam reputação do reviewee", () => {
     const state = createInitialLocalState();
-    const reviewee = "00000000-0000-4000-8000-000000000004";
+    const reviewee = "00000000-0000-4000-8000-000000000003";
     const beforeCount = state.reviews.filter((r) => r.reviewee_id === reviewee).length;
     const result = createReviewInState(state, {
-      connection_id: "conn-new",
-      reviewer_id: LOCAL_USER_ID,
+      connection_id: "conn-3",
+      reviewer_id: "00000000-0000-4000-8000-000000000004",
       reviewee_id: reviewee,
       rating: 5,
       comment: "Excelente entrega",

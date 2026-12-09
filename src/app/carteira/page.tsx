@@ -8,7 +8,7 @@ import { useApp } from "@/lib/app-store";
 
 /** Tela 5 do protótipo: Perfil & Carteira */
 export default function CarteiraPage() {
-  const { me, posts, reviews, myLedger, ready } = useApp();
+  const { me, posts, reviews, myLedger, ready, updateOwnPost, isAdmin } = useApp();
 
   if (!ready) {
     return (
@@ -36,7 +36,7 @@ export default function CarteiraPage() {
   }
 
   const userPosts = posts.filter((p) => p.author_id === me.id && p.is_active);
-  const received = reviews.filter((r) => r.reviewee_id === me.id);
+  const received = reviews.filter((r) => r.reviewee_id === me.id && (isAdmin || !r.is_hidden));
   const ledger = myLedger.slice(0, 12);
 
   return (
@@ -53,6 +53,8 @@ export default function CarteiraPage() {
               </h1>
               <p className="text-sm text-ink/60 mt-1">
                 {[me.city, me.state_uf].filter(Boolean).join(" / ") || "Brasil"} · {me.acting_type}
+                {" · "}
+                {me.role === "admin" ? "Moderação" : "Membro · Contratante e Contratado"}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <TestacoinsBadge amount={me.testacoins_balance} label="Saldo" />
@@ -107,7 +109,16 @@ export default function CarteiraPage() {
         <h2 className="font-display text-xl font-bold mb-4">Suas publicações</h2>
         <div className="grid md:grid-cols-2 gap-4 mb-10">
           {userPosts.map((p) => (
-            <PostCard key={p.id} post={p} />
+            <div key={p.id} className="space-y-2">
+              <PostCard post={p} />
+              <button
+                type="button"
+                className="btn-ghost text-xs"
+                onClick={() => updateOwnPost(p.id, { is_active: false })}
+              >
+                Pausar publicação
+              </button>
+            </div>
           ))}
         </div>
         {!userPosts.length ? (

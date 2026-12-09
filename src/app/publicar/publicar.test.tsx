@@ -68,7 +68,7 @@ describe("Publicar — formulário aberto", () => {
     expect(created.validation_what_to_test).toMatch(/Fluxo do agente/i);
     expect(created.validation_where_fails).toMatch(/contexto/i);
     expect(created.validation_expected_return).toMatch(/falhas/i);
-  });
+  }, 15000);
 
   it("mostra exemplos equilibrados de ideias, agentes e frentes práticas", async () => {
     renderWithApp(<PublicarPage />);

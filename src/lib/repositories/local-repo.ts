@@ -54,8 +54,11 @@ export function normalizeAppState(raw: Partial<AppDataState> | null | undefined)
     profiles,
     posts,
     connections,
-    reviews: raw.reviews || [],
+    reviews: (raw.reviews || []).map((r) => ({ ...r, is_hidden: Boolean(r.is_hidden) })),
     testacoinLedger: ledger,
+    reports: Array.isArray(raw.reports) ? raw.reports : [],
+    auditLog: Array.isArray(raw.auditLog) ? raw.auditLog : [],
+    adminReauthUntil: raw.adminReauthUntil ?? null,
   };
 }
 

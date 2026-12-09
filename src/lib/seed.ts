@@ -1,3 +1,4 @@
+import type { AppDataState } from "@/lib/repositories/types";
 import type {
   Connection,
   Post,
@@ -8,6 +9,8 @@ import type {
 
 /** Usuário local padrão do modo demonstração */
 export const LOCAL_USER_ID = "00000000-0000-4000-8000-000000000001";
+/** Conta separada de moderação. Não é elevação do membro local. */
+export const ADMIN_USER_ID = "00000000-0000-4000-8000-000000000099";
 
 const t = (daysAgo: number) =>
   new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
@@ -144,6 +147,23 @@ export const seedProfiles: Profile[] = [
     terms_accepted_at: t(22),
     avatar_url: null,
     created_at: t(45),
+  },
+  {
+    id: ADMIN_USER_ID,
+    full_name: "Moderação Me Testa",
+    city: "São Paulo",
+    state_uf: "SP",
+    bio: "Conta de moderação da comunidade. Separada das trocas do dia a dia.",
+    acting_type: "ambos",
+    contact_channel: null,
+    verification_status: "verificado",
+    reputation_avg: 0,
+    reputation_count: 0,
+    testacoins_balance: 0,
+    terms_accepted_at: t(60),
+    avatar_url: null,
+    created_at: t(60),
+    role: "admin",
   },
 ];
 
@@ -513,7 +533,7 @@ export function enrichSeedConnections(
   }));
 }
 
-export function createInitialLocalState() {
+export function createInitialLocalState(): AppDataState {
   return {
     sessionUserId: null as string | null,
     profiles: structuredClone(seedProfiles),
@@ -521,5 +541,8 @@ export function createInitialLocalState() {
     connections: structuredClone(seedConnections),
     reviews: structuredClone(seedReviews),
     testacoinLedger: structuredClone(seedTestacoinLedger),
+    reports: [],
+    auditLog: [],
+    adminReauthUntil: null,
   };
 }

@@ -15,6 +15,11 @@ export type ConnectionStatus =
 
 export type TestacoinEntryType = "credito" | "debito" | "ajuste";
 export type DynamicKind = "padrao" | "relampago" | "desafio";
+/** Conta única. Contratante e Contratado são papéis da troca, não contas separadas. */
+export type AccountRole = "member" | "admin";
+export type ExchangeSide = "contratante" | "contratado";
+export type ReportTargetType = "post" | "review" | "profile";
+export type ReportStatus = "aberta" | "resolvida";
 
 export interface Profile {
   id: string;
@@ -32,6 +37,10 @@ export interface Profile {
   terms_accepted_at: string | null;
   avatar_url: string | null;
   created_at: string;
+  /** Ausente em dados antigos: tratar como member. */
+  role?: AccountRole;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
 }
 
 export interface Post {
@@ -93,7 +102,31 @@ export interface Review {
   had_voluntary_gratification: boolean;
   interest_in_job_or_partnership: boolean;
   created_at: string;
+  /** Oculta da vitrine após moderação. Ausente = visível. */
+  is_hidden?: boolean;
   reviewer?: Profile;
+}
+
+export interface ModerationReport {
+  id: string;
+  reporter_id: string;
+  target_type: ReportTargetType;
+  target_id: string;
+  reason: string;
+  status: ReportStatus;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actor_id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  created_at: string;
 }
 
 export interface TestacoinLedgerEntry {

@@ -87,8 +87,11 @@ export function createSupabaseRepository(): MetestaRepository | null {
           ...c,
           testacoins_amount: c.testacoins_amount ?? 0,
         })),
-        reviews: reviews.data || [],
+        reviews: (reviews.data || []).map((r) => ({ ...r, is_hidden: Boolean(r.is_hidden) })),
         testacoinLedger: ledger.data || [],
+        reports: [],
+        auditLog: [],
+        adminReauthUntil: null,
       };
     },
 
