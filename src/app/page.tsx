@@ -13,9 +13,10 @@ export default function HomePage() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setFeedback(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const res = await joinWaitlist({
       nome: String(fd.get("nome") || "").trim(),
       contato: String(fd.get("contato") || "").trim(),
@@ -26,7 +27,7 @@ export default function HomePage() {
     setLoading(false);
     if (res.ok) {
       setFeedback({ ok: true, message: "Você entrou na Lista VIP! Avisaremos no lançamento." });
-      e.currentTarget.reset();
+      form.reset();
     } else {
       setFeedback({
         ok: false,

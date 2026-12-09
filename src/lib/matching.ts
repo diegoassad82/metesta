@@ -26,12 +26,11 @@ function overlapRatio(a: Set<string>, b: Set<string>): number {
   return hit / Math.min(a.size, b.size);
 }
 
-function formatsCompatible(a: Post["format"], b: Post["format"]): boolean {
+/** remoto↔remoto, presencial↔presencial, híbrido compatível com ambos; remoto≠presencial */
+export function formatsCompatible(a: Post["format"], b: Post["format"]): boolean {
   if (a === b) return true;
   if (a === "hibrido" || b === "hibrido") return true;
-  if ((a === "remoto" && b === "remoto") || (a === "presencial" && b === "presencial"))
-    return true;
-  return a === "remoto" || b === "remoto";
+  return false;
 }
 
 function sameRegion(a: Post, b: Post, me?: Profile | null): boolean {

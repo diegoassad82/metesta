@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Connection } from "@/lib/types";
 import { useApp } from "@/lib/app-store";
+import { validateReviewForm } from "@/lib/validations";
 
 export function ReviewModal({
   connection,
@@ -30,6 +31,11 @@ export function ReviewModal({
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    const check = validateReviewForm({ rating, comment: comment.trim() });
+    if (!check.ok) {
+      setError(check.error);
+      return;
+    }
     const res = createReview({
       connection_id: connection!.id,
       reviewee_id: revieweeId,

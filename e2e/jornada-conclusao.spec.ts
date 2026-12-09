@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { resetClientState, signInLocal, waitForAppReady } from "./helpers";
+
+test.describe("Jornada de Conclusão e Reputação", () => {
+  test("aceitar → contato → concluir → avaliar → reputação no perfil", async ({ page }) => {
+    test.setTimeout(120_000);
+    await resetClientState(page);
+    await signInLocal(page);
+
+    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { name: /Minhas Conexões/i })).toBeVisible();
+
+    await page.getByRole("button", { name: /^Aceitar$/i }).click();
+    await page.getByRole("button", { name: /Em Andamento/i }).click();
+    await expect(page.getByText(/Canal de contato/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /Marcar como concluída/i }).first().click();
+    await page.getByRole("button", { name: /Concluídas/i }).click();
+
+    await page.getByRole("button", { name: /Avaliar troca/i }).first().click();
+    await page.getByRole("button", { name: "5" }).click();
+    await page
+      .getByLabel(/Comentário/i)
+      .fill("Validação excelente. Clareza na entrega.");
+    await page.getByText(/Gratificação financeira voluntária enviada/i).click();
+    await page.getByText(/Interesse em proposta de emprego ou parceria/i).click();
+    await page.getByRole("button", { name: /Publicar avaliação/i }).click();
+    await expect(page.getByText(/Avaliação registrada/i)).toBeVisible();
+
+    await page.goto("/perfil/00000000-0000-4000-8000-000000000005", {
+      waitUntil: "domcontentloaded",
+    });
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { name: /Ana Paula Costa/i })).toBeVisible();
+    await expect(page.getByText(/Validação excelente/i)).toBeVisible();
+    await expect(page.getByText(/Gratificação voluntária/i)).toBeVisible();
+    await expect(page.getByText(/Interesse em emprego\/parceria/i)).toBeVisible();
+  });
+});

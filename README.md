@@ -36,6 +36,17 @@ Não remove nem altera dados de `lista_espera`.
 
 Plano técnico: [`docs/PLANO_TECNICO.md`](./docs/PLANO_TECNICO.md)
 
+## Testes
+
+```bash
+npm run test          # Vitest (unitário + integração)
+npm run test:watch
+npm run test:coverage
+npm run test:e2e      # Playwright (jornadas E2E offline)
+```
+
+Tudo roda 100% offline com repositório local / mocks — sem depender do Supabase.
+
 ## Scripts
 
 | Comando | Uso |

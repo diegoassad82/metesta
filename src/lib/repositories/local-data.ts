@@ -1,0 +1,190 @@
+import type { AppDataState } from "@/lib/repositories/types";
+import type {
+  Connection,
+  FormatType,
+  Post,
+  PostType,
+  Profile,
+  Review,
+} from "@/lib/types";
+import { applyConnectionTransition } from "@/lib/connections";
+
+export function upsertProfile(state: AppDataState, profile: Profile): AppDataState {
+  const idx = state.profiles.findIndex((p) => p.id === profile.id);
+  const profiles =
+    idx >= 0
+      ? state.profiles.map((p, i) => (i === idx ? { ...p, ...profile } : p))
+      : [profile, ...state.profiles];
+  return { ...state, profiles };
+}
+
+export function createPostInState(
+  state: AppDataState,
+  authorId: string,
+  input: {
+    title: string;
+    post_type: PostType;
+    category: string;
+    tags: string[];
+    description: string;
+    format: FormatType;
+    availability?: string;
+    city?: string;
+    state_uf?: string;
+  }
+): AppDataState {
+  const post: Post = {
+    id: `post-${crypto.randomUUID()}`,
+    author_id: authorId,
+    title: input.title,
+    post_type: input.post_type,
+    category: input.category,
+    tags: input.tags,
+    description: input.description,
+    format: input.format,
+    availability: input.availability || null,
+    city: input.city || null,
+    state_uf: input.state_uf || null,
+    terms_accepted: true,
+    is_active: true,
+    created_at: new Date().toISOString(),
+  };
+  return { ...state, posts: [post, ...state.posts] };
+}
+
+export function updatePostInState(
+  state: AppDataState,
+  postId: string,
+  patch: Partial<Post>
+): AppDataState {
+  return {
+    ...state,
+    posts: state.posts.map((p) => (p.id === postId ? { ...p, ...patch } : p)),
+  };
+}
+
+export function deletePostInState(state: AppDataState, postId: string): AppDataState {
+  return {
+    ...state,
+    posts: state.posts.map((p) =>
+      p.id === postId ? { ...p, is_active: false } : p
+    ),
+  };
+}
+
+export function createConnectionInState(
+  state: AppDataState,
+  input: {
+    post: Post;
+    requesterId: string;
+    message: string;
+    scope_summary: string;
+  }
+): { state: AppDataState; error?: string; connection?: Connection } {
+  if (input.post.author_id === input.requesterId) {
+    return { state, error: "Você não pode conectar no próprio post." };
+  }
+  const exists = state.connections.some(
+    (c) => c.post_id === input.post.id && c.requester_id === input.requesterId
+  );
+  if (exists) return { state, error: "Você já propôs conexão neste post." };
+
+  const connection: Connection = {
+    id: `conn-${crypto.randomUUID()}`,
+    post_id: input.post.id,
+    requester_id: input.requesterId,
+    owner_id: input.post.author_id,
+    status: "pendente",
+    message: input.message,
+    scope_summary: input.scope_summary,
+    agreed_contact: null,
+    terms_accepted: true,
+    created_at: new Date().toISOString(),
+    accepted_at: null,
+    completed_at: null,
+  };
+  return {
+    state: { ...state, connections: [connection, ...state.connections] },
+    connection,
+  };
+}
+
+export function transitionConnectionInState(
+  state: AppDataState,
+  connectionId: string,
+  nextStatus: Connection["status"],
+  actorId: string,
+  agreedContact?: string
+): { state: AppDataState; error?: string; connection?: Connection } {
+  const current = state.connections.find((c) => c.id === connectionId);
+  if (!current) return { state, error: "Conexão não encontrada." };
+  const result = applyConnectionTransition(
+    current,
+    nextStatus,
+    actorId,
+    state.profiles,
+    agreedContact
+  );
+  if (!result.ok) return { state, error: result.error };
+  return {
+    state: {
+      ...state,
+      connections: state.connections.map((c) =>
+        c.id === connectionId ? result.connection : c
+      ),
+    },
+    connection: result.connection,
+  };
+}
+
+export function createReviewInState(
+  state: AppDataState,
+  input: {
+    connection_id: string;
+    reviewer_id: string;
+    reviewee_id: string;
+    rating: number;
+    comment: string;
+    had_voluntary_gratification: boolean;
+    interest_in_job_or_partnership: boolean;
+  }
+): { state: AppDataState; error?: string; review?: Review } {
+  const dup = state.reviews.some(
+    (r) =>
+      r.connection_id === input.connection_id && r.reviewer_id === input.reviewer_id
+  );
+  if (dup) return { state, error: "Você já avaliou esta troca." };
+
+  const review: Review = {
+    id: `rev-${crypto.randomUUID()}`,
+    connection_id: input.connection_id,
+    reviewer_id: input.reviewer_id,
+    reviewee_id: input.reviewee_id,
+    rating: input.rating,
+    comment: input.comment,
+    had_voluntary_gratification: input.had_voluntary_gratification,
+    interest_in_job_or_partnership: input.interest_in_job_or_partnership,
+    created_at: new Date().toISOString(),
+  };
+
+  const reviews = [review, ...state.reviews];
+  const mine = reviews.filter((r) => r.reviewee_id === input.reviewee_id);
+  const avg = mine.reduce((acc, r) => acc + r.rating, 0) / Math.max(mine.length, 1);
+
+  return {
+    state: {
+      ...state,
+      reviews,
+      profiles: state.profiles.map((p) =>
+        p.id === input.reviewee_id
+          ? {
+              ...p,
+              reputation_avg: Math.round(avg * 100) / 100,
+              reputation_count: mine.length,
+            }
+          : p
+      ),
+    },
+    review,
+  };
+}

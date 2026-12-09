@@ -9,7 +9,6 @@ import { useApp } from "@/lib/app-store";
 export default function EntrarPage() {
   const { me, signInLocal, acceptTerms, mode } = useApp();
   const router = useRouter();
-  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
 
   if (me) {
@@ -24,8 +23,11 @@ export default function EntrarPage() {
     );
   }
 
-  function handleLocal() {
-    if (!accepted) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    const fd = new FormData(e.currentTarget);
+    if (fd.get("terms") !== "on") {
       setError("Aceite os termos para continuar.");
       return;
     }
@@ -49,28 +51,25 @@ export default function EntrarPage() {
 
         <TermsNotice />
 
-        <label className="flex items-start gap-2 text-sm mt-5 mb-4">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-          />
-          <span>
-            Li e aceito: troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
-            obrigatória e sem compartilhar dados sensíveis.
-          </span>
-        </label>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="terms" className="mt-1" />
+            <span>
+              Li e aceito: troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
+              obrigatória e sem compartilhar dados sensíveis.
+            </span>
+          </label>
 
-        {error ? <p className="text-sm font-semibold text-red-700 mb-3">{error}</p> : null}
+          {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
 
-        <button type="button" onClick={handleLocal} className="btn-primary w-full mb-3">
-          Continuar neste dispositivo
-        </button>
+          <button type="submit" className="btn-primary w-full">
+            Continuar neste dispositivo
+          </button>
+        </form>
 
-        <p className="text-xs text-ink/50 text-center">
-          Schema em <code>supabase/migrations/001_init_metesta_mvp.sql</code> — execute manualmente
-          no Supabase quando for conectar o banco real.
+        <p className="text-xs text-ink/50 text-center mt-3">
+          Schema em <code>supabase/migrations/001_init_metesta_mvp.sql</code> — execute
+          manualmente no Supabase quando for conectar o banco real.
         </p>
       </div>
     </div>

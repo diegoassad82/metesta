@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { TermsNotice } from "@/components/TermsNotice";
 import { useApp } from "@/lib/app-store";
+import { validateConnectionProposal } from "@/lib/validations";
 
 export function ConnectModal({
   post,
@@ -15,13 +16,12 @@ export function ConnectModal({
   const { me, proposeConnection, acceptTerms } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
-  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
   if (!post) return null;
 
-  function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     if (!post) return;
@@ -29,15 +29,22 @@ export function ConnectModal({
       setError("Entre na conta para propor conexão.");
       return;
     }
-    if (!accepted) {
-      setError("Aceite os termos voluntários para continuar.");
+    const fd = new FormData(e.currentTarget);
+    const scope_summary = scope.trim() || post.title;
+    const check = validateConnectionProposal({
+      message: message.trim(),
+      scope_summary,
+      termsAccepted: fd.get("terms") === "on",
+    });
+    if (!check.ok) {
+      setError(check.error);
       return;
     }
     if (!me.terms_accepted_at) acceptTerms();
     const res = proposeConnection({
       post,
       message: message.trim(),
-      scope_summary: scope.trim() || post.title,
+      scope_summary,
     });
     if (!res.ok) {
       setError(res.error || "Não foi possível enviar.");
@@ -105,12 +112,7 @@ export function ConnectModal({
             </div>
             <TermsNotice compact />
             <label className="flex items-start gap-2 text-sm text-ink/80">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={accepted}
-                onChange={(e) => setAccepted(e.target.checked)}
-              />
+              <input type="checkbox" name="terms" className="mt-1" />
               <span>
                 Aceito troca voluntária entre pessoas, sem vínculo, sem cobrança obrigatória e sem
                 compartilhar dados sensíveis/sigilosos.

@@ -5,6 +5,12 @@ import type { AppDataState, MetestaRepository, WaitlistInput } from "@/lib/repos
 let cached: MetestaRepository | null = null;
 let resolvedMode: "local" | "supabase" = "local";
 
+/** Reseta o cache (testes e troca de backend em runtime). */
+export function resetRepositoryCache() {
+  cached = null;
+  resolvedMode = "local";
+}
+
 /**
  * Resolve o backend: tenta Supabase se envs existem e tabelas respondem;
  * caso contrário usa localStorage (MVP funcional sem migration executada).

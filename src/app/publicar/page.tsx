@@ -6,6 +6,7 @@ import { useState } from "react";
 import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
 import { useApp } from "@/lib/app-store";
+import { validatePostForm } from "@/lib/validations";
 import type { FormatType, PostType } from "@/lib/types";
 
 export default function PublicarPage() {
@@ -14,7 +15,6 @@ export default function PublicarPage() {
   const [postType, setPostType] = useState<PostType>("oferta");
   const [format, setFormat] = useState<FormatType>("remoto");
   const [tags, setTags] = useState<string[]>([]);
-  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
 
   if (!me) {
@@ -33,19 +33,28 @@ export default function PublicarPage() {
     e.preventDefault();
     setError("");
     if (!me) return;
-    if (!accepted) {
-      setError("Aceite os termos voluntários antes de publicar.");
+    const fd = new FormData(e.currentTarget);
+    const title = String(fd.get("title") || "").trim();
+    const description = String(fd.get("description") || "").trim();
+    const check = validatePostForm({
+      title,
+      description,
+      post_type: postType,
+      format,
+      termsAccepted: fd.get("terms") === "on",
+    });
+    if (!check.ok) {
+      setError(check.error);
       return;
     }
-    const fd = new FormData(e.currentTarget);
     if (!me.terms_accepted_at) acceptTerms();
 
     createPost({
-      title: String(fd.get("title") || "").trim(),
+      title,
       post_type: postType,
       category: String(fd.get("category") || "").trim(),
       tags,
-      description: String(fd.get("description") || "").trim(),
+      description,
       format,
       availability: String(fd.get("availability") || "").trim(),
       city: String(fd.get("city") || me.city || "").trim(),
@@ -172,12 +181,7 @@ export default function PublicarPage() {
 
           <TermsNotice />
           <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={accepted}
-              onChange={(e) => setAccepted(e.target.checked)}
-            />
+            <input type="checkbox" name="terms" className="mt-1" />
             <span>
               Confirmo publicação voluntária, sem vínculo empregatício, sem cobrança obrigatória e
               compromisso de não compartilhar dados sensíveis/sigilosos durante testes.
