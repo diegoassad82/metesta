@@ -16,11 +16,11 @@ export const SUGGESTED_TAGS = [
 ] as const;
 
 export const TERMS_BULLETS = [
-  "Ação voluntária de demonstração ou validação entre pessoas reais.",
+  "Demonstração, serviço ou validação voluntária entre pessoas reais.",
   "Sem vínculo empregatício e sem cobrança obrigatória.",
-  "Testacoins são créditos internos de troca comunitária (sem conversão automática em dinheiro).",
-  "Gratificação financeira, se houver, é sempre voluntária (nunca obrigatória) e separada dos Testacoins.",
-  "Não compartilhe dados sensíveis, sigilosos ou credenciais durante testes.",
+  "Testacoins são créditos internos da comunidade, sem conversão automática em dinheiro.",
+  "Gratificação financeira, quando houver, é sempre voluntária e separada dos Testacoins.",
+  "Evite compartilhar dados sensíveis, sigilosos ou credenciais durante demonstrações, serviços ou testes.",
 ] as const;
 
 export const LOCAL_STORAGE_KEY = "metesta-mvp-v1-local";

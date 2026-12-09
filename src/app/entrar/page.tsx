@@ -44,9 +44,7 @@ export default function EntrarPage() {
           Entrar no Me Testa
         </h1>
         <p className="text-sm text-ink/60 mb-6 leading-relaxed">
-          {mode === "local"
-            ? "Backend local ativo (localStorage) enquanto as migrations do Supabase não forem aplicadas. Entre como pessoa real neste dispositivo para usar o MVP."
-            : "Supabase detectado. Auth por e-mail virá em seguida; por ora o acesso local continua disponível."}
+          {mode === "local" ? "Entre como pessoa real neste dispositivo para acessar o Me Testa." : "Supabase detectado. Auth por e-mail virá em seguida; por ora o acesso local continua disponível."}
         </p>
 
         <TermsNotice />
