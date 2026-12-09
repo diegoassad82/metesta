@@ -8,7 +8,12 @@ import type {
   Review,
 } from "@/lib/types";
 import { applyConnectionTransition } from "@/lib/connections";
-import { canAfford, partiesForSettlement, settleTestacoinsOnCompletion } from "@/lib/testacoins";
+import {
+  canAfford,
+  normalizeAgreedTestacoins,
+  partiesForSettlement,
+  settleTestacoinsOnCompletion,
+} from "@/lib/testacoins";
 
 export function upsertProfile(state: AppDataState, profile: Profile): AppDataState {
   const idx = state.profiles.findIndex((p) => p.id === profile.id);
@@ -47,7 +52,7 @@ export function createPostInState(
     availability: input.availability || null,
     city: input.city || null,
     state_uf: input.state_uf || null,
-    testacoins_amount: Math.max(0, Math.floor(input.testacoins_amount ?? 0)),
+    testacoins_amount: normalizeAgreedTestacoins(input.testacoins_amount),
     terms_accepted: true,
     is_active: true,
     created_at: new Date().toISOString(),
@@ -93,9 +98,8 @@ export function createConnectionInState(
   );
   if (exists) return { state, error: "Você já propôs conexão neste post." };
 
-  const amount = Math.max(
-    0,
-    Math.floor(input.testacoins_amount ?? input.post.testacoins_amount ?? 0)
+  const amount = normalizeAgreedTestacoins(
+    input.testacoins_amount ?? input.post.testacoins_amount ?? 0
   );
 
   // Aviso/bloqueio antecipado: quem resgata oferta precisa ter saldo

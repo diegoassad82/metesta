@@ -17,7 +17,7 @@ test.describe("Jornada de Conclusão e Reputação", () => {
 
     // Conclui a troca com Mariana (oferta resgatada = débito de Testacoins do usuário local)
     const marianaCard = page.getByRole("article").filter({ hasText: /artes estratégicas/i });
-    await expect(marianaCard.getByText(/Acordado/i)).toBeVisible();
+    await expect(marianaCard.getByText(/Valor acordado/i)).toBeVisible();
     await marianaCard.getByRole("button", { name: /Marcar como concluída/i }).click();
     await page.getByRole("button", { name: /Concluídas/i }).click();
 

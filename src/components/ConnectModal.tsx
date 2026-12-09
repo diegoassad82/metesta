@@ -6,7 +6,12 @@ import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
-import { canAfford } from "@/lib/testacoins";
+import {
+  canAfford,
+  formatAgreementLabel,
+  normalizeAgreedTestacoins,
+  TESTACOIN_SUGGESTIONS,
+} from "@/lib/testacoins";
 import { validateConnectionProposal } from "@/lib/validations";
 
 export function ConnectModal({
@@ -19,12 +24,13 @@ export function ConnectModal({
   const { me, proposeConnection, acceptTerms } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
+  const [agreedTc, setAgreedTc] = useState(() =>
+    normalizeAgreedTestacoins(post?.testacoins_amount ?? 0)
+  );
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
   if (!post) return null;
-
-  const amount = post.testacoins_amount || 0;
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,6 +42,7 @@ export function ConnectModal({
     }
     const fd = new FormData(e.currentTarget);
     const scope_summary = scope.trim() || post.title;
+    const amount = normalizeAgreedTestacoins(fd.get("testacoins_amount") ?? agreedTc);
     const check = validateConnectionProposal({
       message: message.trim(),
       scope_summary,
@@ -73,7 +80,7 @@ export function ConnectModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise"
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
@@ -81,15 +88,13 @@ export function ConnectModal({
               Propor Troca / Conectar
             </p>
             <h2 className="font-display text-xl font-bold text-ink mt-1">{post.title}</h2>
-            {amount > 0 ? (
-              <div className="mt-2">
-                <TestacoinsBadge
-                  amount={amount}
-                  size="sm"
-                  label={post.post_type === "oferta" ? "Custo de resgate" : "Você receberá"}
-                />
-              </div>
-            ) : null}
+            <div className="mt-2">
+              <TestacoinsBadge
+                amount={agreedTc}
+                size="sm"
+                label="Valor acordado"
+              />
+            </div>
           </div>
           <button type="button" onClick={onClose} className="btn-ghost text-sm px-2 py-1">
             Fechar
@@ -99,8 +104,9 @@ export function ConnectModal({
         {done ? (
           <div className="space-y-4">
             <p className="text-sm text-ink/70 leading-relaxed">
-              Interesse enviado. Acompanhe em <strong>Conexões</strong>. O contato só é revelado
-              após aceite. Testacoins só movem na conclusão.
+              Interesse enviado com <strong>{formatAgreementLabel(agreedTc)}</strong> registrado na
+              troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado após aceite.
+              Testacoins só movem na conclusão.
             </p>
             <button type="button" className="btn-primary w-full" onClick={onClose}>
               Entendi
@@ -111,8 +117,8 @@ export function ConnectModal({
             {me ? (
               <p className="text-xs text-ink/60">
                 Seu saldo: <strong>{me.testacoins_balance} TC</strong>
-                {post.post_type === "oferta" && amount > 0
-                  ? ` · necessário para resgatar: ${amount} TC`
+                {post.post_type === "oferta" && agreedTc > 0
+                  ? ` · necessário para o acordo: ${agreedTc} TC`
                   : null}
               </p>
             ) : null}
@@ -142,13 +148,47 @@ export function ConnectModal({
                 placeholder="Ex.: 1 sessão de teste + feedback em 48h"
               />
             </div>
+            <div>
+              <label className="label" htmlFor="testacoins_amount">
+                Valor acordado em Testacoins (registrado na plataforma)
+              </label>
+              <input
+                id="testacoins_amount"
+                name="testacoins_amount"
+                type="number"
+                min={0}
+                step={1}
+                className="field"
+                value={agreedTc}
+                onChange={(e) => setAgreedTc(normalizeAgreedTestacoins(e.target.value))}
+              />
+              <p className="mt-1 text-[11px] text-ink/55 leading-relaxed">
+                Sugestão do post: {post.testacoins_amount || 0} TC. Vocês podem combinar outro
+                valor — o que ficar registrado aqui é o acordo da troca (não há contagem por
+                relógio).
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {TESTACOIN_SUGGESTIONS.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900"
+                    onClick={() => setAgreedTc(s.amount)}
+                    title={s.hint}
+                  >
+                    {s.label}: {s.amount} TC
+                  </button>
+                ))}
+              </div>
+            </div>
             <TestacoinsNotice compact />
             <TermsNotice compact />
             <label className="flex items-start gap-2 text-sm text-ink/80">
               <input type="checkbox" name="terms" className="mt-1" />
               <span>
-                Aceito troca voluntária entre pessoas, sem vínculo, sem cobrança obrigatória e sem
-                compartilhar dados sensíveis/sigilosos.
+                Aceito troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
+                obrigatória e sem compartilhar dados sensíveis/sigilosos. Gratificação financeira,
+                se houver, é voluntária e separada dos Testacoins.
               </span>
             </label>
             {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}

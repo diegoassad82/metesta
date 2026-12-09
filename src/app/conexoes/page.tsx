@@ -135,14 +135,35 @@ export default function ConexoesPage() {
                 <p className="text-sm text-ink/70 mb-2">
                   <strong>Escopo:</strong> {c.scope_summary}
                 </p>
-                {c.testacoins_amount > 0 ? (
-                  <div className="mb-3">
-                    <TestacoinsBadge amount={c.testacoins_amount} size="sm" label="Acordado" />
-                    <p className="text-[11px] text-ink/50 mt-1">
-                      Crédito move só ao marcar como concluída (não é gratificação financeira).
-                    </p>
+                <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TestacoinsBadge
+                      amount={c.testacoins_amount}
+                      size="sm"
+                      label="Valor acordado"
+                    />
+                    {c.status === "pendente" ? (
+                      <span className="text-[11px] font-semibold text-amber-900">
+                        Confirme este acordo antes de aceitar
+                      </span>
+                    ) : null}
+                    {c.status === "aceita" ? (
+                      <span className="text-[11px] font-semibold text-amber-900">
+                        Será liquidado ao concluir
+                      </span>
+                    ) : null}
+                    {c.status === "concluida" ? (
+                      <span className="text-[11px] font-semibold text-emerald-800">
+                        Acordo liquidado no extrato
+                      </span>
+                    ) : null}
                   </div>
-                ) : null}
+                  <p className="text-[11px] text-ink/55 mt-1 leading-relaxed">
+                    Valor combinado e registrado na plataforma (não por horas de relógio). Só
+                    credita/debita na conclusão. Gratificação financeira voluntária é opção
+                    separada na avaliação.
+                  </p>
+                </div>
                 {showContact ? (
                   <p className="text-sm rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-emerald-950 mb-3">
                     <strong>Canal de contato:</strong>{" "}

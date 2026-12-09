@@ -99,9 +99,9 @@ describe("local-data CRUD", () => {
     expect(after.reputation_avg).toBeGreaterThan(0);
   });
 
-  it("liquida Testacoins só na conclusão e bloqueia saldo insuficiente", () => {
+  it("liquida o valor acordado só na conclusão e bloqueia saldo insuficiente", () => {
     let state = createInitialLocalState();
-    // conn-2: local user resgata oferta da Mariana (30 TC)
+    // conn-2: local user resgata oferta da Mariana (acordo 30 TC registrado)
     const beforeMe = state.profiles.find((p) => p.id === LOCAL_USER_ID)!.testacoins_balance;
     const beforeMariana = state.profiles.find(
       (p) => p.id === "00000000-0000-4000-8000-000000000002"
@@ -116,11 +116,12 @@ describe("local-data CRUD", () => {
     )!.testacoins_balance;
     expect(afterMe).toBe(beforeMe - 30);
     expect(afterMariana).toBe(beforeMariana + 30);
-    expect(
-      state.testacoinLedger.some(
-        (e) => e.connection_id === "conn-2" && e.entry_type === "credito"
-      )
-    ).toBe(true);
+    const credit = state.testacoinLedger.find(
+      (e) => e.connection_id === "conn-2" && e.entry_type === "credito"
+    );
+    expect(credit).toBeTruthy();
+    expect(credit!.description).toMatch(/acordo concluído · 30 TC/i);
+    expect(credit!.description.toLowerCase()).not.toMatch(/hora|gorjeta/);
 
     // oferta cara sem saldo
     state = {

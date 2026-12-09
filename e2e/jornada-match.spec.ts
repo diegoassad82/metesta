@@ -29,11 +29,18 @@ test.describe("Jornada de Match", () => {
 
     const propose = page.getByRole("button", { name: /Propor Troca \/ Conectar/i }).first();
     await propose.click();
-    await page.getByLabel(/Mensagem inicial/i).fill("Posso ajudar validando o fluxo com repertório real.");
-    await page.getByLabel(/Resumo de escopo/i).fill("1 sessão remota + feedback escrito");
     const dialog = page.getByRole("dialog");
-    await dialog.locator('input[name="terms"]').check();
-    await dialog.getByRole("button", { name: /Propor Troca \/ Conectar/i }).click();
+    await dialog.getByLabel(/Mensagem inicial/i).fill("Posso ajudar validando o fluxo com repertório real.");
+    await dialog.getByLabel(/Resumo de escopo/i).fill("1 sessão remota + feedback escrito");
+    await dialog.getByLabel(/Valor acordado em Testacoins/i).fill("28");
+    await expect(dialog.getByText(/Valor acordado/i).first()).toBeVisible();
+    const terms = dialog.locator('input[name="terms"]');
+    await terms.scrollIntoViewIfNeeded();
+    await terms.check();
+    const submit = dialog.getByRole("button", { name: /Propor Troca \/ Conectar/i });
+    await submit.scrollIntoViewIfNeeded();
+    await submit.click({ force: true });
     await expect(page.getByText(/Interesse enviado/i)).toBeVisible();
+    await expect(page.getByText(/Valor acordado: 28 TC/i)).toBeVisible();
   });
 });

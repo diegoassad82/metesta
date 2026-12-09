@@ -6,14 +6,39 @@ import type {
 } from "@/lib/types";
 
 export const TESTACOINS_NOTICE =
-  "Testacoins são créditos internos de troca comunitária/demonstração no Me Testa — sem promessa de conversão automática em dinheiro real ou investimento financeiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
+  "Testacoins são créditos internos de troca comunitária/demonstração no Me Testa. O valor é sempre o acordado entre as partes e registrado na plataforma (não depende de contagem automática de horas). Sem promessa de conversão automática em dinheiro real ou investimento financeiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
 
-/** Sugestões rápidas por porte/complexidade */
+/** Sugestões rápidas por porte/complexidade acordada (não por relógio). */
 export const TESTACOIN_SUGGESTIONS = [
-  { label: "Rápido", amount: 10, hint: "sessão curta / feedback simples" },
-  { label: "Padrão", amount: 25, hint: "entrega média / validação guiada" },
-  { label: "Completo", amount: 50, hint: "escopo maior / várias rodadas" },
+  { label: "Rápido", amount: 10, hint: "escopo curto acordado" },
+  { label: "Padrão", amount: 25, hint: "entrega média acordada" },
+  { label: "Completo", amount: 50, hint: "escopo maior acordado" },
 ] as const;
+
+export function normalizeAgreedTestacoins(value: unknown): number {
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return n;
+}
+
+export function formatAgreementLabel(amount: number): string {
+  return `Valor acordado: ${amount} TC`;
+}
+
+export function ledgerDescriptionForAgreement(input: {
+  entryType: "credito" | "debito";
+  amount: number;
+  postTitle: string;
+  scopeSummary?: string | null;
+}): string {
+  const scope = (input.scopeSummary || "").trim();
+  const base =
+    input.entryType === "credito"
+      ? `Crédito do acordo concluído · ${input.amount} TC`
+      : `Débito do acordo concluído · ${input.amount} TC`;
+  const ref = scope ? `${scope} · ${input.postTitle}` : input.postTitle;
+  return `${base} · ${ref}`;
+}
 
 export type SettlementParties = {
   payerId: string;
@@ -40,7 +65,7 @@ export function canAfford(
   if (balance < amount) {
     return {
       ok: false,
-      error: `Saldo insuficiente de Testacoins (${balance} < ${amount}). Acumule créditos concluindo trocas ou escolha um valor menor.`,
+      error: `Saldo insuficiente de Testacoins (${balance} < ${amount}). Acumule créditos concluindo trocas ou combine um valor menor no acordo.`,
     };
   }
   return { ok: true };
@@ -56,7 +81,8 @@ export type SettlementResult =
   | { ok: false; error: string };
 
 /**
- * Transfere Testacoins somente na conclusão. Idempotente por connection_id.
+ * Transfere o valor acordado e registrado na conexão — somente na conclusão.
+ * Idempotente por connection_id. Não usa horas/relógio.
  */
 export function settleTestacoinsOnCompletion(input: {
   profiles: Profile[];
@@ -65,7 +91,7 @@ export function settleTestacoinsOnCompletion(input: {
   post: Post;
 }): SettlementResult {
   const { connection, post } = input;
-  const amount = Math.max(0, Math.floor(connection.testacoins_amount || 0));
+  const amount = normalizeAgreedTestacoins(connection.testacoins_amount);
 
   if (connection.status !== "concluida") {
     return { ok: false, error: "Só é possível creditar Testacoins em troca concluída." };
@@ -103,7 +129,12 @@ export function settleTestacoinsOnCompletion(input: {
     entry_type: "debito",
     amount,
     balance_after: payerAfter,
-    description: `Resgate/conclusão · ${post.title}`,
+    description: ledgerDescriptionForAgreement({
+      entryType: "debito",
+      amount,
+      postTitle: post.title,
+      scopeSummary: connection.scope_summary,
+    }),
     created_at: now,
   };
   const credit: TestacoinLedgerEntry = {
@@ -113,7 +144,12 @@ export function settleTestacoinsOnCompletion(input: {
     entry_type: "credito",
     amount,
     balance_after: payeeAfter,
-    description: `Crédito por entrega/validação · ${post.title}`,
+    description: ledgerDescriptionForAgreement({
+      entryType: "credito",
+      amount,
+      postTitle: post.title,
+      scopeSummary: connection.scope_summary,
+    }),
     created_at: now,
   };
 
@@ -137,6 +173,6 @@ export function payerIdForPost(
   meId: string,
   ownerId: string
 ): string {
-  if (post.post_type === "oferta") return meId; // resgatando oferta
-  return ownerId; // dono da busca paga quem ajudar
+  if (post.post_type === "oferta") return meId;
+  return ownerId;
 }

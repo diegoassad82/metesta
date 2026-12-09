@@ -187,7 +187,11 @@ export default function PublicarPage() {
 
           <div>
             <label className="label" htmlFor="testacoins_amount">
-              Testacoins ({postType === "oferta" ? "recompensa ao concluir" : "custo para resgatar ajuda"})
+              Valor sugerido em Testacoins (
+              {postType === "oferta"
+                ? "recompensa acordada ao concluir"
+                : "custo acordado para resgatar ajuda"}
+              )
             </label>
             <input
               id="testacoins_amount"
@@ -213,8 +217,9 @@ export default function PublicarPage() {
               ))}
             </div>
             <p className="mt-2 text-[11px] text-ink/55 leading-relaxed">
-              Só move saldo quando a troca for marcada como concluída. Seu saldo atual:{" "}
-              <strong>{me.testacoins_balance} TC</strong>.
+              Sugestão de porte/complexidade — na proposta as partes podem combinar e registrar o
+              valor final na troca. Não há contagem automática por relógio. Só move saldo na
+              conclusão. Seu saldo atual: <strong>{me.testacoins_balance} TC</strong>.
             </p>
           </div>
 

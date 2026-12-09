@@ -398,7 +398,8 @@ export const seedTestacoinLedger: TestacoinLedgerEntry[] = [
     entry_type: "credito",
     amount: 25,
     balance_after: 95,
-    description: "Crédito por entrega/validação · Revisão de planilha de fluxo de caixa",
+    description:
+      "Crédito do acordo concluído · 25 TC · 1 revisão de planilha · Revisão de planilha de fluxo de caixa",
     created_at: t(7),
   },
   {
@@ -408,7 +409,8 @@ export const seedTestacoinLedger: TestacoinLedgerEntry[] = [
     entry_type: "debito",
     amount: 25,
     balance_after: 55,
-    description: "Resgate/conclusão · Revisão de planilha de fluxo de caixa",
+    description:
+      "Débito do acordo concluído · 25 TC · 1 revisão de planilha · Revisão de planilha de fluxo de caixa",
     created_at: t(7),
   },
 ];

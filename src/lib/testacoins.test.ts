@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
   canAfford,
+  formatAgreementLabel,
+  ledgerDescriptionForAgreement,
+  normalizeAgreedTestacoins,
   partiesForSettlement,
   settleTestacoinsOnCompletion,
+  TESTACOINS_NOTICE,
 } from "@/lib/testacoins";
 import { makeConnection, makePost, makeProfile } from "@/test/fixtures";
 
-describe("Testacoins — regras de negócio", () => {
-  it("bloqueia saldo insuficiente", () => {
+describe("Testacoins — valor acordado na plataforma", () => {
+  it("normaliza valor acordado sem depender de horas", () => {
+    expect(normalizeAgreedTestacoins(25.9)).toBe(25);
+    expect(normalizeAgreedTestacoins(-3)).toBe(0);
+    expect(normalizeAgreedTestacoins("40")).toBe(40);
+    expect(formatAgreementLabel(30)).toBe("Valor acordado: 30 TC");
+  });
+
+  it("bloqueia saldo insuficiente para o acordo", () => {
     const res = canAfford(10, 25);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error).toMatch(/Saldo insuficiente/i);
+    if (!res.ok) expect(res.error).toMatch(/Saldo insuficiente|valor menor/i);
     expect(canAfford(25, 25).ok).toBe(true);
   });
 
@@ -38,34 +49,35 @@ describe("Testacoins — regras de negócio", () => {
     });
   });
 
-  it("só credita na conclusão e atualiza ledger", () => {
+  it("só credita o valor acordado na conclusão e registra no extrato", () => {
     const owner = makeProfile({ id: "owner", testacoins_balance: 50 });
     const req = makeProfile({ id: "req", testacoins_balance: 80 });
     const post = makePost({
       id: "p1",
       author_id: "owner",
       post_type: "oferta",
-      testacoins_amount: 30,
+      testacoins_amount: 20, // sugestão do post
       title: "Consultoria",
     });
-    const pending = makeConnection({
+    // acordo diferente do post (valor combinado)
+    const done = makeConnection({
       id: "c1",
       post_id: "p1",
       owner_id: "owner",
       requester_id: "req",
-      status: "aceita",
+      status: "concluida",
       testacoins_amount: 30,
+      scope_summary: "1 sessão remota acordada",
     });
 
     const tooEarly = settleTestacoinsOnCompletion({
       profiles: [owner, req],
       ledger: [],
-      connection: pending,
+      connection: { ...done, status: "aceita" },
       post,
     });
     expect(tooEarly.ok).toBe(false);
 
-    const done = { ...pending, status: "concluida" as const };
     const settled = settleTestacoinsOnCompletion({
       profiles: [owner, req],
       ledger: [],
@@ -74,13 +86,15 @@ describe("Testacoins — regras de negócio", () => {
     });
     expect(settled.ok).toBe(true);
     if (!settled.ok) return;
+    expect(settled.amount).toBe(30);
     expect(settled.profiles.find((p) => p.id === "owner")?.testacoins_balance).toBe(80);
     expect(settled.profiles.find((p) => p.id === "req")?.testacoins_balance).toBe(50);
-    expect(settled.ledger).toHaveLength(2);
-    expect(settled.ledger.some((e) => e.entry_type === "credito")).toBe(true);
-    expect(settled.ledger.some((e) => e.entry_type === "debito")).toBe(true);
+    expect(settled.ledger[0].description).toMatch(/acordo concluído · 30 TC/i);
+    expect(settled.ledger[0].description).toMatch(/1 sessão remota acordada/i);
+    expect(settled.ledger.map((e) => e.description).join(" ").toLowerCase()).not.toMatch(
+      /hora|rel[oó]gio|gorjeta/
+    );
 
-    // idempotente
     const again = settleTestacoinsOnCompletion({
       profiles: settled.profiles,
       ledger: settled.ledger,
@@ -91,25 +105,19 @@ describe("Testacoins — regras de negócio", () => {
     if (again.ok) expect(again.amount).toBe(0);
   });
 
-  it("não usa o termo gorjeta na mensagem de crédito", () => {
-    const notice = settleTestacoinsOnCompletion({
-      profiles: [
-        makeProfile({ id: "a", testacoins_balance: 100 }),
-        makeProfile({ id: "b", testacoins_balance: 100 }),
-      ],
-      ledger: [],
-      connection: makeConnection({
-        id: "cx",
-        owner_id: "a",
-        requester_id: "b",
-        status: "concluida",
-        testacoins_amount: 10,
-      }),
-      post: makePost({ author_id: "a", post_type: "oferta" }),
-    });
-    expect(notice.ok).toBe(true);
-    if (!notice.ok) return;
-    const blob = JSON.stringify(notice.ledger).toLowerCase();
-    expect(blob).not.toMatch(/gorjeta/);
+  it("aviso de crédito interno não usa gorjeta nem horas", () => {
+    expect(TESTACOINS_NOTICE.toLowerCase()).not.toMatch(/gorjeta/);
+    expect(TESTACOINS_NOTICE).toMatch(/acordado entre as partes/i);
+    expect(TESTACOINS_NOTICE).toMatch(/sem vínculo empregatício/i);
+    expect(TESTACOINS_NOTICE).toMatch(/sem cobrança obrigatória/i);
+    expect(TESTACOINS_NOTICE).toMatch(/gratificação financeira/i);
+    expect(
+      ledgerDescriptionForAgreement({
+        entryType: "credito",
+        amount: 10,
+        postTitle: "X",
+        scopeSummary: "escopo",
+      }).toLowerCase()
+    ).not.toMatch(/hora|gorjeta/);
   });
 });

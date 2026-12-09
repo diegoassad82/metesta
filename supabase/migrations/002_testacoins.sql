@@ -20,7 +20,7 @@ alter table public.posts
   check (testacoins_amount >= 0);
 
 comment on column public.posts.testacoins_amount is
-  'Oferta: recompensa ao prestador. Busca: custo para quem solicita a ajuda. Só move saldo na conclusão.';
+  'Valor sugerido em Testacoins (porte/complexidade). O valor final é o acordado e registrado na connection. Não depende de horas por relógio. Só move saldo na conclusão.';
 
 -- ---------------------------------------------------------------------------
 -- CONNECTIONS: valor acordado (copiado do post na proposta; pode ser ajustado)
@@ -30,8 +30,7 @@ alter table public.connections
   check (testacoins_amount >= 0);
 
 comment on column public.connections.testacoins_amount is
-  'Quantidade de Testacoins a transferir somente quando status = concluida.';
-
+  'Valor acordado entre as partes e registrado na plataforma. Transferido somente quando status = concluida (sem contagem automática de horas).';
 -- ---------------------------------------------------------------------------
 -- LEDGER: extrato de movimentações
 -- ---------------------------------------------------------------------------
