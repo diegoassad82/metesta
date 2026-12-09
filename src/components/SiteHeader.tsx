@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 
 const links = [
   { href: "/explorar", label: "Explorar" },
   { href: "/publicar", label: "Publicar" },
-  { href: "/conexoes", label: "Conexões" },
+  { href: "/conexoes", label: "Minhas Conexões" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { me, signOut } = useDemo();
+  const { me, signOut } = useApp();
   const isLanding = pathname === "/";
 
   return (

@@ -30,7 +30,7 @@ Sem as variáveis, o app sobe em **modo demonstração** com dados de amostra.
 
 Execute no SQL Editor do Supabase:
 
-[`supabase/migrations/001_mvp_schema.sql`](./supabase/migrations/001_mvp_schema.sql)
+[`supabase/migrations/001_init_metesta_mvp.sql`](./supabase/migrations/001_init_metesta_mvp.sql)
 
 Não remove nem altera dados de `lista_espera`.
 

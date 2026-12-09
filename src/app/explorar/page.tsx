@@ -5,12 +5,12 @@ import { useMemo, useState } from "react";
 import { ConnectModal } from "@/components/ConnectModal";
 import { MatchCard } from "@/components/MatchCard";
 import { PostCard } from "@/components/PostCard";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 import { filterPosts, suggestMatches } from "@/lib/matching";
 import type { Post } from "@/lib/types";
 
 export default function ExplorarPage() {
-  const { me, posts } = useDemo();
+  const { me, posts } = useApp();
   const [tab, setTab] = useState<"feed" | "matches">("feed");
   const [q, setQ] = useState("");
   const [type, setType] = useState<"todos" | "oferta" | "busca">("todos");
@@ -45,8 +45,8 @@ export default function ExplorarPage() {
               Oportunidades abertas
             </h1>
             <p className="text-ink/60 mt-2 max-w-xl text-sm leading-relaxed">
-              Busque ofertas e necessidades. Na aba Matches, o cruzamento inteligente sugere
-              complementaridade por tags, área, formato e região.
+              Conecte pessoas reais: ofertas práticas e buscas de validação. Em Matches Sugeridos,
+              veja a compatibilidade (0–100%) com o motivo do cruzamento.
             </p>
           </div>
           <Link href="/publicar" className="btn-primary shrink-0">
@@ -71,7 +71,7 @@ export default function ExplorarPage() {
               tab === "matches" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
             }`}
           >
-            Matches sugeridos
+            Matches Sugeridos
           </button>
         </div>
 
@@ -89,9 +89,9 @@ export default function ExplorarPage() {
                 value={type}
                 onChange={(e) => setType(e.target.value as typeof type)}
               >
-                <option value="todos">Tipo: todos</option>
-                <option value="oferta">Oferta</option>
-                <option value="busca">Busca</option>
+                <option value="todos">Todos</option>
+                <option value="oferta">Ofertas</option>
+                <option value="busca">Buscas</option>
               </select>
               <select
                 className="field"

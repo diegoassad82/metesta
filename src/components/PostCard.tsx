@@ -53,7 +53,10 @@ export function PostCard({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/5 pt-3">
         <div className="text-xs text-ink/55">
           {post.author ? (
-            <Link href={`/perfil/${post.author.id}`} className="font-semibold text-ink/80 hover:text-emerald-700">
+            <Link
+              href={`/perfil/${post.author.id}`}
+              className="font-semibold text-ink/80 hover:text-emerald-700"
+            >
               {post.author.full_name}
             </Link>
           ) : null}
@@ -70,8 +73,12 @@ export function PostCard({
           )}
         </div>
         {onConnect ? (
-          <button type="button" className="btn-primary text-xs px-3 py-2" onClick={() => onConnect(post)}>
-            Demonstrar interesse
+          <button
+            type="button"
+            className="btn-primary text-xs px-3 py-2"
+            onClick={() => onConnect(post)}
+          >
+            Propor Troca / Conectar
           </button>
         ) : null}
       </div>

@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 import type { FormatType, PostType } from "@/lib/types";
 
 export default function PublicarPage() {
-  const { me, createPost, acceptTerms } = useDemo();
+  const { me, createPost, acceptTerms } = useApp();
   const router = useRouter();
   const [postType, setPostType] = useState<PostType>("oferta");
   const [format, setFormat] = useState<FormatType>("remoto");
+  const [tags, setTags] = useState<string[]>([]);
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,7 +21,7 @@ export default function PublicarPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
         <h1 className="font-display text-2xl font-bold mb-3">Publique no Me Testa</h1>
-        <p className="text-ink/60 mb-6">Entre para cadastrar uma oferta ou busca.</p>
+        <p className="text-ink/60 mb-6">Entre para cadastrar uma oferta ou busca entre pessoas reais.</p>
         <Link href="/entrar" className="btn-primary">
           Entrar
         </Link>
@@ -36,11 +38,6 @@ export default function PublicarPage() {
       return;
     }
     const fd = new FormData(e.currentTarget);
-    const tags = String(fd.get("tags") || "")
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
-
     if (!me.terms_accepted_at) acceptTerms();
 
     createPost({
@@ -67,18 +64,21 @@ export default function PublicarPage() {
           Cadastrar oportunidade
         </h1>
         <p className="text-ink/60 text-sm mb-8 leading-relaxed">
-          Formulário único: diga o que você <strong>oferece</strong> ou o que{" "}
-          <strong>procura</strong>. Sem nicho fixo — área e tags livres.
+          Diga o que você <strong>oferece</strong> ou o que <strong>procura</strong>. Sem nicho
+          fixo — título, escopo, tags livres e formato. Pessoas reais conectando com pessoas reais.
         </p>
 
-        <form onSubmit={onSubmit} className="space-y-5 bg-white border border-ink/10 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <form
+          onSubmit={onSubmit}
+          className="space-y-5 bg-white border border-ink/10 rounded-3xl p-6 sm:p-8 shadow-sm"
+        >
           <fieldset>
             <legend className="label">Tipo</legend>
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
-                  ["oferta", "O que eu ofereço"],
-                  ["busca", "O que eu procuro"],
+                  ["oferta", "O que eu ofereço / sei fazer"],
+                  ["busca", "O que eu procuro / quero validar"],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} className="cursor-pointer">
@@ -103,23 +103,23 @@ export default function PublicarPage() {
             </label>
             <input id="title" name="title" required minLength={3} className="field" />
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="label" htmlFor="category">
-                Área / categoria (livre)
-              </label>
-              <input id="category" name="category" className="field" placeholder="Ex.: UX, Finanças, QA" />
-            </div>
-            <div>
-              <label className="label" htmlFor="tags">
-                Tags (separadas por vírgula)
-              </label>
-              <input id="tags" name="tags" className="field" placeholder="teste, app, feedback" />
-            </div>
+          <div>
+            <label className="label" htmlFor="category">
+              Área / categoria (livre)
+            </label>
+            <input
+              id="category"
+              name="category"
+              className="field"
+              placeholder="Ex.: UX, Finanças, Atendimento, IA"
+            />
           </div>
+
+          <TagPicker tags={tags} onChange={setTags} />
+
           <div>
             <label className="label" htmlFor="description">
-              Descrição do escopo
+              Descrição objetiva do escopo / cenário
             </label>
             <textarea id="description" name="description" required rows={4} className="field" />
           </div>
@@ -179,7 +179,8 @@ export default function PublicarPage() {
               onChange={(e) => setAccepted(e.target.checked)}
             />
             <span>
-              Confirmo publicação voluntária, sem vínculo empregatício e sem cobrança obrigatória.
+              Confirmo publicação voluntária, sem vínculo empregatício, sem cobrança obrigatória e
+              compromisso de não compartilhar dados sensíveis/sigilosos durante testes.
             </span>
           </label>
           {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}

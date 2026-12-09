@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PostCard } from "@/components/PostCard";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 
 export default function PerfilPage() {
   const params = useParams<{ id: string }>();
-  const { profiles, posts, reviews, me } = useDemo();
+  const { profiles, posts, reviews, me } = useApp();
   const profile = profiles.find((p) => p.id === params.id);
 
   if (!profile) {

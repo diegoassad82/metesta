@@ -1,0 +1,20 @@
+/** Sugestões clicáveis de tags — categorias livres, sem nicho rígido */
+export const SUGGESTED_TAGS = [
+  "Validação de IA",
+  "Teste de MVP",
+  "Design",
+  "Planilhas",
+  "Vendas",
+  "Atendimento",
+  "Copy",
+] as const;
+
+export const TERMS_BULLETS = [
+  "Ação voluntária de demonstração ou validação entre pessoas reais.",
+  "Sem vínculo empregatício e sem cobrança obrigatória.",
+  "Gratificação financeira, se houver, é sempre voluntária (nunca obrigatória).",
+  "Não compartilhe dados sensíveis, sigilosos ou credenciais durante testes.",
+] as const;
+
+export const LOCAL_STORAGE_KEY = "metesta-mvp-v1-local";
+export const WAITLIST_STORAGE_KEY = "metesta-waitlist-local";

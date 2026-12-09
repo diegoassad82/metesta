@@ -1,6 +1,5 @@
-import type { MatchResult } from "@/lib/types";
+import type { MatchResult, Post } from "@/lib/types";
 import { PostCard } from "@/components/PostCard";
-import type { Post } from "@/lib/types";
 
 export function MatchCard({
   match,
@@ -13,7 +12,7 @@ export function MatchCard({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 px-1">
         <span className="inline-flex items-center rounded-full bg-ink text-white text-xs font-bold px-2.5 py-1">
-          Match {match.score}
+          Compatibilidade {match.score}%
         </span>
         <p className="text-xs text-ink/60">{match.reasons.slice(0, 2).join(" · ")}</p>
       </div>

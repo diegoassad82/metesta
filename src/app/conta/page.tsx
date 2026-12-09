@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 import type { ActingType } from "@/lib/types";
 
 export default function ContaPage() {
-  const { me, updateProfile, acceptTerms } = useDemo();
+  const { me, updateProfile, acceptTerms } = useApp();
   const [saved, setSaved] = useState(false);
 
   if (!me) {

@@ -1,7 +1,7 @@
 "use client";
 
-import { DemoProvider } from "@/lib/demo-store";
+import { AppProvider } from "@/lib/app-store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <DemoProvider>{children}</DemoProvider>;
+  return <AppProvider>{children}</AppProvider>;
 }

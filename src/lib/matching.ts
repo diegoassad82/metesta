@@ -64,8 +64,8 @@ export function scoreMatch(
   score += 40;
   reasons.push(
     seed.post_type === "busca"
-      ? "Complementar: você busca e este post oferece"
-      : "Complementar: você oferece e este post busca"
+      ? "Complementaridade oferta ↔ busca (você busca)"
+      : "Complementaridade oferta ↔ busca (você oferece)"
   );
 
   const overlap = overlapRatio(tagSet(seed), tagSet(candidate));

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { TermsNotice } from "@/components/TermsNotice";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 
 export default function HomePage() {
-  const { joinWaitlist } = useDemo();
+  const { joinWaitlist } = useApp();
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -53,9 +53,9 @@ export default function HomePage() {
               O palco de quem <span className="text-emerald-600">sabe fazer.</span>
             </h1>
             <p className="text-base sm:text-lg text-ink/65 leading-relaxed mb-8 max-w-xl">
-              Cadastre o que você oferece ou procura. Encontre matches por complementaridade,
+              Cadastre o que você oferece ou procura. Encontre pessoas reais por complementaridade,
               conecte-se em trocas voluntárias e construa reputação com avaliações verificadas —
-              com espaço para gratificação voluntária e propostas reais.
+              com espaço para gratificação voluntária e propostas reais. Sem bots no palco.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <a href="#cadastro" className="btn-primary">

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Connection } from "@/lib/types";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 
 export function ReviewModal({
   connection,
@@ -11,7 +11,7 @@ export function ReviewModal({
   connection: Connection | null;
   onClose: () => void;
 }) {
-  const { me, createReview } = useDemo();
+  const { me, createReview } = useApp();
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [gratification, setGratification] = useState(false);
@@ -111,7 +111,8 @@ export function ReviewModal({
                 onChange={(e) => setGratification(e.target.checked)}
               />
               <span>
-                Houve <strong>gratificação financeira voluntária</strong> (nunca obrigatória).
+                <strong>Gratificação financeira voluntária enviada</strong> (nunca “gorjeta”
+                obrigatória).
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
@@ -121,7 +122,9 @@ export function ReviewModal({
                 checked={jobInterest}
                 onChange={(e) => setJobInterest(e.target.checked)}
               />
-              <span>Interesse em convite/oferta de emprego ou parceria comercial.</span>
+              <span>
+                <strong>Interesse em proposta de emprego ou parceria</strong>.
+              </span>
             </label>
             {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
             <button type="submit" className="btn-primary w-full">

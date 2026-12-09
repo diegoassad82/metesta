@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { TermsNotice } from "@/components/TermsNotice";
-import { useDemo } from "@/lib/demo-store";
+import { useApp } from "@/lib/app-store";
 
 export function ConnectModal({
   post,
@@ -12,7 +12,7 @@ export function ConnectModal({
   post: Post | null;
   onClose: () => void;
 }) {
-  const { me, proposeConnection, acceptTerms } = useDemo();
+  const { me, proposeConnection, acceptTerms } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -56,7 +56,7 @@ export function ConnectModal({
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Propor conexão
+              Propor Troca / Conectar
             </p>
             <h2 className="font-display text-xl font-bold text-ink mt-1">{post.title}</h2>
           </div>
@@ -112,12 +112,13 @@ export function ConnectModal({
                 onChange={(e) => setAccepted(e.target.checked)}
               />
               <span>
-                Aceito que a troca é voluntária, sem vínculo empregatício e sem cobrança obrigatória.
+                Aceito troca voluntária entre pessoas, sem vínculo, sem cobrança obrigatória e sem
+                compartilhar dados sensíveis/sigilosos.
               </span>
             </label>
             {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
             <button type="submit" className="btn-primary w-full">
-              Enviar proposta
+              Propor Troca / Conectar
             </button>
           </form>
         )}

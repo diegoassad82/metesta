@@ -16,7 +16,7 @@ Entregar o MVP da plataforma comunitária **Me Testa** (`metesta.com.br`) com ve
 ```
 /
 ├── docs/PLANO_TECNICO.md
-├── supabase/migrations/001_mvp_schema.sql
+├── supabase/migrations/001_init_metesta_mvp.sql
 ├── public/                    # favicon, assets
 ├── src/
 │   ├── app/
@@ -30,11 +30,14 @@ Entregar o MVP da plataforma comunitária **Me Testa** (`metesta.com.br`) com ve
 │   │   └── termos/            # Termos voluntários
 │   ├── components/            # UI (Brand, PostCard, MatchCard…)
 │   ├── lib/
+│   │   ├── repositories/      # Supabase + localStorage (fallback automático)
 │   │   ├── supabase/          # client, server, middleware helpers
-│   │   ├── matching.ts        # score 0–100 + motivos
-│   │   ├── types.ts
-│   │   └── mock-data.ts       # fallback sem envs
+│   │   ├── matching.ts        # score 0–100% + motivos
+│   │   ├── seed.ts            # perfis/posts realistas
+│   │   ├── app-store.tsx      # estado da UI
+│   │   └── types.ts
 │   └── styles/globals.css
+├── supabase/migrations/001_init_metesta_mvp.sql
 └── .env.example
 ```
 

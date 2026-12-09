@@ -38,6 +38,14 @@ export default function TermosPage() {
               Propostas de emprego ou parceria comercial podem surgir após fit, mas não são
               garantidas nem impostas.
             </li>
+            <li>
+              Não compartilhe dados sensíveis, sigilosos ou credenciais durante testes e
+              validações.
+            </li>
+            <li>
+              A plataforma conecta <strong>pessoas reais</strong> (profissionais, criadores e
+              empresas) — não bots como usuários.
+            </li>
           </ul>
           <h2 className="font-display text-xl font-bold text-ink pt-4">Verificação e segurança</h2>
           <p>

@@ -1,5 +1,7 @@
--- Me Testa MVP v1 — schema compatível com lista_espera existente
--- Rodar no SQL Editor do Supabase (ou via CLI). NÃO dropa lista_espera.
+-- Me Testa MVP v1 — 001_init_metesta_mvp.sql
+-- Schema: profiles, profile_private, posts, connections, reviews (+ RLS)
+-- Compatível com lista_espera existente — NÃO dropa nem altera dados dela.
+-- Execute manualmente no SQL Editor do Supabase quando estiver pronto (não rodar automaticamente).
 
 -- Extensões
 create extension if not exists "pgcrypto";

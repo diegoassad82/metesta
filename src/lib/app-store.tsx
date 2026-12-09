@@ -10,16 +10,14 @@ import {
   type ReactNode,
 } from "react";
 import {
-  DEMO_USER_ID,
-  enrichConnections,
-  mockConnections,
-  mockPosts,
-  mockProfiles,
-  mockReviews,
-  withAuthors,
-} from "@/lib/mock-data";
+  getResolvedMode,
+  loadAppState,
+  persistAppState,
+  submitWaitlist,
+} from "@/lib/repositories";
+import type { AppDataState } from "@/lib/repositories/types";
+import { createInitialLocalState, enrichSeedConnections, enrichSeedPosts, LOCAL_USER_ID } from "@/lib/seed";
 import type {
-  ActingType,
   Connection,
   ConnectionStatus,
   FormatType,
@@ -29,25 +27,15 @@ import type {
   Review,
 } from "@/lib/types";
 
-const STORAGE_KEY = "metesta-demo-v1";
-
-interface DemoState {
-  sessionUserId: string | null;
-  profiles: Profile[];
-  posts: Post[];
-  connections: Connection[];
-  reviews: Review[];
-}
-
-interface DemoContextValue {
+interface AppContextValue {
   ready: boolean;
-  demo: boolean;
+  mode: "local" | "supabase";
   me: Profile | null;
   profiles: Profile[];
   posts: Post[];
   connections: Connection[];
   reviews: Review[];
-  signInDemo: () => void;
+  signInLocal: () => void;
   signOut: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
   acceptTerms: () => void;
@@ -71,7 +59,7 @@ interface DemoContextValue {
     id: string,
     status: ConnectionStatus,
     agreed_contact?: string
-  ) => void;
+  ) => { ok: boolean; error?: string };
   createReview: (input: {
     connection_id: string;
     reviewee_id: string;
@@ -89,51 +77,30 @@ interface DemoContextValue {
   }) => Promise<{ ok: boolean; error?: string }>;
 }
 
-const DemoContext = createContext<DemoContextValue | null>(null);
+const AppContext = createContext<AppContextValue | null>(null);
 
-function loadState(): DemoState {
-  if (typeof window === "undefined") {
-    return {
-      sessionUserId: null,
-      profiles: mockProfiles,
-      posts: mockPosts,
-      connections: mockConnections,
-      reviews: mockReviews,
-    };
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) throw new Error("empty");
-    return JSON.parse(raw) as DemoState;
-  } catch {
-    return {
-      sessionUserId: null,
-      profiles: mockProfiles,
-      posts: mockPosts,
-      connections: mockConnections,
-      reviews: mockReviews,
-    };
-  }
-}
-
-export function DemoProvider({ children }: { children: ReactNode }) {
+export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState<DemoState>({
-    sessionUserId: null,
-    profiles: mockProfiles,
-    posts: mockPosts,
-    connections: mockConnections,
-    reviews: mockReviews,
-  });
+  const [mode, setMode] = useState<"local" | "supabase">("local");
+  const [state, setState] = useState<AppDataState>(createInitialLocalState());
 
   useEffect(() => {
-    setState(loadState());
-    setReady(true);
+    let cancelled = false;
+    (async () => {
+      const loaded = await loadAppState();
+      if (cancelled) return;
+      setState(loaded);
+      setMode(getResolvedMode());
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    void persistAppState(state);
   }, [state, ready]);
 
   const me = useMemo(
@@ -141,8 +108,27 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     [state.profiles, state.sessionUserId]
   );
 
-  const signInDemo = useCallback(() => {
-    setState((s) => ({ ...s, sessionUserId: DEMO_USER_ID }));
+  const posts = useMemo(
+    () => enrichSeedPosts(state.posts, state.profiles),
+    [state.posts, state.profiles]
+  );
+
+  const connections = useMemo(
+    () => enrichSeedConnections(state.connections, state.posts, state.profiles),
+    [state.connections, state.posts, state.profiles]
+  );
+
+  const reviews = useMemo(
+    () =>
+      state.reviews.map((r) => ({
+        ...r,
+        reviewer: state.profiles.find((p) => p.id === r.reviewer_id),
+      })),
+    [state.reviews, state.profiles]
+  );
+
+  const signInLocal = useCallback(() => {
+    setState((s) => ({ ...s, sessionUserId: LOCAL_USER_ID }));
   }, []);
 
   const signOut = useCallback(() => {
@@ -230,27 +216,47 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const updateConnectionStatus = useCallback(
     (id: string, status: ConnectionStatus, agreed_contact?: string) => {
+      let ok = false;
+      let error: string | undefined;
       setState((s) => {
         const uid = s.sessionUserId;
+        const target = s.connections.find((c) => c.id === id);
+        if (!target || !uid) {
+          error = "Conexão não encontrada.";
+          return s;
+        }
+
+        if (status === "aceita" || status === "recusada") {
+          if (uid !== target.owner_id || target.status !== "pendente") {
+            error = "Somente o dono do post pode aceitar ou recusar.";
+            return s;
+          }
+        } else if (status === "cancelada") {
+          if (uid !== target.requester_id || target.status !== "pendente") {
+            error = "Somente o solicitante pode cancelar.";
+            return s;
+          }
+        } else if (status === "concluida") {
+          if (
+            target.status !== "aceita" ||
+            (uid !== target.owner_id && uid !== target.requester_id)
+          ) {
+            error = "Somente as partes podem concluir uma troca aceita.";
+            return s;
+          }
+        } else {
+          error = "Transição inválida.";
+          return s;
+        }
+
+        ok = true;
+        const owner = s.profiles.find((p) => p.id === target.owner_id);
+        const requester = s.profiles.find((p) => p.id === target.requester_id);
+
         return {
           ...s,
           connections: s.connections.map((c) => {
             if (c.id !== id) return c;
-            const owner = s.profiles.find((p) => p.id === c.owner_id);
-            const requester = s.profiles.find((p) => p.id === c.requester_id);
-
-            // Espelha as regras RLS: só o dono aceita/recusa; solicitante cancela; partes concluem
-            if (status === "aceita" || status === "recusada") {
-              if (uid !== c.owner_id || c.status !== "pendente") return c;
-            } else if (status === "cancelada") {
-              if (uid !== c.requester_id || c.status !== "pendente") return c;
-            } else if (status === "concluida") {
-              if (c.status !== "aceita" || (uid !== c.owner_id && uid !== c.requester_id))
-                return c;
-            } else {
-              return c;
-            }
-
             const next: Connection = { ...c, status };
             if (status === "aceita") {
               next.accepted_at = new Date().toISOString();
@@ -259,7 +265,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
                 [owner?.contact_channel, requester?.contact_channel]
                   .filter(Boolean)
                   .join(" · ") ||
-                "Contato combinado entre as partes";
+                "Canal combinado entre as partes";
             }
             if (status === "recusada" || status === "cancelada") {
               next.agreed_contact = null;
@@ -271,6 +277,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           }),
         };
       });
+      return { ok, error };
     },
     []
   );
@@ -328,57 +335,23 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     [state.sessionUserId, state.reviews]
   );
 
-  const joinWaitlist = useCallback(
-    async (input: {
-      nome: string;
-      contato: string;
-      tipo_interesse: string;
-      area_ou_talento: string;
-      cidade_estado: string;
-    }) => {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      if (url && key) {
-        try {
-          const res = await fetch(`${url}/rest/v1/lista_espera`, {
-            method: "POST",
-            headers: {
-              apikey: key,
-              Authorization: `Bearer ${key}`,
-              "Content-Type": "application/json",
-              Prefer: "return=minimal",
-            },
-            body: JSON.stringify(input),
-          });
-          if (!res.ok) {
-            const text = await res.text();
-            return { ok: false, error: text || "Falha ao salvar na lista." };
-          }
-          return { ok: true };
-        } catch {
-          return { ok: false, error: "Não foi possível conectar ao Supabase." };
-        }
-      }
-      // Modo demo: persiste localmente
-      const prev = JSON.parse(localStorage.getItem("metesta-waitlist") || "[]");
-      localStorage.setItem("metesta-waitlist", JSON.stringify([input, ...prev]));
-      return { ok: true };
-    },
-    []
-  );
+  const joinWaitlist = useCallback(async (input: {
+    nome: string;
+    contato: string;
+    tipo_interesse: string;
+    area_ou_talento: string;
+    cidade_estado: string;
+  }) => submitWaitlist(input), []);
 
-  const value: DemoContextValue = {
+  const value: AppContextValue = {
     ready,
-    demo: true,
+    mode,
     me,
     profiles: state.profiles,
-    posts: withAuthors(state.posts),
-    connections: enrichConnections(state.connections),
-    reviews: state.reviews.map((r) => ({
-      ...r,
-      reviewer: state.profiles.find((p) => p.id === r.reviewer_id),
-    })),
-    signInDemo,
+    posts,
+    connections,
+    reviews,
+    signInLocal,
     signOut,
     updateProfile,
     acceptTerms,
@@ -389,13 +362,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     joinWaitlist,
   };
 
-  return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
-export function useDemo() {
-  const ctx = useContext(DemoContext);
-  if (!ctx) throw new Error("useDemo must be used within DemoProvider");
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used within AppProvider");
   return ctx;
 }
-
-export type { ActingType };
