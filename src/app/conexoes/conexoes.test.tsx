@@ -59,6 +59,10 @@ describe("Conexões e pós-troca", () => {
     await waitFor(() => {
       expect(screen.getByText(/Avaliação registrada/i)).toBeInTheDocument();
     });
+    expect(screen.getByLabelText(/Cartão de Prova de Execução/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Aberto a contratação\/parceria/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Gratificação financeira voluntária/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Copiar \/ compartilhar prova/i })).toBeInTheDocument();
   });
 
   it("mostra painéis Enviadas e Recebidas", async () => {

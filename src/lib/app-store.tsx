@@ -64,6 +64,10 @@ interface AppContextValue {
     city: string;
     state_uf: string;
     testacoins_amount: number;
+    validation_what_to_test?: string | null;
+    validation_where_fails?: string | null;
+    validation_expected_return?: string | null;
+    is_growth_contribution?: boolean;
   }) => void;
   proposeConnection: (input: {
     post: Post;
@@ -190,6 +194,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       city: string;
       state_uf: string;
       testacoins_amount: number;
+      validation_what_to_test?: string | null;
+      validation_where_fails?: string | null;
+      validation_expected_return?: string | null;
+      is_growth_contribution?: boolean;
     }) => {
       if (!state.sessionUserId) return;
       setState((s) =>

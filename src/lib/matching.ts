@@ -1,3 +1,4 @@
+import { isGrowthContribution } from "@/lib/growth";
 import type { MatchResult, Post, Profile } from "@/lib/types";
 
 function normalize(text: string): string[] {
@@ -151,6 +152,10 @@ export function suggestMatches(
         city: me.city,
         state_uf: me.state_uf,
         testacoins_amount: 0,
+        validation_what_to_test: null,
+        validation_where_fails: null,
+        validation_expected_return: null,
+        is_growth_contribution: false,
         terms_accepted: true,
         is_active: true,
         created_at: me.created_at,
@@ -184,6 +189,7 @@ export function filterPosts(
     type?: "oferta" | "busca" | "todos";
     tag?: string;
     format?: "remoto" | "presencial" | "hibrido" | "todos";
+    growthOnly?: boolean;
   }
 ): Post[] {
   const q = (opts.q || "").trim().toLowerCase();
@@ -193,12 +199,23 @@ export function filterPosts(
     if (!p.is_active) return false;
     if (opts.type && opts.type !== "todos" && p.post_type !== opts.type) return false;
     if (opts.format && opts.format !== "todos" && p.format !== opts.format) return false;
+    if (opts.growthOnly && !isGrowthContribution(p)) return false;
     if (tag) {
       const hay = [...p.tags, p.category, p.title].join(" ").toLowerCase();
       if (!hay.includes(tag)) return false;
     }
     if (q) {
-      const hay = [p.title, p.description, p.category, ...p.tags].join(" ").toLowerCase();
+      const hay = [
+        p.title,
+        p.description,
+        p.category,
+        ...p.tags,
+        p.validation_what_to_test || "",
+        p.validation_where_fails || "",
+        p.validation_expected_return || "",
+      ]
+        .join(" ")
+        .toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;

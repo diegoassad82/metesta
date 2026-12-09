@@ -47,6 +47,12 @@ export interface Post {
   state_uf: string | null;
   /** Oferta = recompensa ao prestador; Busca = custo para quem pede ajuda. */
   testacoins_amount: number;
+  /** Roteiro de Validação em 3 Pontos (opcional; típico em buscas/testes). */
+  validation_what_to_test: string | null;
+  validation_where_fails: string | null;
+  validation_expected_return: string | null;
+  /** Destaque: contribuição ao crescimento profissional da comunidade. */
+  is_growth_contribution: boolean;
   terms_accepted: boolean;
   is_active: boolean;
   created_at: string;

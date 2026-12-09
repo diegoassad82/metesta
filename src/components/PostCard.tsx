@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { ValidationScriptBlock } from "@/components/ValidationScriptBlock";
+import { isGrowthContribution } from "@/lib/growth";
 import type { Post } from "@/lib/types";
 
 const typeLabel = { oferta: "Oferta", busca: "Busca" } as const;
@@ -18,6 +20,8 @@ export function PostCard({
   post: Post;
   onConnect?: (post: Post) => void;
 }) {
+  const growth = isGrowthContribution(post);
+
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-400 opacity-80" />
@@ -35,6 +39,11 @@ export function PostCard({
           <span className="rounded-full border border-ink/10 bg-surface px-2.5 py-1 text-xs font-semibold text-ink/70">
             {formatLabel[post.format]}
           </span>
+          {growth ? (
+            <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              Crescimento profissional
+            </span>
+          ) : null}
           {post.testacoins_amount > 0 ? (
             <TestacoinsBadge
               amount={post.testacoins_amount}
@@ -46,6 +55,8 @@ export function PostCard({
       </div>
 
       <p className="text-sm text-ink/70 leading-relaxed line-clamp-3">{post.description}</p>
+
+      <ValidationScriptBlock post={post} compact />
 
       {post.tags?.length ? (
         <div className="mt-3 flex flex-wrap gap-1.5">

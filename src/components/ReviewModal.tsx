@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ProofCard } from "@/components/ProofCard";
 import type { Connection } from "@/lib/types";
 import { useApp } from "@/lib/app-store";
 import { validateReviewForm } from "@/lib/validations";
@@ -53,7 +54,11 @@ export function ReviewModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise"
+      >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
@@ -70,7 +75,21 @@ export function ReviewModal({
 
         {done ? (
           <div className="space-y-4">
-            <p className="text-sm text-ink/70">Avaliação registrada no perfil público.</p>
+            <p className="text-sm text-ink/70">
+              Avaliação registrada. Aqui está o <strong>Cartão de Prova de Execução</strong>{" "}
+              copiável/compartilhável.
+            </p>
+            <ProofCard
+              connection={connection}
+              review={{
+                rating,
+                comment: comment.trim(),
+                had_voluntary_gratification: gratification,
+                interest_in_job_or_partnership: jobInterest,
+              }}
+              reviewerName={me.full_name}
+              revieweeName={revieweeName || undefined}
+            />
             <button type="button" className="btn-primary w-full" onClick={onClose}>
               Fechar
             </button>

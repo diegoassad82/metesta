@@ -4,6 +4,7 @@ import type { Connection, Post } from "@/lib/types";
 export const PROFESSIONAL_GROWTH_CONTRIBUTIONS = [
   "Mentoria / orientação de carreira",
   "Revisão de currículo, portfólio ou pitch",
+  "Simulação de entrevista",
   "Feedback prático de mercado",
   "Validação de ideias, protótipos ou fluxos de IA",
 ] as const;

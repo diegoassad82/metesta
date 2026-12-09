@@ -27,16 +27,23 @@ describe("Publicar — formulário aberto", () => {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
   });
 
-  it("bloqueia sem termos e publica com tags livres", async () => {
+  it("bloqueia sem termos e publica com tags livres + roteiro de 3 pontos", async () => {
     const user = userEvent.setup();
     renderWithApp(<PublicarPage />);
     await screen.findByText(/Cadastrar oportunidade/i);
+    expect(screen.getByText(/Roteiro de Validação em 3 Pontos/i)).toBeInTheDocument();
 
     await user.click(screen.getByText(/O que eu procuro/i));
     await user.type(screen.getByLabelText(/^Título/i), "Busco validação de fluxo de IA");
     await user.type(
       screen.getByLabelText(/Descrição objetiva/i),
       "Preciso de pessoas reais testando o agente sem dados sensíveis."
+    );
+    await user.type(screen.getByLabelText(/O que testar/i), "Fluxo do agente até o CTA");
+    await user.type(screen.getByLabelText(/Onde costuma falhar/i), "Perda de contexto no 3º turno");
+    await user.type(
+      screen.getByLabelText(/Retorno esperado/i),
+      "Lista de falhas + exemplos de prompts"
     );
     await user.click(screen.getByRole("button", { name: "Validação de IA" }));
     await user.click(screen.getByRole("button", { name: "Teste de MVP" }));
@@ -50,12 +57,12 @@ describe("Publicar — formulário aberto", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/explorar"));
 
     const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}");
-    expect(
-      stored.posts.some(
-        (p: { title: string; tags: string[] }) =>
-          p.title.includes("validação de fluxo de IA") &&
-          p.tags.includes("Validação de IA")
-      )
-    ).toBe(true);
+    const created = stored.posts.find((p: { title: string }) =>
+      p.title.includes("validação de fluxo de IA")
+    );
+    expect(created.tags).toContain("Validação de IA");
+    expect(created.validation_what_to_test).toMatch(/Fluxo do agente/i);
+    expect(created.validation_where_fails).toMatch(/contexto/i);
+    expect(created.validation_expected_return).toMatch(/falhas/i);
   });
 });

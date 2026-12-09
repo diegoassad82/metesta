@@ -17,11 +17,12 @@ export default function ExplorarPage() {
   const [type, setType] = useState<"todos" | "oferta" | "busca">("todos");
   const [format, setFormat] = useState<"todos" | "remoto" | "presencial" | "hibrido">("todos");
   const [tag, setTag] = useState("");
+  const [growthOnly, setGrowthOnly] = useState(false);
   const [selected, setSelected] = useState<Post | null>(null);
 
   const feed = useMemo(
-    () => filterPosts(posts, { q, type, format, tag }),
-    [posts, q, type, format, tag]
+    () => filterPosts(posts, { q, type, format, tag, growthOnly }),
+    [posts, q, type, format, tag, growthOnly]
   );
 
   const myPosts = useMemo(
@@ -111,7 +112,7 @@ export default function ExplorarPage() {
                 onChange={(e) => setTag(e.target.value)}
               />
             </div>
-            <div className="flex flex-wrap gap-2 mb-8" aria-label="Tags sugeridas">
+            <div className="flex flex-wrap gap-2 mb-3" aria-label="Tags sugeridas">
               {SUGGESTED_TAGS.map((t) => {
                 const active = tag.toLowerCase() === t.toLowerCase();
                 return (
@@ -129,6 +130,24 @@ export default function ExplorarPage() {
                   </button>
                 );
               })}
+            </div>
+            <div className="mb-8">
+              <button
+                type="button"
+                onClick={() => setGrowthOnly((v) => !v)}
+                className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                  growthOnly
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                    : "border-ink/10 bg-white text-ink/70 hover:border-emerald-200"
+                }`}
+                aria-pressed={growthOnly}
+              >
+                Contribuições de crescimento
+              </button>
+              <p className="mt-1.5 text-[11px] text-ink/50">
+                Mentoria, revisões de currículo/portfólio/pitch, simulação de entrevista e feedbacks
+                — junto às demais ofertas e validações.
+              </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-5">

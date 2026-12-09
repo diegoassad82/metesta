@@ -91,8 +91,13 @@ Exibe **motivo do match** junto ao score.
 ## Reciprocidade (após a 1.ª entrega)
 - 1.º acordo/entrega: sem bloqueio prévio.
 - Após ≥1 `connection` concluída: para **iniciar acordo que consome TC** (resgatar `oferta` alheia), exigir ≥1 post ativo `oferta` com TC registrado.
-- Oferta pode ser contribuição ao crescimento (mentoria, currículo/portfólio/pitch, feedback de mercado, validação de ideias).
+- Oferta pode ser contribuição ao crescimento (mentoria, currículo/portfólio/pitch, simulação de entrevista, feedback).
 - Gate em `src/lib/reciprocity.ts` + SQL helper/trigger em `supabase/migrations/003_reciprocity.sql` (execução manual).
+
+## Inovações de valor
+- Roteiro 3 pontos + `is_growth_contribution` em posts (`004_value_innovations.sql`)
+- Cartão de Prova de Execução (`src/lib/proof-card.ts` + `ProofCard` no pós-avaliação)
+- Filtro `growthOnly` em `filterPosts` / Explorar
 
 ## Ordem de implementação
 1. Schema SQL + RLS

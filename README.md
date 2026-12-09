@@ -14,7 +14,12 @@ Slogan: *Aqui você faz o seu talento brilhar.*
 Também: auth/perfil (demo local ou Supabase), repositório localStorage com fallback Supabase.
 
 ### Reciprocidade após a 1.ª entrega
-O 1.º acordo conclui normalmente. Depois disso, para **solicitar um novo acordo que consuma Testacoins** (resgatar oferta), é preciso ter **≥1 oferta ativa** com valor em TC — pode ser mentoria, revisão de currículo/portfólio/pitch, feedback de mercado ou validação de ideias.
+O 1.º acordo conclui normalmente. Depois disso, para **solicitar um novo acordo que consuma Testacoins** (resgatar oferta), é preciso ter **≥1 oferta ativa** com valor em TC — pode ser mentoria, revisão de currículo/portfólio/pitch, simulação de entrevista ou feedback de mercado.
+
+### Inovações de valor
+- **Roteiro de Validação em 3 Pontos** (o que testar / onde falha / retorno esperado) na publicação e nos cards
+- **Cartão de Prova de Execução** pós-troca (copiável; selo “Aberto a contratação/parceria”)
+- **Filtro de contribuições de crescimento** no Explorar
 
 ## Stack
 

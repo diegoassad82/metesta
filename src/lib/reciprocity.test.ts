@@ -49,8 +49,8 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
     const proposed = createConnectionInState(state, {
       post: target,
       requesterId: LOCAL_USER_ID,
-      message: "Quero a 1ª demonstração de copy",
-      scope_summary: "1 bloco de landing",
+      message: "Quero a 1ª sessão de mentoria/pitch",
+      scope_summary: "1 revisão de pitch",
       testacoins_amount: 25,
     });
     expect(proposed.error).toBeUndefined();
@@ -164,8 +164,8 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
     const allowed = createConnectionInState(state, {
       post: target,
       requesterId: LOCAL_USER_ID,
-      message: "Agora com oferta ativa, quero combinar copy",
-      scope_summary: "1 bloco",
+      message: "Agora com oferta ativa, quero combinar mentoria",
+      scope_summary: "1 sessão",
       testacoins_amount: 25,
     });
     expect(allowed.error).toBeUndefined();

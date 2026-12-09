@@ -69,4 +69,18 @@ describe("Explorar — feed e filtros", () => {
     await user.click(screen.getByRole("button", { name: /Matches Inteligentes/i }));
     expect(await screen.findAllByText(/Compatibilidade \d+%/i)).not.toHaveLength(0);
   });
+
+  it("filtra contribuições de crescimento e exibe roteiro de 3 pontos", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ExplorarPage />);
+    await screen.findByText(/Oportunidades abertas/i);
+
+    expect(screen.getAllByText(/Roteiro de Validação/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/O que testar/i).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: /Contribuições de crescimento/i }));
+    expect(await screen.findByText(/Mentoria de carreira/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Crescimento profissional/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Agente de IA de vendas/i)).not.toBeInTheDocument();
+  });
 });

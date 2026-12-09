@@ -37,6 +37,10 @@ function PublicarForm() {
   const [format, setFormat] = useState<FormatType>("remoto");
   const [tags, setTags] = useState<string[]>([]);
   const [testacoins, setTestacoins] = useState(25);
+  const [whatToTest, setWhatToTest] = useState("");
+  const [whereFails, setWhereFails] = useState("");
+  const [expectedReturn, setExpectedReturn] = useState("");
+  const [growthContribution, setGrowthContribution] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -91,6 +95,10 @@ function PublicarForm() {
         .toUpperCase()
         .slice(0, 2),
       testacoins_amount: amount,
+      validation_what_to_test: whatToTest.trim() || null,
+      validation_where_fails: whereFails.trim() || null,
+      validation_expected_return: expectedReturn.trim() || null,
+      is_growth_contribution: postType === "oferta" ? growthContribution : false,
     });
     router.push("/explorar");
   }
@@ -152,9 +160,9 @@ function PublicarForm() {
 
           {postType === "oferta" ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 leading-snug">
-              Sua oferta pode ser mentoria, revisão de currículo/portfólio/pitch, feedback de mercado
-              ou validação de ideias — com valor em Testacoins registrado. Isso libera novos acordos
-              de consumo após a 1.ª entrega concluída.
+              Sua oferta pode ser mentoria, revisão de currículo/portfólio/pitch, simulação de
+              entrevista ou feedback de mercado — com valor em Testacoins registrado. Isso libera
+              novos acordos de consumo após a 1.ª entrega concluída.
             </div>
           ) : null}
 
@@ -184,6 +192,67 @@ function PublicarForm() {
             </label>
             <textarea id="description" name="description" required rows={4} className="field" />
           </div>
+
+          <fieldset className="rounded-2xl border border-ink/10 bg-surface/60 p-4 space-y-3">
+            <legend className="label px-1">
+              Roteiro de Validação em 3 Pontos{" "}
+              <span className="font-normal text-ink/50">(opcional)</span>
+            </legend>
+            <p className="text-[11px] text-ink/55 leading-snug">
+              Ideal para buscas de teste/validação. Ajuda quem vai executar a entender o cenário.
+            </p>
+            <div>
+              <label className="label" htmlFor="validation_what">
+                O que testar
+              </label>
+              <input
+                id="validation_what"
+                className="field"
+                value={whatToTest}
+                onChange={(e) => setWhatToTest(e.target.value)}
+                placeholder="Ex.: onboarding até a 1ª ação de valor"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="validation_fails">
+                Onde costuma falhar
+              </label>
+              <input
+                id="validation_fails"
+                className="field"
+                value={whereFails}
+                onChange={(e) => setWhereFails(e.target.value)}
+                placeholder="Ex.: confirmação de e-mail / empty state"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="validation_return">
+                Retorno esperado
+              </label>
+              <input
+                id="validation_return"
+                className="field"
+                value={expectedReturn}
+                onChange={(e) => setExpectedReturn(e.target.value)}
+                placeholder="Ex.: 3 fricções priorizadas + prints"
+              />
+            </div>
+          </fieldset>
+
+          {postType === "oferta" ? (
+            <label className="flex items-start gap-2 text-sm text-ink/80">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={growthContribution}
+                onChange={(e) => setGrowthContribution(e.target.checked)}
+              />
+              <span>
+                Esta é uma <strong>contribuição de crescimento profissional</strong> (mentoria,
+                revisão de currículo/portfólio/pitch, simulação de entrevista ou feedback prático).
+              </span>
+            </label>
+          ) : null}
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label className="label" htmlFor="format">

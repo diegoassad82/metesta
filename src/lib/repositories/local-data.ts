@@ -39,6 +39,10 @@ export function createPostInState(
     city?: string;
     state_uf?: string;
     testacoins_amount?: number;
+    validation_what_to_test?: string | null;
+    validation_where_fails?: string | null;
+    validation_expected_return?: string | null;
+    is_growth_contribution?: boolean;
   }
 ): AppDataState {
   const post: Post = {
@@ -54,6 +58,10 @@ export function createPostInState(
     city: input.city || null,
     state_uf: input.state_uf || null,
     testacoins_amount: normalizeAgreedTestacoins(input.testacoins_amount),
+    validation_what_to_test: input.validation_what_to_test?.trim() || null,
+    validation_where_fails: input.validation_where_fails?.trim() || null,
+    validation_expected_return: input.validation_expected_return?.trim() || null,
+    is_growth_contribution: Boolean(input.is_growth_contribution),
     terms_accepted: true,
     is_active: true,
     created_at: new Date().toISOString(),

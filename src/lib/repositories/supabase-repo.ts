@@ -73,6 +73,10 @@ export function createSupabaseRepository(): MetestaRepository | null {
           ...p,
           tags: Array.isArray(p.tags) ? p.tags : [],
           testacoins_amount: p.testacoins_amount ?? 0,
+          validation_what_to_test: p.validation_what_to_test ?? null,
+          validation_where_fails: p.validation_where_fails ?? null,
+          validation_expected_return: p.validation_expected_return ?? null,
+          is_growth_contribution: Boolean(p.is_growth_contribution),
         })),
         connections: (connections.data || []).map((c) => ({
           ...c,

@@ -7,6 +7,10 @@ export const SUGGESTED_TAGS = [
   "Vendas",
   "Atendimento",
   "Copy",
+  "Mentoria",
+  "Currículo",
+  "Portfólio",
+  "Feedback",
 ] as const;
 
 export const TERMS_BULLETS = [
