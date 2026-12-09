@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ConnectModal } from "@/components/ConnectModal";
+import { MatchCard } from "@/components/MatchCard";
+import { PostCard } from "@/components/PostCard";
+import { useDemo } from "@/lib/demo-store";
+import { filterPosts, suggestMatches } from "@/lib/matching";
+import type { Post } from "@/lib/types";
+
+export default function ExplorarPage() {
+  const { me, posts } = useDemo();
+  const [tab, setTab] = useState<"feed" | "matches">("feed");
+  const [q, setQ] = useState("");
+  const [type, setType] = useState<"todos" | "oferta" | "busca">("todos");
+  const [format, setFormat] = useState<"todos" | "remoto" | "presencial" | "hibrido">("todos");
+  const [tag, setTag] = useState("");
+  const [selected, setSelected] = useState<Post | null>(null);
+
+  const feed = useMemo(
+    () => filterPosts(posts, { q, type, format, tag }),
+    [posts, q, type, format, tag]
+  );
+
+  const myPosts = useMemo(
+    () => posts.filter((p) => me && p.author_id === me.id),
+    [posts, me]
+  );
+
+  const matches = useMemo(
+    () => suggestMatches(myPosts, posts, me),
+    [myPosts, posts, me]
+  );
+
+  return (
+    <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+              Explorar
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Oportunidades abertas
+            </h1>
+            <p className="text-ink/60 mt-2 max-w-xl text-sm leading-relaxed">
+              Busque ofertas e necessidades. Na aba Matches, o cruzamento inteligente sugere
+              complementaridade por tags, área, formato e região.
+            </p>
+          </div>
+          <Link href="/publicar" className="btn-primary shrink-0">
+            Publicar oferta ou busca
+          </Link>
+        </div>
+
+        <div className="flex gap-2 mb-6">
+          <button
+            type="button"
+            onClick={() => setTab("feed")}
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+              tab === "feed" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
+            }`}
+          >
+            Feed
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("matches")}
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+              tab === "matches" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
+            }`}
+          >
+            Matches sugeridos
+          </button>
+        </div>
+
+        {tab === "feed" ? (
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8 bg-white/80 border border-ink/10 rounded-2xl p-4">
+              <input
+                className="field"
+                placeholder="Busca textual"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+              <select
+                className="field"
+                value={type}
+                onChange={(e) => setType(e.target.value as typeof type)}
+              >
+                <option value="todos">Tipo: todos</option>
+                <option value="oferta">Oferta</option>
+                <option value="busca">Busca</option>
+              </select>
+              <select
+                className="field"
+                value={format}
+                onChange={(e) => setFormat(e.target.value as typeof format)}
+              >
+                <option value="todos">Formato: todos</option>
+                <option value="remoto">Remoto</option>
+                <option value="presencial">Presencial</option>
+                <option value="hibrido">Híbrido</option>
+              </select>
+              <input
+                className="field"
+                placeholder="Área ou tag"
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              {feed.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onConnect={me && post.author_id !== me.id ? setSelected : undefined}
+                />
+              ))}
+            </div>
+            {!feed.length ? (
+              <p className="text-center text-ink/50 py-16">Nenhum post com esses filtros.</p>
+            ) : null}
+          </>
+        ) : (
+          <div className="space-y-8">
+            {!me ? (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+                <Link href="/entrar" className="font-bold underline">
+                  Entre
+                </Link>{" "}
+                para personalizar matches com base no seu perfil e nas suas publicações.
+              </div>
+            ) : null}
+            <div className="grid md:grid-cols-2 gap-6">
+              {matches.map((m) => (
+                <MatchCard
+                  key={m.post.id}
+                  match={m}
+                  onConnect={me && m.post.author_id !== me.id ? setSelected : undefined}
+                />
+              ))}
+            </div>
+            {!matches.length ? (
+              <p className="text-center text-ink/50 py-16">
+                Publique uma oferta ou busca para gerar matches mais precisos.
+              </p>
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      <ConnectModal post={selected} onClose={() => setSelected(null)} />
+    </div>
+  );
+}
