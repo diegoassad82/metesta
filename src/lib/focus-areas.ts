@@ -68,7 +68,7 @@ export const PUBLISH_EXAMPLES = [
     tags: ["Mentoria", "Feedback"],
     post_type: "oferta" as const,
   },
-] as const;
+];
 
 export function isAiRelatedTag(tag: string): boolean {
   const t = tag.toLowerCase();
