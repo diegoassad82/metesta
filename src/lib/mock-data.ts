@@ -206,6 +206,20 @@ export const mockPosts: Post[] = [
 
 export const mockConnections: Connection[] = [
   {
+    id: "conn-0",
+    post_id: "post-demo-1",
+    requester_id: "00000000-0000-4000-8000-000000000005",
+    owner_id: DEMO_USER_ID,
+    status: "pendente",
+    message: "Quero uma sessão de usabilidade no meu protótipo de checkout.",
+    scope_summary: "1 sessão remota + notas de fricção",
+    agreed_contact: null,
+    terms_accepted: true,
+    created_at: now,
+    accepted_at: null,
+    completed_at: null,
+  },
+  {
     id: "conn-1",
     post_id: "post-lucas-1",
     requester_id: DEMO_USER_ID,

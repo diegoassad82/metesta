@@ -13,6 +13,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html[data-scroll-behavior="smooth"] {
+  scroll-behavior: smooth;
+}
+
 body {
   color: var(--ink);
   background: var(--surface);
