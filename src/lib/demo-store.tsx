@@ -230,28 +230,47 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const updateConnectionStatus = useCallback(
     (id: string, status: ConnectionStatus, agreed_contact?: string) => {
-      setState((s) => ({
-        ...s,
-        connections: s.connections.map((c) => {
-          if (c.id !== id) return c;
-          const owner = s.profiles.find((p) => p.id === c.owner_id);
-          const requester = s.profiles.find((p) => p.id === c.requester_id);
-          const next: Connection = { ...c, status };
-          if (status === "aceita") {
-            next.accepted_at = new Date().toISOString();
-            next.agreed_contact =
-              agreed_contact ||
-              [owner?.contact_channel, requester?.contact_channel]
-                .filter(Boolean)
-                .join(" · ") ||
-              "Contato combinado entre as partes";
-          }
-          if (status === "concluida") {
-            next.completed_at = new Date().toISOString();
-          }
-          return next;
-        }),
-      }));
+      setState((s) => {
+        const uid = s.sessionUserId;
+        return {
+          ...s,
+          connections: s.connections.map((c) => {
+            if (c.id !== id) return c;
+            const owner = s.profiles.find((p) => p.id === c.owner_id);
+            const requester = s.profiles.find((p) => p.id === c.requester_id);
+
+            // Espelha as regras RLS: só o dono aceita/recusa; solicitante cancela; partes concluem
+            if (status === "aceita" || status === "recusada") {
+              if (uid !== c.owner_id || c.status !== "pendente") return c;
+            } else if (status === "cancelada") {
+              if (uid !== c.requester_id || c.status !== "pendente") return c;
+            } else if (status === "concluida") {
+              if (c.status !== "aceita" || (uid !== c.owner_id && uid !== c.requester_id))
+                return c;
+            } else {
+              return c;
+            }
+
+            const next: Connection = { ...c, status };
+            if (status === "aceita") {
+              next.accepted_at = new Date().toISOString();
+              next.agreed_contact =
+                agreed_contact ||
+                [owner?.contact_channel, requester?.contact_channel]
+                  .filter(Boolean)
+                  .join(" · ") ||
+                "Contato combinado entre as partes";
+            }
+            if (status === "recusada" || status === "cancelada") {
+              next.agreed_contact = null;
+            }
+            if (status === "concluida") {
+              next.completed_at = new Date().toISOString();
+            }
+            return next;
+          }),
+        };
+      });
     },
     []
   );

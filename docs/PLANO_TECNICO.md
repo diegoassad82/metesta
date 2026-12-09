@@ -65,13 +65,14 @@ Pontuação 0–100 por complementaridade:
 Exibe **motivo do match** junto ao score.
 
 ## Segurança / RLS (princípios)
-1. `profiles`: leitura pública de campos não sensíveis; escrita só do próprio usuário
-2. `posts`: leitura de ativos; insert/update/delete do autor
-3. `connections`: visível só às partes; contato (`contact_channel`) **só após status `aceita`/`concluida`** (coluna + policy / view)
-4. `reviews`: insert apenas por participante da conexão concluída; 1 review por par (connection + reviewer)
-5. `lista_espera`: insert público (anon) para marketing; sem select público
-6. Aceite explícito de termos (`terms_accepted_at`) antes de publicar ou propor conexão
-7. Copy obrigatória: ação **voluntária**, **sem vínculo empregatício**, **sem cobrança obrigatória**; gratificação = voluntária (nunca “gorjeta”)
+1. `profiles`: leitura pública **sem** canal de contato; escrita só do próprio usuário
+2. `profile_private`: e-mail/WhatsApp só legível/escrevível pelo dono
+3. `posts`: leitura de ativos; insert/update/delete do autor
+4. `connections`: visível só às partes; **somente o dono do post** aceita/recusa; solicitante só cancela; contato (`agreed_contact`) definido no aceite e congelado depois; trigger + policies de transição
+5. `reviews`: insert apenas por participante da conexão concluída; 1 review por par (connection + reviewer)
+6. `lista_espera`: insert público (anon) para marketing; sem select público
+7. Aceite explícito de termos (`terms_accepted_at`) antes de publicar ou propor conexão
+8. Copy obrigatória: ação **voluntária**, **sem vínculo empregatício**, **sem cobrança obrigatória**; gratificação = voluntária (nunca “gorjeta”)
 
 ## Fluxos do MVP
 1. Cadastro/login → perfil (oferecer / procurar / ambos)

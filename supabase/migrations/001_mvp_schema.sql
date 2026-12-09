@@ -37,13 +37,21 @@ create table if not exists public.profiles (
   state_uf char(2),
   bio text,
   acting_type public.acting_type not null default 'ambos',
-  contact_channel text, -- e-mail/WhatsApp revelado apenas em conexões aceitas
   verification_status public.verification_status not null default 'nao_enviado',
   reputation_avg numeric(3,2) not null default 0,
   reputation_count integer not null default 0,
   terms_accepted_at timestamptz,
   avatar_url text,
   created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Contato sensível fora do perfil público (só o próprio usuário lê/escreve)
+alter table public.profiles drop column if exists contact_channel;
+
+create table if not exists public.profile_private (
+  profile_id uuid primary key references public.profiles (id) on delete cascade,
+  contact_channel text,
   updated_at timestamptz not null default now()
 );
 
@@ -220,15 +228,93 @@ create trigger reviews_refresh_reputation
   for each row execute function public.refresh_reputation();
 
 -- ---------------------------------------------------------------------------
+-- Transições de conexão (impede auto-aceite e vazamento de contato)
+-- ---------------------------------------------------------------------------
+create or replace function public.enforce_connection_transitions()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.post_id is distinct from old.post_id
+     or new.requester_id is distinct from old.requester_id
+     or new.owner_id is distinct from old.owner_id
+     or new.terms_accepted is distinct from old.terms_accepted
+  then
+    raise exception 'campos imutáveis da conexão';
+  end if;
+
+  if old.status = new.status then
+    if new.agreed_contact is distinct from old.agreed_contact
+       or new.message is distinct from old.message
+       or new.scope_summary is distinct from old.scope_summary
+    then
+      raise exception 'edição não permitida neste status';
+    end if;
+    return new;
+  end if;
+
+  -- Somente o dono do post aceita e define o canal combinado
+  if old.status = 'pendente' and new.status = 'aceita' then
+    if auth.uid() is distinct from old.owner_id then
+      raise exception 'somente o dono do post pode aceitar a conexão';
+    end if;
+    new.accepted_at := coalesce(new.accepted_at, now());
+    return new;
+  end if;
+
+  if old.status = 'pendente' and new.status = 'recusada' then
+    if auth.uid() is distinct from old.owner_id then
+      raise exception 'somente o dono do post pode recusar';
+    end if;
+    new.agreed_contact := null;
+    return new;
+  end if;
+
+  -- Solicitante cancela a própria proposta pendente
+  if old.status = 'pendente' and new.status = 'cancelada' then
+    if auth.uid() is distinct from old.requester_id then
+      raise exception 'somente o solicitante pode cancelar';
+    end if;
+    new.agreed_contact := null;
+    return new;
+  end if;
+
+  -- Qualquer das partes conclui após aceite; contato permanece congelado
+  if old.status = 'aceita' and new.status = 'concluida' then
+    if auth.uid() is distinct from old.requester_id
+       and auth.uid() is distinct from old.owner_id
+    then
+      raise exception 'somente as partes podem concluir';
+    end if;
+    if new.agreed_contact is distinct from old.agreed_contact then
+      raise exception 'contato não pode mudar após o aceite';
+    end if;
+    new.completed_at := coalesce(new.completed_at, now());
+    return new;
+  end if;
+
+  raise exception 'transição de status não permitida: % -> %', old.status, new.status;
+end;
+$$;
+
+drop trigger if exists connections_enforce_transitions on public.connections;
+create trigger connections_enforce_transitions
+  before update on public.connections
+  for each row execute function public.enforce_connection_transitions();
+
+-- ---------------------------------------------------------------------------
 -- RLS
 -- ---------------------------------------------------------------------------
 alter table public.profiles enable row level security;
+alter table public.profile_private enable row level security;
 alter table public.posts enable row level security;
 alter table public.connections enable row level security;
 alter table public.reviews enable row level security;
 alter table public.lista_espera enable row level security;
 
--- profiles
+-- profiles (sem canal de contato)
 drop policy if exists "profiles_select_public" on public.profiles;
 create policy "profiles_select_public"
   on public.profiles for select
@@ -244,6 +330,23 @@ drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own"
   on public.profiles for insert
   with check (auth.uid() = id);
+
+-- profile_private: contato só do próprio usuário
+drop policy if exists "profile_private_select_own" on public.profile_private;
+create policy "profile_private_select_own"
+  on public.profile_private for select
+  using (auth.uid() = profile_id);
+
+drop policy if exists "profile_private_insert_own" on public.profile_private;
+create policy "profile_private_insert_own"
+  on public.profile_private for insert
+  with check (auth.uid() = profile_id);
+
+drop policy if exists "profile_private_update_own" on public.profile_private;
+create policy "profile_private_update_own"
+  on public.profile_private for update
+  using (auth.uid() = profile_id)
+  with check (auth.uid() = profile_id);
 
 -- posts
 drop policy if exists "posts_select_active_or_own" on public.posts;
@@ -274,7 +377,7 @@ create policy "posts_delete_own"
   on public.posts for delete
   using (author_id = auth.uid());
 
--- connections
+-- connections: select só das partes; contato bruto só após aceite/conclusão
 drop policy if exists "connections_select_parties" on public.connections;
 create policy "connections_select_parties"
   on public.connections for select
@@ -285,6 +388,8 @@ create policy "connections_insert_requester"
   on public.connections for insert
   with check (
     auth.uid() = requester_id
+    and status = 'pendente'
+    and agreed_contact is null
     and terms_accepted = true
     and exists (
       select 1 from public.profiles p
@@ -292,11 +397,42 @@ create policy "connections_insert_requester"
     )
   );
 
+-- Remove política permissiva antiga (auto-aceite)
 drop policy if exists "connections_update_parties" on public.connections;
-create policy "connections_update_parties"
+
+-- Dono: pendente → aceita | recusada (único caminho para revelar contato)
+drop policy if exists "connections_owner_respond" on public.connections;
+create policy "connections_owner_respond"
   on public.connections for update
-  using (auth.uid() = requester_id or auth.uid() = owner_id)
-  with check (auth.uid() = requester_id or auth.uid() = owner_id);
+  using (auth.uid() = owner_id and status = 'pendente')
+  with check (
+    auth.uid() = owner_id
+    and status in ('aceita', 'recusada')
+  );
+
+-- Solicitante: pendente → cancelada (sem contato)
+drop policy if exists "connections_requester_cancel" on public.connections;
+create policy "connections_requester_cancel"
+  on public.connections for update
+  using (auth.uid() = requester_id and status = 'pendente')
+  with check (
+    auth.uid() = requester_id
+    and status = 'cancelada'
+    and agreed_contact is null
+  );
+
+-- Partes: aceita → concluida (contato congelado pelo trigger)
+drop policy if exists "connections_parties_complete" on public.connections;
+create policy "connections_parties_complete"
+  on public.connections for update
+  using (
+    status = 'aceita'
+    and (auth.uid() = requester_id or auth.uid() = owner_id)
+  )
+  with check (
+    status = 'concluida'
+    and (auth.uid() = requester_id or auth.uid() = owner_id)
+  );
 
 -- reviews
 drop policy if exists "reviews_select_public" on public.reviews;
@@ -327,7 +463,7 @@ create policy "lista_espera_insert_anon"
   with check (true);
 
 -- ---------------------------------------------------------------------------
--- View segura: mascara contato até aceite (defesa em profundidade no app)
+-- View segura: mascara contato até aceite (app deve preferir esta view)
 -- ---------------------------------------------------------------------------
 create or replace view public.connections_safe
 with (security_invoker = true)
@@ -341,7 +477,9 @@ select
   c.message,
   c.scope_summary,
   case
-    when c.status in ('aceita', 'concluida') then c.agreed_contact
+    when c.status in ('aceita', 'concluida')
+         and (auth.uid() = c.requester_id or auth.uid() = c.owner_id)
+    then c.agreed_contact
     else null
   end as agreed_contact,
   c.terms_accepted,
@@ -351,8 +489,9 @@ select
   c.completed_at
 from public.connections c;
 
-comment on table public.profiles is 'Perfis Me Testa — reputação e verificação documental';
+comment on table public.profiles is 'Perfis públicos Me Testa — sem canal de contato';
+comment on table public.profile_private is 'Contato privado — RLS só do próprio usuário';
 comment on table public.posts is 'Ofertas e buscas abertas (sem nicho fixo)';
-comment on table public.connections is 'Propostas de conexão/troca voluntária';
+comment on table public.connections is 'Propostas de conexão/troca voluntária; aceite só pelo dono';
 comment on table public.reviews is 'Avaliações pós-troca; gratificação é voluntária';
 comment on table public.lista_espera is 'Pré-cadastro/newsletter — não alterar estrutura existente além do IF NOT EXISTS';
