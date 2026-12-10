@@ -41,6 +41,12 @@ export interface Profile {
   role?: AccountRole;
   suspended_at?: string | null;
   suspension_reason?: string | null;
+  /** Faltas (no-show) confirmadas pela moderação. */
+  no_show_count?: number;
+  /** Só da própria conta (my_account). */
+  verification_reason?: string | null;
+  verification_updated_at?: string | null;
+  verification_submitted_at?: string | null;
 }
 
 export interface Post {
@@ -77,6 +83,11 @@ export interface Post {
   terms_accepted: boolean;
   is_active: boolean;
   created_at: string;
+  /** Sai da vitrine nesta data se não for renovado. */
+  expires_at?: string | null;
+  expired_at?: string | null;
+  /** Rascunho publicado automaticamente quando a verificação é aprovada. */
+  awaiting_verification?: boolean;
   author?: Profile;
 }
 
@@ -96,6 +107,15 @@ export interface Connection {
   created_at: string;
   accepted_at: string | null;
   completed_at: string | null;
+  requester_confirmed_at?: string | null;
+  owner_confirmed_at?: string | null;
+  confirm_requested_at?: string | null;
+  disputed_at?: string | null;
+  disputed_by?: string | null;
+  dispute_reason?: string | null;
+  dispute_resolved_at?: string | null;
+  dispute_resolution?: string | null;
+  auto_released_at?: string | null;
   post?: Post;
   requester?: Profile;
   owner?: Profile;
