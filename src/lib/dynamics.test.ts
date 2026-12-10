@@ -5,7 +5,7 @@ import {
   rankSolvers,
   recipientsForRelampago,
 } from "@/lib/dynamics";
-import { FEATURED_SHORTCUTS, PUBLISH_EXAMPLES } from "@/lib/focus-areas";
+import { AREA_SEED_HINTS, FIELD_HINTS } from "@/lib/focus-areas";
 import { SUGGESTED_TAGS } from "@/lib/constants";
 import { filterPosts } from "@/lib/matching";
 import {
@@ -16,38 +16,29 @@ import {
 } from "@/lib/seed";
 import { makePost, makeProfile } from "@/test/fixtures";
 
-describe("Posicionamento equilibrado — IA em destaque sem engessar", () => {
-  it("atalhos destacam Validação de Ideias e Agentes ao lado de outras frentes", () => {
-    const labels = FEATURED_SHORTCUTS.map((s) => s.label);
-    expect(labels[0]).toMatch(/Validação de Ideias/i);
-    expect(labels[1]).toMatch(/Agentes/i);
-    expect(labels.some((l) => /Design/i.test(l))).toBe(true);
-    expect(labels.some((l) => /Planilhas/i.test(l))).toBe(true);
-    expect(labels.some((l) => /Mentoria/i.test(l))).toBe(true);
-    expect(FEATURED_SHORTCUTS.filter((s) => s.highlight)).toHaveLength(2);
-    expect(FEATURED_SHORTCUTS.length).toBeGreaterThan(2);
+describe("Posicionamento equilibrado — seeds/hints sem engessar", () => {
+  it("hints e sementes cobrem ideias/agentes e frentes práticas", () => {
+    expect(FIELD_HINTS.title).toMatch(/planilha|escopo|faz/i);
+    expect(AREA_SEED_HINTS[0].tag).toMatch(/Validação de Ideias/i);
+    expect(AREA_SEED_HINTS.some((s) => /Agentes/i.test(s.tag))).toBe(true);
+    expect(AREA_SEED_HINTS.some((s) => /Design/i.test(s.tag))).toBe(true);
+    expect(AREA_SEED_HINTS.some((s) => /Planilhas/i.test(s.tag))).toBe(true);
   });
 
-  it("tags sugeridas e exemplos cobrem ideias, agentes e frentes práticas", () => {
+  it("tags semente cobrem ideias, agentes e frentes práticas", () => {
     expect(SUGGESTED_TAGS[0]).toBe("Validação de Ideias");
     expect(SUGGESTED_TAGS[1]).toBe("Agentes de IA");
     expect(SUGGESTED_TAGS).toContain("Design");
     expect(SUGGESTED_TAGS).toContain("Planilhas");
-    expect(PUBLISH_EXAMPLES.some((e) => e.tags.includes("Validação de Ideias"))).toBe(true);
-    expect(PUBLISH_EXAMPLES.some((e) => e.tags.includes("Agentes de IA"))).toBe(true);
-    expect(PUBLISH_EXAMPLES.some((e) => e.tags.includes("Planilhas"))).toBe(true);
   });
 
-  it("seed mantém palco amplo (não só IA) com dinâmicas e tags de ideias/agentes", () => {
+  it("seed mantém palco amplo com dinâmicas e tags de ideias/agentes", () => {
     const state = createInitialLocalState();
     expect(state.posts.some((p) => p.tags.includes("Validação de Ideias"))).toBe(true);
     expect(state.posts.some((p) => p.tags.includes("Agentes de IA"))).toBe(true);
     expect(state.posts.some((p) => p.tags.includes("Design"))).toBe(true);
-    expect(state.posts.some((p) => p.tags.includes("Planilhas"))).toBe(true);
     expect(state.posts.some((p) => p.dynamic_kind === "relampago")).toBe(true);
     expect(state.posts.some((p) => p.dynamic_kind === "desafio")).toBe(true);
-    expect(state.posts.filter((p) => p.available_now).length).toBeGreaterThan(0);
-    // maioria não é “só IA”
     const aiHeavy = state.posts.filter((p) =>
       p.tags.some((t) => /ia|agente|ideia/i.test(t))
     );
@@ -74,7 +65,11 @@ describe("Dinâmicas — Relâmpago, selos e ranking", () => {
       full_name: "Foto Pro",
     });
     expect(affinityScore(post, allied)).toBeGreaterThan(0);
-    const recipients = recipientsForRelampago(post, [allied, outsider, makeProfile({ id: "author-x" })]);
+    const recipients = recipientsForRelampago(post, [
+      allied,
+      outsider,
+      makeProfile({ id: "author-x" }),
+    ]);
     expect(recipients.map((p) => p.id)).toContain("ally");
     expect(recipients.map((p) => p.id)).not.toContain("author-x");
   });

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ProofCard } from "@/components/ProofCard";
 import type { Connection } from "@/lib/types";
 import { useApp } from "@/lib/app-store";
@@ -20,8 +21,10 @@ export function ReviewModal({
   const [jobInterest, setJobInterest] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!connection || !me) return null;
+  if (!connection || !me || !mounted) return null;
 
   const revieweeId =
     connection.requester_id === me.id ? connection.owner_id : connection.requester_id;
@@ -52,19 +55,21 @@ export function ReviewModal({
     setDone(true);
   }
 
-  return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+  return createPortal(
+    <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-ink/10 shadow-xl p-5 sm:p-6 animate-rise"
+        className="sheet-modal animate-rise"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div>
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden />
+        <div className="flex items-start justify-between gap-3 mb-4 min-w-0">
+          <div className="min-w-0 break-safe">
             <p className="text-xs font-bold uppercase tracking-wider text-amber-700">
               Avaliação pós-troca
             </p>
-            <h2 className="font-display text-xl font-bold text-ink mt-1">
+            <h2 className="font-display text-xl font-bold text-ink mt-1 break-words">
               Avaliar {revieweeName || "parceiro"}
             </h2>
           </div>
@@ -158,6 +163,7 @@ export function ReviewModal({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

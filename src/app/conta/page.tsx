@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FieldHint } from "@/components/FieldHint";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
+import { FIELD_HINTS } from "@/lib/focus-areas";
+import { learnTagsFromText } from "@/lib/tags/catalog";
 import type { ActingType } from "@/lib/types";
 
 export default function ContaPage() {
@@ -25,6 +28,8 @@ export default function ContaPage() {
     e.preventDefault();
     if (!me) return;
     const fd = new FormData(e.currentTarget);
+    const bio = String(fd.get("bio") || "").trim() || null;
+    if (bio) learnTagsFromText(bio);
     updateProfile({
       full_name: String(fd.get("full_name") || "").trim(),
       city: String(fd.get("city") || "").trim() || null,
@@ -32,7 +37,7 @@ export default function ContaPage() {
         .trim()
         .toUpperCase()
         .slice(0, 2) || null,
-      bio: String(fd.get("bio") || "").trim() || null,
+      bio,
       acting_type: String(fd.get("acting_type") || "ambos") as ActingType,
       contact_channel: String(fd.get("contact_channel") || "").trim() || null,
     });
@@ -41,8 +46,8 @@ export default function ContaPage() {
   }
 
   return (
-    <div className="stage-bg px-4 sm:px-6 py-10">
-      <div className="max-w-xl mx-auto">
+    <div className="stage-bg py-8 sm:py-10">
+      <div className="page-shell max-w-xl mx-auto min-w-0">
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">Editar perfil</h1>
         <div className="mb-3">
           <TestacoinsBadge amount={me.testacoins_balance} label="Saldo" />
@@ -105,7 +110,16 @@ export default function ContaPage() {
             <label className="label" htmlFor="bio">
               Bio
             </label>
-            <textarea id="bio" name="bio" rows={3} className="field" defaultValue={me.bio || ""} />
+            <textarea
+              id="bio"
+              name="bio"
+              rows={3}
+              className="field"
+              defaultValue={me.bio || ""}
+              aria-describedby="hint-bio"
+              placeholder={FIELD_HINTS.bio}
+            />
+            <FieldHint id="hint-bio">{FIELD_HINTS.bio}</FieldHint>
           </div>
           <div>
             <label className="label" htmlFor="acting_type">

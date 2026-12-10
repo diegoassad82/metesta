@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { FieldHint } from "@/components/FieldHint";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
-import { FEATURED_SHORTCUTS } from "@/lib/focus-areas";
+import { FIELD_HINTS } from "@/lib/focus-areas";
 
 export default function HomePage() {
   const { joinWaitlist } = useApp();
@@ -40,8 +41,8 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden stage-bg stage-grid pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <section className="relative overflow-hidden stage-bg stage-grid pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <div className="page-shell grid lg:grid-cols-2 gap-10 lg:gap-16 items-center min-w-0">
           <div className="animate-rise">
             <div className="mb-6 lg:hidden">
               <BrandMark size={48} />
@@ -60,7 +61,7 @@ export default function HomePage() {
               conecte-se em trocas voluntárias e construa reputação com avaliações verificadas —
               com espaço para gratificação voluntária e propostas reais. Sem bots no palco.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 mb-8">
+            <div className="flex flex-col sm:flex-row gap-3">
               <a href="#cadastro" className="btn-primary">
                 Quero entrar na Lista VIP
               </a>
@@ -68,27 +69,10 @@ export default function HomePage() {
                 Explorar o MVP
               </Link>
             </div>
-            <div aria-label="Atalhos de área em destaque">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink/45 mb-2">
-                Comece por aqui — IA em destaque, sem engessar
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {FEATURED_SHORTCUTS.map((s) => (
-                  <Link
-                    key={s.id}
-                    href={`/explorar`}
-                    title={s.hint}
-                    className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                      s.highlight
-                        ? "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-400"
-                        : "border-ink/10 bg-white/90 text-ink/70 hover:border-emerald-200"
-                    }`}
-                  >
-                    {s.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <FieldHint id="hero-hint">
+              Do design à validação de ideias e fluxos de agentes — o palco é para qualquer talento
+              real. A IA só ajuda a conectar melhor.
+            </FieldHint>
           </div>
 
           <div className="relative animate-rise" style={{ animationDelay: "120ms" }}>
@@ -349,8 +333,10 @@ export default function HomePage() {
                 name="area_ou_talento"
                 rows={3}
                 className="field"
-                placeholder="Ex: Sou designer… / Tenho um app e preciso de testers"
+                aria-describedby="waitlist-area-hint"
+                placeholder={FIELD_HINTS.waitlistArea}
               />
+              <FieldHint id="waitlist-area-hint">{FIELD_HINTS.waitlistArea}</FieldHint>
             </div>
             <div>
               <label className="label" htmlFor="cidade_estado">

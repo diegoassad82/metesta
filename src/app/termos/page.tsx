@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function TermosPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <div className="bg-white rounded-3xl border border-ink/10 p-8 sm:p-10 shadow-sm space-y-6">
+    <div className="page-shell py-10 sm:py-12 min-w-0">
+      <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-ink/10 p-8 sm:p-10 shadow-sm space-y-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">
             Regras da comunidade
