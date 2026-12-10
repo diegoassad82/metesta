@@ -12,12 +12,15 @@ test.describe("Jornada de Match", () => {
     await page.getByText(/O que eu procuro/i).click();
     await page.getByLabel(/^Título/i).fill("Busco validação humana de agente de IA");
     await page.getByLabel(/Área \/ categoria/i).fill("Validação de IA");
-    await page.getByRole("button", { name: "Validação de IA" }).click();
-    await page.getByRole("button", { name: "Teste de MVP" }).click();
+    const tags = page.getByRole("combobox", { name: /Tags e áreas/i });
+    for (const tag of ["Validação de IA", "Teste de MVP"]) {
+      await tags.fill(tag);
+      await page.getByRole("option", { name: `#${tag}`, exact: true }).click();
+    }
     await page
       .getByLabel(/Descrição objetiva/i)
       .fill("Preciso de pessoas reais testando meu fluxo de agente sem dados sensíveis.");
-    await page.getByRole("checkbox").check();
+    await page.getByRole("checkbox", { name: /Confirmo publicação voluntária/i }).check();
     await Promise.all([
       page.waitForURL(/\/explorar/, { timeout: 20_000 }),
       page.getByRole("button", { name: /Publicar no palco/i }).click(),

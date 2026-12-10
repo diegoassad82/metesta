@@ -114,7 +114,7 @@ export function ConnectModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="sheet-modal animate-rise"
+        className="sheet-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden />
