@@ -35,19 +35,21 @@ export async function signUpWithEmail(input: {
   email: string;
   password: string;
   fullName: string;
+  phone: string;
 }): Promise<AuthResult> {
-  const supabase = getBrowserClient();
-  if (!supabase) return { ok: false, error: "Supabase não configurado." };
-  const { data, error } = await supabase.auth.signUp({
-    email: input.email.trim(),
-    password: input.password,
-    options: {
-      data: { full_name: input.fullName.trim() },
-      emailRedirectTo: `${window.location.origin}/auth/callback?next=/explorar`,
-    },
-  });
-  if (error) return { ok: false, error: translateAuthError(error.message) };
-  return { ok: true, needsConfirmation: !data.session };
+  if (!getBrowserClient()) return { ok: false, error: "Supabase não configurado." };
+  try {
+    const res = await fetch("/api/cadastro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const data = (await res.json()) as AuthResult;
+    if (!data.ok) return { ok: false, error: translateAuthError(data.error || "Não foi possível criar a conta.") };
+    return { ok: true, needsConfirmation: data.needsConfirmation };
+  } catch {
+    return { ok: false, error: "Falha de conexão. Tente de novo." };
+  }
 }
 
 export async function signOutRemote(): Promise<void> {

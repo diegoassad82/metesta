@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FieldHint } from "@/components/FieldHint";
+import { IdentityVerificationForm } from "@/components/IdentityVerificationForm";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import { FIELD_HINTS } from "@/lib/focus-areas";
@@ -10,7 +11,7 @@ import { learnTagsFromText } from "@/lib/tags/catalog";
 import type { ActingType } from "@/lib/types";
 
 export default function ContaPage() {
-  const { me, updateProfile, acceptTerms } = useApp();
+  const { me, updateProfile, acceptTerms, mode } = useApp();
   const [saved, setSaved] = useState(false);
 
   if (!me) {
@@ -60,7 +61,9 @@ export default function ContaPage() {
           {me.suspended_at ? " · conta suspensa" : ""} · Reputação: ★ {me.reputation_avg.toFixed(1)} (
           {me.reputation_count})
         </p>
-        {me.verification_status !== "verificado" ? (
+        {mode === "supabase" ? (
+          <IdentityVerificationForm verificationStatus={me.verification_status} />
+        ) : me.verification_status !== "verificado" ? (
           <button
             type="button"
             className="btn-secondary text-sm mb-4"

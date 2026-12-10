@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TermsNotice } from "@/components/TermsNotice";
 import { useApp } from "@/lib/app-store";
+import { formatBrPhone, normalizeBrMobile } from "@/lib/identity/br-docs";
 import { isDemoLoginEnabled, isMisconfiguredProduction } from "@/lib/supabase/config";
 
 type Tab = "entrar" | "criar";
@@ -73,20 +74,31 @@ export default function EntrarPage() {
       enterDemo();
       return;
     }
+    if (tab === "criar" && mode === "supabase" && !normalizeBrMobile(String(fd.get("phone") || ""))) {
+      setError("Informe um celular válido com DDD.");
+      return;
+    }
     const email = String(fd.get("email") || "");
     const password = String(fd.get("password") || "");
     setBusy(true);
     const res =
       tab === "entrar"
         ? await signIn(email, password)
-        : await signUp({ email, password, fullName: String(fd.get("full_name") || "") });
+        : await signUp({
+            email,
+            password,
+            fullName: String(fd.get("full_name") || ""),
+            phone: String(fd.get("phone") || ""),
+          });
     setBusy(false);
     if (!res.ok) {
       setError(res.error || "Não foi possível continuar.");
       return;
     }
     if (res.needsConfirmation) {
-      setInfo("Conta criada. Enviamos um link de confirmação para o seu e-mail.");
+      setInfo(
+        "Conta criada. Enviamos um link de ativação para o seu e-mail: clique nele para ativar a conta e depois entre."
+      );
       setTab("entrar");
       return;
     }
@@ -132,10 +144,27 @@ export default function EntrarPage() {
           {mode === "supabase" ? (
             <>
               {tab === "criar" ? (
-                <label className="label block">
-                  Nome
-                  <input name="full_name" required autoComplete="name" className="field mt-1" />
-                </label>
+                <>
+                  <label className="label block">
+                    Nome completo
+                    <input name="full_name" required minLength={3} autoComplete="name" className="field mt-1" />
+                  </label>
+                  <label className="label block">
+                    Celular com DDD
+                    <input
+                      name="phone"
+                      type="tel"
+                      required
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="(11) 98765-4321"
+                      className="field mt-1"
+                      onChange={(e) => {
+                        e.currentTarget.value = formatBrPhone(e.currentTarget.value);
+                      }}
+                    />
+                  </label>
+                </>
               ) : null}
               <label className="label block">
                 E-mail
@@ -164,7 +193,7 @@ export default function EntrarPage() {
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="terms" className="mt-1" />
             <span>
-              Li e aceito: troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
+              Tenho 18 anos ou mais. Li e aceito: troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
               obrigatória e sem compartilhar dados sensíveis.
             </span>
           </label>

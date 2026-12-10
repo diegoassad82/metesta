@@ -68,14 +68,34 @@ describe("Entrar", () => {
     render(<EntrarPage />);
     await user.click(screen.getByRole("tab", { name: /Criar conta/i }));
     await user.type(screen.getByLabelText(/Nome/i), "Ana");
+    await user.type(screen.getByLabelText(/Celular/i), "11987654321");
     await user.type(screen.getByLabelText(/E-mail/i), "ana@b.com");
     await user.type(screen.getByLabelText(/Senha/i), "segredo1");
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: /^Criar conta$/ }));
     await waitFor(() =>
-      expect(app.signUp).toHaveBeenCalledWith({ email: "ana@b.com", password: "segredo1", fullName: "Ana" })
+      expect(app.signUp).toHaveBeenCalledWith({
+        email: "ana@b.com",
+        password: "segredo1",
+        fullName: "Ana",
+        phone: "(11) 98765-4321",
+      })
     );
-    expect(await screen.findByText(/link de confirmação/i)).toBeInTheDocument();
+    expect(await screen.findByText(/link de ativação/i)).toBeInTheDocument();
+  });
+
+  it("recusa celular inválido no cadastro", async () => {
+    const user = userEvent.setup();
+    render(<EntrarPage />);
+    await user.click(screen.getByRole("tab", { name: /Criar conta/i }));
+    await user.type(screen.getByLabelText(/Nome/i), "Ana");
+    await user.type(screen.getByLabelText(/Celular/i), "1134567890");
+    await user.type(screen.getByLabelText(/E-mail/i), "ana@b.com");
+    await user.type(screen.getByLabelText(/Senha/i), "segredo1");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /^Criar conta$/ }));
+    expect(await screen.findByText(/celular válido/i)).toBeInTheDocument();
+    expect(app.signUp).not.toHaveBeenCalled();
   });
 
   it("no modo local mantém o login de demonstração", async () => {
