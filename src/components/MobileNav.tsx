@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { APP_SCREENS, isScreenActive } from "@/lib/screens";
 
-/** Barra inferior com as 5 telas do protótipo (mobile / tablet). */
+/** Barra inferior com as 5 telas (mobile / tablet) — alvos ≥44px + safe area. */
 export function MobileNav() {
   const pathname = usePathname();
 
@@ -17,21 +17,22 @@ export function MobileNav() {
         {APP_SCREENS.map((s) => {
           const active = isScreenActive(pathname, s.href);
           return (
-            <li key={s.id}>
+            <li key={s.id} className="min-w-0">
               <Link
                 href={s.href}
                 data-screen={s.id}
-                className={`flex flex-col items-center justify-center gap-0.5 px-1 py-2.5 text-center text-[10px] font-bold leading-tight ${
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-center text-[10px] font-bold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                   active ? "text-emerald-700" : "text-ink/50"
                 }`}
               >
                 <span
-                  className={`mb-0.5 h-1 w-1 rounded-full ${
+                  className={`mb-0.5 h-1.5 w-1.5 rounded-full ${
                     active ? "bg-emerald-600" : "bg-transparent"
                   }`}
                   aria-hidden
                 />
-                {s.shortLabel}
+                <span className="truncate max-w-full px-0.5">{s.shortLabel}</span>
               </Link>
             </li>
           );

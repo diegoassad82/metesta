@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 
 export default function TermosPage() {
   return (
-    <div className="px-4 sm:px-6 py-12">
+    <div className="page-shell py-10 sm:py-12 min-w-0">
       <article className="max-w-3xl mx-auto prose prose-slate">
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-6">
           Termos de uso — Me Testa (MVP)

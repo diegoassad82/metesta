@@ -63,8 +63,8 @@ export default function ConexoesPage() {
   }
 
   return (
-    <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10">
-      <div className="max-w-3xl mx-auto">
+    <div className="stage-bg min-h-[70vh] py-8 sm:py-10">
+      <div className="page-shell max-w-3xl mx-auto min-w-0">
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
           Minhas Conexões
         </h1>

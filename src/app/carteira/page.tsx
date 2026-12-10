@@ -40,8 +40,8 @@ export default function CarteiraPage() {
   const ledger = myLedger.slice(0, 12);
 
   return (
-    <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10 pb-24 lg:pb-10">
-      <div className="max-w-4xl mx-auto">
+    <div className="stage-bg min-h-[70vh] py-8 sm:py-10 pb-24 lg:pb-10">
+      <div className="page-shell max-w-4xl mx-auto min-w-0">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
           Perfil &amp; Carteira
         </p>

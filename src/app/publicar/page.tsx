@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { FieldHint } from "@/components/FieldHint";
 import { TagPicker } from "@/components/TagPicker";
 import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
+import { fetchAreaExtraction } from "@/lib/ai/client";
 import { DYNAMIC_KIND_LABELS, type DynamicKind } from "@/lib/dynamics";
-import { FEATURED_SHORTCUTS, PUBLISH_EXAMPLES } from "@/lib/focus-areas";
+import { FIELD_HINTS } from "@/lib/focus-areas";
 import {
   PROFESSIONAL_GROWTH_CONTRIBUTIONS,
   RECIPROCITY_NOTICE,
 } from "@/lib/reciprocity";
+import { learnTagsFromText, normalizeTagList, upsertTagUsage } from "@/lib/tags/catalog";
 import { TESTACOIN_SUGGESTIONS } from "@/lib/testacoins";
 import { validatePostForm } from "@/lib/validations";
 import type { FormatType, PostType } from "@/lib/types";
@@ -89,11 +92,16 @@ function PublicarForm() {
     }
     if (!me.terms_accepted_at) acceptTerms();
 
+    const category = String(fd.get("category") || "").trim();
+    const normalizedTags = normalizeTagList(tags);
+    for (const t of normalizedTags) upsertTagUsage(t, 1);
+    learnTagsFromText([nextTitle, description, category].join(" "));
+
     createPost({
       title: nextTitle,
       post_type: postType,
-      category: String(fd.get("category") || "").trim(),
-      tags,
+      category,
+      tags: normalizedTags,
       description,
       format,
       availability: String(fd.get("availability") || "").trim(),
@@ -114,8 +122,8 @@ function PublicarForm() {
   }
 
   return (
-    <div className="stage-bg px-4 sm:px-6 py-10">
-      <div className="max-w-2xl mx-auto">
+    <div className="stage-bg py-8 sm:py-10">
+      <div className="page-shell max-w-2xl mx-auto min-w-0">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
           + Publicar
         </p>
@@ -129,52 +137,10 @@ function PublicarForm() {
           mentoria.
         </p>
 
-        <div className="mb-5" aria-label="Sugestões rápidas">
-          <p className="text-xs font-bold uppercase tracking-wider text-ink/50 mb-2">
-            Exemplos e atalhos
-          </p>
-          <div className="flex flex-wrap gap-2 mb-2">
-            {FEATURED_SHORTCUTS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                title={s.hint}
-                onClick={() => {
-                  if (!tags.includes(s.tag)) setTags((prev) => [...prev, s.tag].slice(0, 8));
-                }}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition ${
-                  s.highlight
-                    ? "border-amber-300 bg-amber-50 text-amber-950"
-                    : "border-ink/10 bg-white text-ink/70"
-                }`}
-              >
-                + {s.label}
-              </button>
-            ))}
-          </div>
-          <div className="space-y-1.5">
-            {PUBLISH_EXAMPLES.map((ex) => (
-              <button
-                key={ex.title}
-                type="button"
-                className="block w-full text-left rounded-xl border border-ink/10 bg-white px-3 py-2 text-[12px] text-ink/75 hover:border-emerald-300 hover:bg-emerald-50/40 transition"
-                onClick={() => {
-                  setPostType(ex.post_type);
-                  setTitle(ex.title);
-                  setTags(ex.tags.slice(0, 8));
-                }}
-              >
-                <span className="font-semibold text-ink">{ex.title}</span>
-                <span className="text-ink/45"> · {ex.tags.join(", ")}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-950 leading-relaxed">
           <p className="font-bold mb-1">Oferta = contribuição ao crescimento da comunidade</p>
           <p className="mb-2 text-[13px]">{RECIPROCITY_NOTICE}</p>
-          <p className="text-[12px] font-semibold mb-1">Exemplos (não precisa ser serviço técnico complexo):</p>
+          <p className="text-[12px] font-semibold mb-1">Ideias de contribuição (não precisa ser serviço técnico complexo):</p>
           <ul className="text-[12px] list-disc pl-4 space-y-0.5">
             {PROFESSIONAL_GROWTH_CONTRIBUTIONS.map((item) => (
               <li key={item}>{item}</li>
@@ -231,7 +197,10 @@ function PublicarForm() {
               className="field"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              aria-describedby="hint-title"
+              placeholder="Ex.: Ofereço revisão de planilha de fluxo de caixa"
             />
+            <FieldHint id="hint-title">{FIELD_HINTS.title}</FieldHint>
           </div>
           <div>
             <label className="label" htmlFor="category">
@@ -241,17 +210,50 @@ function PublicarForm() {
               id="category"
               name="category"
               className="field"
-              placeholder="Ex.: UX, Finanças, Atendimento, IA"
+              aria-describedby="hint-category"
+              placeholder="Ex.: Design, Validação de Ideias, Agentes de IA"
             />
+            <FieldHint id="hint-category">{FIELD_HINTS.category}</FieldHint>
           </div>
 
-          <TagPicker tags={tags} onChange={setTags} />
+          <TagPicker
+            tags={tags}
+            onChange={setTags}
+            corpus={[title, whatToTest, whereFails, expectedReturn].filter(Boolean)}
+          />
 
           <div>
             <label className="label" htmlFor="description">
               Descrição objetiva do escopo / cenário
             </label>
-            <textarea id="description" name="description" required rows={4} className="field" />
+            <textarea
+              id="description"
+              name="description"
+              required
+              rows={4}
+              className="field"
+              aria-describedby="hint-description"
+              placeholder="Ex.: Faço edição de vídeo curto para redes sociais"
+            />
+            <FieldHint id="hint-description">{FIELD_HINTS.description}</FieldHint>
+            <button
+              type="button"
+              className="mt-2 text-xs font-bold text-emerald-700 underline"
+              onClick={async () => {
+                const descriptionEl = document.getElementById("description") as HTMLTextAreaElement | null;
+                const text = [title, descriptionEl?.value || ""].join(" ");
+                const extracted = await fetchAreaExtraction(text);
+                if (extracted.tags.length) {
+                  setTags((prev) => normalizeTagList([...prev, ...extracted.tags]));
+                }
+                const cat = document.getElementById("category") as HTMLInputElement | null;
+                if (cat && !cat.value && extracted.categories[0]) {
+                  cat.value = extracted.categories[0];
+                }
+              }}
+            >
+              Sugerir tags/área com assistente (fallback local se offline)
+            </button>
           </div>
 
           <fieldset className="rounded-2xl border border-ink/10 bg-surface/60 p-4 space-y-3">

@@ -38,8 +38,8 @@ export default function PerfilPage() {
   const isMe = me?.id === profile.id;
 
   return (
-    <div className="stage-bg min-h-[70vh] px-4 sm:px-6 py-10">
-      <div className="max-w-4xl mx-auto">
+    <div className="stage-bg min-h-[70vh] py-8 sm:py-10">
+      <div className="page-shell max-w-4xl mx-auto min-w-0">
         <div className="rounded-3xl border border-ink/10 bg-white p-6 sm:p-8 shadow-sm mb-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

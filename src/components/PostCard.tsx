@@ -25,15 +25,15 @@ export function PostCard({
   const kind = post.dynamic_kind || "padrao";
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+    <article className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md min-w-0">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-400 opacity-80" />
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-3 min-w-0">
+        <div className="min-w-0 break-safe">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 break-words">
             {typeLabel[post.post_type]}
             {post.category ? ` · ${post.category}` : ""}
           </p>
-          <h3 className="mt-1 font-display text-lg font-bold text-ink leading-snug">
+          <h3 className="mt-1 font-display text-lg font-bold text-ink leading-snug break-words">
             {post.title}
           </h3>
         </div>

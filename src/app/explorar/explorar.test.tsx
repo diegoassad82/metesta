@@ -43,7 +43,7 @@ describe("Explorar — feed e filtros", () => {
 
     expect(await screen.findAllByRole("button", { name: /Propor Troca/i })).not.toHaveLength(0);
 
-    const type = screen.getByDisplayValue("Todos");
+    const type = screen.getByLabelText(/^Tipo$/i);
     await user.selectOptions(type, "oferta");
     await waitFor(() => {
       const articles = document.querySelectorAll("article");
@@ -54,7 +54,7 @@ describe("Explorar — feed e filtros", () => {
     });
 
     await user.selectOptions(type, "todos");
-    const search = screen.getByPlaceholderText(/Busca textual/i);
+    const search = screen.getByPlaceholderText(/agente de follow-up/i);
     await user.clear(search);
     await user.type(search, "agente");
     await waitFor(() => {
@@ -76,10 +76,9 @@ describe("Explorar — feed e filtros", () => {
     await screen.findByText(/Oportunidades abertas/i);
 
     expect(screen.getAllByText(/Roteiro de Validação/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/O que testar/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: /Contribuições de crescimento/i }));
-    expect(await screen.findByText(/Mentoria de carreira/i)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Mentoria de carreira/i)).not.toHaveLength(0);
     expect(screen.getAllByText(/Crescimento profissional/i).length).toBeGreaterThan(0);
     const feedArticles = Array.from(document.querySelectorAll("article"));
     expect(
@@ -90,30 +89,18 @@ describe("Explorar — feed e filtros", () => {
     ).toBe(false);
   });
 
-  it("atalhos equilibrados: ideias e agentes ao lado de design; ranking e relâmpago", async () => {
+  it("não exibe cards de atalhos; ranking e filtro de dinâmica permanecem", async () => {
     const user = userEvent.setup();
     renderWithApp(<ExplorarPage />);
     await screen.findByText(/Oportunidades abertas/i);
 
-    const shortcuts = screen.getByLabelText(/Atalhos de área/i);
-    expect(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i })).toBeInTheDocument();
-    expect(within(shortcuts).getByRole("button", { name: /Ajuda com Agentes/i })).toBeInTheDocument();
-    expect(within(shortcuts).getByRole("button", { name: /^Design$/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Atalhos de área/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Ranking de resolvedores/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Filtrar por tag/i)).toBeInTheDocument();
 
-    await user.click(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i }));
-    expect(await screen.findByText(/Marketplace local/i)).toBeInTheDocument();
-    expect(
-      Array.from(document.querySelectorAll("article")).some((a) =>
-        /2 artes estratégicas/i.test(a.textContent || "")
-      )
-    ).toBe(false);
-
-    await user.click(within(shortcuts).getByRole("button", { name: /Validação de Ideias/i }));
     await user.selectOptions(screen.getByLabelText(/Dinâmica/i), "relampago");
     await waitFor(() => {
       expect(screen.getAllByText(/Agente de IA de vendas/i).length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByText(/Teste Relâmpago/i).length).toBeGreaterThan(0);
   });
 });

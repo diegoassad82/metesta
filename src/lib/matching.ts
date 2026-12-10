@@ -70,9 +70,18 @@ export function scoreMatch(
 
   const overlap = overlapRatio(tagSet(seed), tagSet(candidate));
   const tagPoints = Math.round(overlap * 35);
+  const sharedTags = seed.tags.filter((t) =>
+    candidate.tags.some((c) => c.toLowerCase() === t.toLowerCase())
+  );
   if (tagPoints > 0) {
     score += tagPoints;
-    reasons.push(`Sobreposição de tags/palavras-chave (${Math.round(overlap * 100)}%)`);
+    if (sharedTags.length) {
+      reasons.push(
+        `Combina porque você trabalha com ${sharedTags[0]} e esta demonstração envolve ${sharedTags[0]}.`
+      );
+    } else {
+      reasons.push(`Sobreposição de tags/palavras-chave (${Math.round(overlap * 100)}%)`);
+    }
   }
 
   if (

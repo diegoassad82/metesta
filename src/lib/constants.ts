@@ -1,4 +1,4 @@
-/** Sugestões clicáveis — IA em destaque, sem engessar (outras frentes ao lado). */
+/** Semente inicial do catálogo dinâmico — não é a lista única/fixixa da UI. */
 export const SUGGESTED_TAGS = [
   "Validação de Ideias",
   "Agentes de IA",
