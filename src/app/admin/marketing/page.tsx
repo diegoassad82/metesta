@@ -16,6 +16,7 @@ import {
   type MarketingAlvo,
   type MarketingItem,
 } from "@/lib/marketing";
+import { resumoAgentes, type AgenteStatus } from "@/lib/marketing/agentes";
 
 type OrigemRow = {
   indicado_por: string | null;
@@ -32,9 +33,10 @@ type Data = {
   listaEspera: string[];
   necessidades?: NecessidadeRow[];
 };
-type Tab = "fila" | "calendario" | "prospeccao" | "painel";
+type Tab = "agentes" | "fila" | "calendario" | "prospeccao" | "painel";
 
 const TABS: Array<[Tab, string]> = [
+  ["agentes", "Agentes"],
   ["fila", "Fila de aprovação"],
   ["calendario", "Calendário"],
   ["prospeccao", "Prospecção"],
@@ -56,7 +58,7 @@ async function api(body: Record<string, unknown>) {
 
 export default function MarketingAdminPage() {
   const { ready, me, isAdmin } = useApp();
-  const [tab, setTab] = useState<Tab>("fila");
+  const [tab, setTab] = useState<Tab>("agentes");
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
 
@@ -127,6 +129,8 @@ export default function MarketingAdminPage() {
         {error ? <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{error}</p> : null}
         {!data ? (
           <p className="text-ink/50">Carregando dados…</p>
+        ) : tab === "agentes" ? (
+          <Agentes data={data} irParaFila={() => setTab("fila")} />
         ) : tab === "fila" ? (
           <Fila itens={data.itens} act={act} />
         ) : tab === "calendario" ? (
@@ -469,6 +473,52 @@ function Painel({ data }: { data: Data }) {
             </p>
           ))}
         </Card>
+      </div>
+    </div>
+  );
+}
+
+const STATUS_STYLE: Record<AgenteStatus, [string, string]> = {
+  ativo: ["Ativo", "bg-emerald-100 text-emerald-800"],
+  parado: ["Parado", "bg-amber-100 text-amber-800"],
+  aguardando: ["Aguardando 1ª entrega", "bg-ink/5 text-ink/60"],
+};
+
+function Agentes({ data, irParaFila }: { data: Data; irParaFila: () => void }) {
+  const agentes = resumoAgentes(data.itens, data.alvos, data.origem);
+  const naFila = data.itens.filter((i) => i.status === "rascunho").length;
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ink/60">
+        {agentes.filter((a) => a.status === "ativo").length} de {agentes.length} agentes entregaram nos últimos 7 dias.{" "}
+        {naFila ? (
+          <button type="button" className="font-semibold text-emerald-700 underline" onClick={irParaFila}>
+            {naFila} rascunho(s) esperando sua aprovação
+          </button>
+        ) : (
+          "Nenhum rascunho esperando aprovação."
+        )}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {agentes.map((a) => {
+          const [label, style] = STATUS_STYLE[a.status];
+          return (
+            <section key={a.id} className="rounded-3xl border border-ink/10 bg-white p-5 space-y-2" aria-label={a.nome}>
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-bold">
+                  <span className="text-ink/40">{a.numero}</span> {a.nome}
+                </h2>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${style}`}>{label}</span>
+              </div>
+              <p className="text-sm text-ink/70">{a.funcao}</p>
+              <p className="text-xs text-ink/50">Ferramenta: {a.ferramenta}</p>
+              <p className="text-xs text-ink/50">Aprovação: {a.aprovacao}</p>
+              <p className="text-xs font-semibold text-ink/70">
+                {a.entregas} entrega(s){a.ultima ? ` · última em ${fmt(a.ultima)}` : ""}
+              </p>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

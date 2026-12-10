@@ -65,3 +65,35 @@ describe("marketing", () => {
     }
   });
 });
+
+import { AGENTES, resumoAgentes, statusAgente } from "@/lib/marketing/agentes";
+
+describe("agentes", () => {
+  it("lista os 7 agentes do plano", () => {
+    expect(AGENTES.map((a) => a.numero)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("calcula status pela última entrega", () => {
+    const now = Date.parse("2026-12-10T12:00:00Z");
+    expect(statusAgente(null, now)).toBe("aguardando");
+    expect(statusAgente("2026-12-09T12:00:00Z", now)).toBe("ativo");
+    expect(statusAgente("2026-11-01T12:00:00Z", now)).toBe("parado");
+  });
+
+  it("resume entregas de cada agente", () => {
+    const r = resumoAgentes(
+      [
+        { agente: "redator", status: "rascunho", created_at: "2026-12-10T10:00:00Z" },
+        { agente: "redator", status: "publicado", created_at: "2026-12-09T10:00:00Z", publicado_em: "2026-12-10T11:00:00Z" },
+      ],
+      [{ updated_at: "2026-12-08T10:00:00Z" }],
+      [{ email_etapa: 2, created_at: "2026-12-07T10:00:00Z" }, { email_etapa: 0, created_at: "2026-12-07T10:00:00Z" }]
+    );
+    const by = Object.fromEntries(r.map((a) => [a.id, a]));
+    expect(by.redator.entregas).toBe(2);
+    expect(by.publicador).toMatchObject({ entregas: 1, ultima: "2026-12-10T11:00:00Z" });
+    expect(by.nutricao.entregas).toBe(2);
+    expect(by.prospector.entregas).toBe(1);
+    expect(by.analista.status).toBe("aguardando");
+  });
+});
