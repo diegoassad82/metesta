@@ -7,3 +7,8 @@ export function getSupabaseEnv() {
 export function isDemoMode() {
   return !getSupabaseEnv().isConfigured;
 }
+
+/** Login de demonstração: sempre no modo local; com Supabase só via NEXT_PUBLIC_DEMO_LOGIN=1. */
+export function isDemoLoginEnabled(mode: "local" | "supabase") {
+  return mode === "local" || process.env.NEXT_PUBLIC_DEMO_LOGIN?.trim() === "1";
+}

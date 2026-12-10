@@ -1,3 +1,4 @@
+import { getAccessToken } from "@/lib/supabase/auth";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import type { AppDataState, MetestaRepository, WaitlistInput } from "@/lib/repositories/types";
 import type { AuditLogEntry, Connection, ModerationReport, Post, Profile, Review } from "@/lib/types";
@@ -15,9 +16,10 @@ export function createSupabaseRepository(): MetestaRepository | null {
     path: string,
     init?: RequestInit & { prefer?: string }
   ): Promise<{ data: T | null; error: string | null; status: number }> {
+    const token = (await getAccessToken().catch(() => null)) || anonKey;
     const headers: Record<string, string> = {
       apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
+      Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       ...(init?.prefer ? { Prefer: init.prefer } : {}),
     };

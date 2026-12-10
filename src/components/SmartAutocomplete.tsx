@@ -38,6 +38,7 @@ export function SmartAutocomplete({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [suggestionsQuery, setSuggestionsQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -69,6 +70,7 @@ export function SmartAutocomplete({
             (i) => !values.some((v) => v.toLowerCase() === i.label.toLowerCase())
           );
           setSuggestions(filtered);
+          setSuggestionsQuery(query);
           setActive(0);
           setStatus("idle");
         })
@@ -109,7 +111,9 @@ export function SmartAutocomplete({
       setActive((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (open && suggestions[active]) add(suggestions[active].label);
+      // Sugestões calculadas para um texto anterior (debounce) não podem sobrescrever o digitado.
+      const fresh = suggestionsQuery === query;
+      if (open && fresh && suggestions[active]) add(suggestions[active].label);
       else if (query.trim()) add(query.trim());
     } else if (e.key === "Escape") {
       setOpen(false);
