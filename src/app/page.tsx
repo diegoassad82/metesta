@@ -10,10 +10,32 @@ import { useApp } from "@/lib/app-store";
 import { FIELD_HINTS } from "@/lib/focus-areas";
 import { TESTACOINS_PER_HOUR } from "@/lib/pricing";
 
+/** Origem (UTM/indicação) e e-mail de boas-vindas; falha silenciosa no modo demo. */
+async function registerOrigin(nome: string, contato: string): Promise<string | null> {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const body: Record<string, string> = { nome, contato };
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) {
+      const v = params.get(k);
+      if (v) body[k] = v;
+    }
+    const res = await fetch("/api/lista-vip/origem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = (await res.json().catch(() => null)) as { codigo?: string } | null;
+    return json?.codigo ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export default function HomePage() {
   const { joinWaitlist } = useApp();
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [inviteLink, setInviteLink] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,9 +43,12 @@ export default function HomePage() {
     setLoading(true);
     setFeedback(null);
     const fd = new FormData(form);
+    const nome = String(fd.get("nome") || "").trim();
+    const contato = String(fd.get("contato") || "").trim();
+    setInviteLink("");
     const res = await joinWaitlist({
-      nome: String(fd.get("nome") || "").trim(),
-      contato: String(fd.get("contato") || "").trim(),
+      nome,
+      contato,
       tipo_interesse: String(fd.get("tipo_interesse") || ""),
       area_ou_talento: String(fd.get("area_ou_talento") || "").trim(),
       cidade_estado: String(fd.get("cidade_estado") || "").trim(),
@@ -32,6 +57,8 @@ export default function HomePage() {
     if (res.ok) {
       setFeedback({ ok: true, message: "Você entrou na Lista VIP! Avisaremos no lançamento." });
       form.reset();
+      const codigo = await registerOrigin(nome, contato);
+      if (codigo) setInviteLink(`${window.location.origin}/?ref=${codigo}&utm_source=indicacao`);
     } else {
       setFeedback({
         ok: false,
@@ -391,6 +418,11 @@ export default function HomePage() {
                 }`}
               >
                 {feedback.message}
+                {feedback.ok && inviteLink ? (
+                  <p className="mt-2 break-all font-normal">
+                    Convide quem sabe fazer: <span className="font-semibold">{inviteLink}</span>
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </form>

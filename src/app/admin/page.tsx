@@ -80,6 +80,9 @@ export default function AdminPage() {
             Ações sensíveis exigem confirmação desta sessão e gravam ator, ação, alvo, motivo e
             horário. O papel não muda pelo formulário de perfil.
           </p>
+          <Link href="/admin/marketing" className="mt-3 inline-block text-sm font-bold text-emerald-700 underline">
+            Agentes de marketing →
+          </Link>
         </div>
 
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">

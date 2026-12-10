@@ -8,6 +8,11 @@ import {
   verificationOverdueEmail,
 } from "@/lib/notify/templates";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isEmail, proximoEnvio } from "@/lib/marketing";
+import { vipEmail } from "@/lib/marketing/emails";
+
+/** Teto de e-mails da sequência por execução (Resend Free: 100/dia no total). */
+const VIP_EMAILS_PER_RUN = 60;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -72,6 +77,23 @@ export async function GET(request: NextRequest) {
       const to = await emailOf(admin, m.id);
       if (to && (await sendEmail({ to, ...verificationOverdueEmail(overdue.length) })).ok) emails += 1;
     }
+  }
+
+  // Sequência da Lista VIP (tabela lista_vip_origem; lista_espera não é tocada).
+  const { data: vip } = await admin
+    .from("lista_vip_origem")
+    .select("codigo, contato, nome, email_etapa")
+    .is("descadastrado_em", null)
+    .not("email_proximo_em", "is", null)
+    .lte("email_proximo_em", new Date(now).toISOString())
+    .order("email_proximo_em")
+    .limit(VIP_EMAILS_PER_RUN);
+  for (const v of vip ?? []) {
+    if (!isEmail(v.contato)) continue;
+    if (!(await sendEmail({ to: v.contato, ...vipEmail(v.email_etapa, { nome: v.nome, codigo: v.codigo }) })).ok) continue;
+    emails += 1;
+    const next = proximoEnvio(v.email_etapa, new Date(now));
+    await admin.from("lista_vip_origem").update({ email_etapa: next.etapa, email_proximo_em: next.proximo }).eq("codigo", v.codigo);
   }
 
   return NextResponse.json({ ok: true, ...(maintenance as object), emails });
