@@ -11,6 +11,7 @@ import { useApp } from "@/lib/app-store";
 import { fetchAreaExtraction } from "@/lib/ai/client";
 import { DYNAMIC_KIND_LABELS, type DynamicKind } from "@/lib/dynamics";
 import { FIELD_HINTS } from "@/lib/focus-areas";
+import { parseBRL } from "@/lib/launch";
 import {
   PROFESSIONAL_GROWTH_CONTRIBUTIONS,
   RECIPROCITY_NOTICE,
@@ -125,6 +126,7 @@ function PublicarForm() {
       is_growth_contribution: postType === "oferta" ? growthContribution : false,
       dynamic_kind: dynamicKind,
       available_now: availableNow,
+      valor_referencia_brl: parseBRL(String(fd.get("valor_referencia_brl") || "")),
     });
     if (!published.ok) {
       setError(published.error || "Não foi possível publicar.");
@@ -492,6 +494,21 @@ function PublicarForm() {
                 a partir das propostas recebidas. <TestacoinsHint />
               </p>
             )}
+            <div className="max-w-xs">
+              <label className="label" htmlFor="valor_referencia_brl">
+                Quanto isso custaria fora do Me Testa? (opcional)
+              </label>
+              <input
+                id="valor_referencia_brl"
+                name="valor_referencia_brl"
+                inputMode="decimal"
+                className="field"
+                placeholder="Ex: R$ 300"
+              />
+              <p className="mt-1 text-[13px] text-slate-500">
+                Mostra em reais o valor que cada troca gera para os dois lados.
+              </p>
+            </div>
           </section>
 
           {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { PostCard } from "@/components/PostCard";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
+import { LaunchBadges } from "@/components/LaunchBadges";
 import { useApp } from "@/lib/app-store";
 import { computeProfileSeals, SEAL_CHIP_CLASS } from "@/lib/dynamics";
 
@@ -74,6 +75,9 @@ export default function PerfilPage() {
                 Docs: {profile.verification_status}
               </p>
             </div>
+          </div>
+          <div className="mt-4">
+            <LaunchBadges profile={profile} />
           </div>
           {seals.length ? (
             <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Selos do perfil">

@@ -17,6 +17,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const raw = typeof body?.contato === "string" ? body.contato.trim() : "";
   const nome = typeof body?.nome === "string" ? body.nome.trim().slice(0, 120) : null;
+  const texto = (k: string) => (typeof body?.[k] === "string" ? (body[k] as string).trim().slice(0, 300) || null : null);
+  const necessidades = { sei_fazer: texto("sei_fazer"), preciso_de: texto("preciso_de") };
   if (!raw || raw.length > 200) return NextResponse.json({ ok: false, error: "contato inválido" }, { status: 400 });
 
   // Só aceita quem acabou de entrar na lista_espera (evita uso para disparar e-mails a terceiros).
@@ -30,7 +32,10 @@ export async function POST(req: Request) {
 
   const contato = normalizeContato(raw);
   const { data: existing } = await admin.from("lista_vip_origem").select("codigo").eq("contato", contato).maybeSingle();
-  if (existing) return NextResponse.json({ ok: true, codigo: existing.codigo });
+  if (existing) {
+    await salvarNecessidades(admin, existing.codigo, necessidades);
+    return NextResponse.json({ ok: true, codigo: existing.codigo });
+  }
 
   const params = new URLSearchParams();
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) {
@@ -62,6 +67,7 @@ export async function POST(req: Request) {
     }
   }
   if (!codigo) return NextResponse.json({ ok: false, error: "falha ao registrar" }, { status: 500 });
+  await salvarNecessidades(admin, codigo, necessidades);
 
   if (isEmail(contato) && (await sendEmail({ to: contato, ...vipEmail(0, { nome, codigo }) })).ok) {
     const next = proximoEnvio(0, new Date());
@@ -71,4 +77,15 @@ export async function POST(req: Request) {
       .eq("codigo", codigo);
   }
   return NextResponse.json({ ok: true, codigo });
+}
+
+/** "Sei fazer / Preciso de" (migration 017). Falha não bloqueia a inscrição. */
+async function salvarNecessidades(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  codigo: string,
+  dados: { sei_fazer: string | null; preciso_de: string | null }
+) {
+  if (!dados.sei_fazer && !dados.preciso_de) return;
+  const { error } = await admin.from("lista_vip_origem").update(dados).eq("codigo", codigo);
+  if (error) console.error("[lista-vip] necessidades", error.message);
 }

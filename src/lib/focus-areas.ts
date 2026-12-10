@@ -16,7 +16,7 @@ export const FIELD_HINTS = {
     "Busque por talento, ideia ou área. Ex.: 'agente de follow-up' ou 'mentoria de carreira'.",
   bio: "Conte o que você sabe fazer. Ex.: 'Testo fluxos de atendimento e validação de MVP com pessoas reais'.",
   waitlistArea:
-    "Qual talento você oferece — ou que ajuda / ideia procura? Ex.: 'Sou designer…' / 'Tenho um app e preciso de testers'.",
+    "Ex.: 'Faço currículos', 'Sou designer', 'Dou aula de inglês', 'Crio agentes de atendimento com IA'.",
 } as const;
 
 /** Semente de áreas em destaque (não renderizar como grade de cards). */
