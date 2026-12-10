@@ -11,10 +11,10 @@ export function RelampagoNotice({ posts }: { posts: Post[] }) {
     <div
       className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3"
       role="status"
-      aria-label="Notificações de Teste Relâmpago"
+      aria-label="Notificações de Teste de Ideia"
     >
       <p className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">
-        Teste Relâmpago para você
+        Teste de Ideia para você
       </p>
       <p className="text-[12px] text-amber-950/80 mb-2 leading-snug">
         Notificação direcionada por afinidade de área/tags — pessoas reais, escopo
@@ -27,7 +27,7 @@ export function RelampagoNotice({ posts }: { posts: Post[] }) {
               {p.title}
             </Link>
             <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-amber-700">
-              Relâmpago
+              Teste de Ideia
             </span>
           </li>
         ))}

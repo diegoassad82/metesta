@@ -455,7 +455,7 @@ function PublicarForm() {
                 ))}
               </div>
               <p className="mt-2 text-[13px] text-slate-500">
-                Relâmpago avisa quem tem afinidade com as tags. Desafio abre o escopo para resolvedores.
+                Teste de Ideia avisa quem tem afinidade com as tags. Desafio Real abre um problema de verdade para quem quer resolver.
               </p>
             </fieldset>
           </section>

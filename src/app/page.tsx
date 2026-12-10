@@ -154,7 +154,7 @@ export default function HomePage() {
                 amount: 35,
                 chips: [
                   ["Busca", "chip-busca"],
-                  ["Teste Relâmpago", "chip-dynamic"],
+                  ["Teste de Ideia", "chip-dynamic"],
                 ],
                 avatar: "bg-blue-100 text-blue-800",
               },
@@ -550,8 +550,8 @@ const iconProps = {
 
 const DYNAMICS = [
   {
-    title: "Teste Relâmpago",
-    body: "Aviso direto para quem tem afinidade com a área ou as tags do pedido.",
+    title: "Teste de Ideia",
+    body: "Pessoas verificadas testam sua ideia, app ou agente e respondem um roteiro. Quem tem afinidade é avisado na hora.",
     tone: "bg-amber-100 text-amber-700",
     icon: (
       <svg {...iconProps}>
@@ -560,8 +560,8 @@ const DYNAMICS = [
     ),
   },
   {
-    title: "Desafio de Solução",
-    body: "Escopos abertos para resolvedores mostrarem entrega prática e criativa.",
+    title: "Desafio Real",
+    body: "Um problema de verdade, de qualquer tamanho, para quem quer mostrar na prática que resolve.",
     tone: "bg-violet-50 text-violet-700",
     icon: (
       <svg {...iconProps}>

@@ -27,7 +27,7 @@ describe("Landing Page v2.0 & lista_espera", () => {
     expect(screen.getByRole("link", { name: /Quero meu lugar no palco/i })).toHaveAttribute("href", "#cadastro");
     expect(screen.getByRole("heading", { name: /Ninguém aqui trabalha de graça/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/Atalhos de área em destaque/i)).not.toBeInTheDocument();
-    expect(screen.getAllByText(/Teste Relâmpago/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Teste de Ideia/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/de 100 vagas/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/nome completo/i), "Maria Visitante");

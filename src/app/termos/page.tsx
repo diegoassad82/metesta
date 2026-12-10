@@ -62,6 +62,11 @@ export default function TermosPage() {
               diferente entre as partes.
             </li>
             <li>
+              <strong>Desafios e entregas:</strong> Quem publica um Desafio Real ou recebe uma entrega só pode usá-la
+              comercialmente depois que a troca for concluída pelas duas partes, com os TestaCoins liberados. Antes
+              disso, a entrega continua sendo de quem a fez.
+            </li>
+            <li>
               <strong>Só pessoas reais e elegibilidade:</strong> O acesso é para pessoas com capacidade legal (maiores de
               18 anos ou devidamente representadas/assistidas na forma da lei). Não é permitido cadastrar robôs
               (bots) como usuários, criar perfis falsos, burlar o sistema ou usar a plataforma para spam.
