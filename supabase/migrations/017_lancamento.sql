@@ -201,3 +201,4 @@ begin
 end;
 $$;
 revoke execute on function public.run_referral_rewards() from public, anon, authenticated;
+grant execute on function public.run_referral_rewards() to service_role;
