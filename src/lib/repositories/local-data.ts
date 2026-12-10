@@ -67,6 +67,7 @@ export function createPostInState(
     urgent_window?: boolean;
     urgent_window_hours?: number | null;
     reverse_auction?: boolean;
+    valor_referencia_brl?: number | null;
   }
 ): AppDataState {
   const author = state.profiles.find((p) => p.id === authorId);
@@ -108,6 +109,7 @@ export function createPostInState(
         ? Math.max(1, Math.floor(input.urgent_window_hours))
         : null,
     reverse_auction: input.post_type === "busca" ? Boolean(input.reverse_auction) : false,
+    valor_referencia_brl: input.valor_referencia_brl ?? null,
     validation_what_to_test: input.validation_what_to_test?.trim() || null,
     validation_where_fails: input.validation_where_fails?.trim() || null,
     validation_expected_return: input.validation_expected_return?.trim() || null,

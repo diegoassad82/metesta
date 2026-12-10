@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { FieldHint } from "@/components/FieldHint";
 import { LaunchCountdown } from "@/components/LaunchCountdown";
@@ -8,13 +8,18 @@ import { TermsNotice } from "@/components/TermsNotice";
 import { CoinIcon, TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import { FIELD_HINTS } from "@/lib/focus-areas";
+import { FOUNDER_SLOTS, foundersLeft, REFERRAL_NEEDED, REFERRAL_REWARD } from "@/lib/launch";
 import { TESTACOINS_PER_HOUR } from "@/lib/pricing";
 
 /** Origem (UTM/indicação) e e-mail de boas-vindas; falha silenciosa no modo demo. */
-async function registerOrigin(nome: string, contato: string): Promise<string | null> {
+async function registerOrigin(
+  nome: string,
+  contato: string,
+  necessidades: { sei_fazer: string; preciso_de: string }
+): Promise<string | null> {
   try {
     const params = new URLSearchParams(window.location.search);
-    const body: Record<string, string> = { nome, contato };
+    const body: Record<string, string> = { nome, contato, ...necessidades };
     for (const k of ["utm_source", "utm_medium", "utm_campaign", "ref"]) {
       const v = params.get(k);
       if (v) body[k] = v;
@@ -36,6 +41,20 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [inviteLink, setInviteLink] = useState("");
+  const [vagas, setVagas] = useState(FOUNDER_SLOTS);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/fundadores")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { slots: number; taken: number } | null) => {
+        if (alive && s) setVagas(foundersLeft(s));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,19 +64,24 @@ export default function HomePage() {
     const fd = new FormData(form);
     const nome = String(fd.get("nome") || "").trim();
     const contato = String(fd.get("contato") || "").trim();
+    const seiFazer = String(fd.get("area_ou_talento") || "").trim();
+    const precisoDe = String(fd.get("preciso_de") || "").trim();
     setInviteLink("");
     const res = await joinWaitlist({
       nome,
       contato,
       tipo_interesse: String(fd.get("tipo_interesse") || ""),
-      area_ou_talento: String(fd.get("area_ou_talento") || "").trim(),
+      area_ou_talento: seiFazer,
       cidade_estado: String(fd.get("cidade_estado") || "").trim(),
     });
     setLoading(false);
     if (res.ok) {
-      setFeedback({ ok: true, message: "Você entrou na Lista VIP! Avisaremos no lançamento." });
+      setFeedback({
+        ok: true,
+        message: "Pronto, você está na Lista VIP! Vamos te avisar primeiro no lançamento, e já estamos de olho em quem pode te ajudar.",
+      });
       form.reset();
-      const codigo = await registerOrigin(nome, contato);
+      const codigo = await registerOrigin(nome, contato, { sei_fazer: seiFazer, preciso_de: precisoDe });
       if (codigo) setInviteLink(`${window.location.origin}/?ref=${codigo}&utm_source=indicacao`);
     } else {
       setFeedback({
@@ -88,9 +112,9 @@ export default function HomePage() {
               Seu talento é insubstituível. <span className="text-amber-400">Venha provar.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-emerald-50/90">
-              O Me Testa é a comunidade brasileira onde gente de verdade mostra na prática o que sabe
-              fazer, troca conhecimento com TestaCoins e constrói reputação verificada. O palco abre em
-              1º de janeiro de 2027.
+              Quem sabe ajuda quem não sabe, e recebe em troca. No Me Testa você oferece o que sabe
+              fazer, recebe a ajuda de que precisa e cada entrega vira uma prova verificada do seu
+              talento. O palco abre em 1º de janeiro de 2027.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <LaunchCountdown />
@@ -130,7 +154,7 @@ export default function HomePage() {
                 amount: 35,
                 chips: [
                   ["Busca", "chip-busca"],
-                  ["Teste Relâmpago", "chip-dynamic"],
+                  ["Teste de Ideia", "chip-dynamic"],
                 ],
                 avatar: "bg-blue-100 text-blue-800",
               },
@@ -166,7 +190,7 @@ export default function HomePage() {
                   <p className="min-w-0 text-sm font-extrabold">
                     Roberto M. <span className="font-semibold text-amber-900">· Analista Financeiro</span>
                   </p>
-                  <span className="chip bg-ink text-amber-400">✓ Contratado</span>
+                  <span className="chip bg-ink text-amber-400">Proposta recebida</span>
                 </div>
                 <p className="text-sm leading-snug text-amber-950">
                   Começou revisando planilhas, ganhou 3 avaliações 5 estrelas e recebeu proposta de
@@ -230,15 +254,17 @@ export default function HomePage() {
               <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-amber-700">TestaCoins</p>
             </div>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              A moeda do nosso ecossistema de trocas.
+              Ninguém aqui trabalha de graça.
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-stone-600">
-              Você ajuda alguém e ganha TestaCoins. Depois usa esses TestaCoins para receber ajuda de
-              outra pessoa. Seu talento vira crédito, e ninguém precisa pôr a mão no bolso.
+              Cada hora que você dedica a alguém volta para você como serviço de outra pessoa. Você
+              ajuda com o que sabe, ganha TestaCoins e usa para receber a ajuda de que precisa. Na sua
+              carteira, você vê quanto tudo isso valeria em reais.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-stone-500">
-              Crédito interno da comunidade, sem conversão em dinheiro. Saldo máximo de 200 TC: o
-              que passar vai para o Fundo Comunitário.
+              Crédito interno da comunidade, sem conversão em dinheiro. Em breve, também vale na loja
+              de benefícios de parceiros. Saldo máximo de 200 TC: o que passar vai para o Fundo
+              Comunitário.
             </p>
           </div>
           <div className="grid min-w-0 gap-3.5 sm:grid-cols-2">
@@ -254,6 +280,30 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="jornada-title" className="py-16 sm:py-24">
+        <div className="page-shell">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">Sua jornada</p>
+          <h2 id="jornada-title" className="mt-2 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            Todo mundo começa de algum lugar. Aqui, você começa trocando.
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
+            Não precisa ter portfólio, indicação ou experiência no currículo. Precisa saber fazer
+            alguma coisa e querer mostrar. O resto a comunidade constrói com você.
+          </p>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {JOURNEY.map(([title, body], i) => (
+              <li key={title} className="rounded-[20px] border border-emerald-100 bg-emerald-50 p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-lg font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="mt-3 text-lg font-extrabold text-emerald-950">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-emerald-900">{body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -330,6 +380,26 @@ export default function HomePage() {
               Entre na Lista VIP e seja um dos primeiros a usar o Me Testa e a construir reputação no
               palco.
             </p>
+            <div className="mt-6 rounded-3xl bg-[#06281E] p-6">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-amber-300">Membros Fundadores</p>
+              <p className="mt-2 text-3xl font-extrabold tracking-tight">
+                {vagas > 0 ? (
+                  <>
+                    Restam <span className="text-amber-400">{vagas}</span> de {FOUNDER_SLOTS} vagas
+                  </>
+                ) : (
+                  "Vagas de fundador esgotadas"
+                )}
+              </p>
+              <p className="mt-2 text-[15px] leading-relaxed text-emerald-50/90">
+                Os {FOUNDER_SLOTS} primeiros membros verificados a partir de 01/01 ganham o selo numerado e
+                permanente de Membro Fundador. Quem está na Lista VIP recebe o convite antes de todo mundo.
+              </p>
+            </div>
+            <p className="mt-4 text-[15px] leading-relaxed text-emerald-50">
+              Traga {REFERRAL_NEEDED} amigos que se verifiquem e ganhe {REFERRAL_REWARD} TestaCoins e o selo de
+              Embaixador.
+            </p>
           </div>
 
           <form onSubmit={onSubmit} className="space-y-5 rounded-3xl bg-white p-6 shadow-[0_24px_48px_rgba(6,40,30,0.35)] sm:p-8">
@@ -378,7 +448,7 @@ export default function HomePage() {
             </fieldset>
             <div>
               <label className="label" htmlFor="area_ou_talento">
-                Qual talento você oferece (ou que ajuda / ideia procura)?
+                O que você sabe fazer?
               </label>
               <textarea
                 id="area_ou_talento"
@@ -389,6 +459,18 @@ export default function HomePage() {
                 placeholder={FIELD_HINTS.waitlistArea}
               />
               <FieldHint id="waitlist-area-hint">{FIELD_HINTS.waitlistArea}</FieldHint>
+            </div>
+            <div>
+              <label className="label" htmlFor="preciso_de">
+                E do que você precisa? <span className="font-normal text-slate-500">(opcional)</span>
+              </label>
+              <input
+                id="preciso_de"
+                name="preciso_de"
+                maxLength={300}
+                className="field"
+                placeholder="Ex: um site para meu negócio, revisar meu currículo, treinar inglês"
+              />
             </div>
             <div>
               <label className="label" htmlFor="cidade_estado">
@@ -432,6 +514,21 @@ export default function HomePage() {
   );
 }
 
+const JOURNEY = [
+  [
+    "Troque o que você sabe",
+    "Ajude alguém com o que você já faz bem e receba, em troca, a ajuda de que você precisa. Sem tirar dinheiro do bolso.",
+  ],
+  [
+    "Acumule provas",
+    "Cada entrega confirmada vira uma Prova de Execução pública, com a avaliação de quem recebeu. Fica no seu perfil e dá para compartilhar no LinkedIn.",
+  ],
+  [
+    "Abra novas portas",
+    "Com 3 trocas bem avaliadas, seu perfil ganha o selo Pronto para orçamento. Daí podem surgir clientes, parcerias e possíveis contratações.",
+  ],
+] as const;
+
 const STEPS = [
   ["Publique", "Diga o que você sabe fazer ou o projeto que quer validar, com roteiro de validação."],
   ["Combine", "Receba propostas e feche o valor em TestaCoins. Contato só depois do aceite."],
@@ -453,8 +550,8 @@ const iconProps = {
 
 const DYNAMICS = [
   {
-    title: "Teste Relâmpago",
-    body: "Aviso direto para quem tem afinidade com a área ou as tags do pedido.",
+    title: "Teste de Ideia",
+    body: "Pessoas verificadas testam sua ideia, app ou agente e respondem um roteiro. Quem tem afinidade é avisado na hora.",
     tone: "bg-amber-100 text-amber-700",
     icon: (
       <svg {...iconProps}>
@@ -463,8 +560,8 @@ const DYNAMICS = [
     ),
   },
   {
-    title: "Desafio de Solução",
-    body: "Escopos abertos para resolvedores mostrarem entrega prática e criativa.",
+    title: "Desafio Real",
+    body: "Um problema de verdade, de qualquer tamanho, para quem quer mostrar na prática que resolve.",
     tone: "bg-violet-50 text-violet-700",
     icon: (
       <svg {...iconProps}>

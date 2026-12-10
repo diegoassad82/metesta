@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareProof } from "@/components/ShareProof";
 import type { PublicProof } from "@/lib/public-proof";
 
 export function ProofView({ proof }: { proof: PublicProof }) {
@@ -38,6 +39,7 @@ export function ProofView({ proof }: { proof: PublicProof }) {
           </li>
         ) : null}
       </ul>
+      <ShareProof proofId={proof.id} title={proof.title} />
       <p className="mt-6 text-xs text-ink/55">
         Registro público gerado pelo Me Testa a partir de uma troca concluída e avaliada na plataforma. Não contém
         contato nem dados pessoais.
