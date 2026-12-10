@@ -1,9 +1,10 @@
+import { AUTO_RELEASE_DAYS, VERIFICATION_SLA_HOURS } from "@/lib/lifecycle";
 import { siteUrl } from "@/lib/notify/email";
+
+export { AUTO_RELEASE_DAYS, VERIFICATION_SLA_HOURS };
 
 export type Template = { subject: string; text: string };
 
-export const VERIFICATION_SLA_HOURS = 48;
-export const AUTO_RELEASE_DAYS = 7;
 
 const sign = "\n\n— Equipe Me Testa";
 
