@@ -9,7 +9,7 @@ test.describe("Jornada de Visitante / Lista VIP", () => {
 
     await expect(page.getByRole("heading", { name: /Seu talento é insubstituível/i })).toBeVisible();
     await expect(page.getByText(/sabe fazer/i).first()).toBeVisible();
-    await expect(page.getByText(/Aqui você faz o seu talento brilhar/i).first()).toBeVisible();
+    await expect(page.getByText(/O palco de quem sabe fazer/i).first()).toBeVisible();
 
     await page.locator("#cadastro").scrollIntoViewIfNeeded();
     await page.getByLabel(/nome completo/i).fill("Visitante E2E");

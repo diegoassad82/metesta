@@ -33,7 +33,7 @@ const display = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "metesta — Aqui você faz o seu talento brilhar.",
+    default: "metesta — O palco de quem sabe fazer.",
     template: "%s · metesta",
   },
   description:
