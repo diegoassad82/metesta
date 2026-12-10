@@ -15,7 +15,7 @@ describe("local repository + fallback", () => {
     vi.unstubAllGlobals();
   });
 
-  it("persiste estado no localStorage com Testacoins", async () => {
+  it("persiste estado no localStorage com TestaCoins", async () => {
     const repo = createLocalRepository();
     const state = createInitialLocalState();
     state.sessionUserId = "local-user";

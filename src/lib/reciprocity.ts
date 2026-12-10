@@ -100,6 +100,6 @@ export function checkReciprocityGate(input: {
     hasActiveOffer: false,
     consumesTc: true,
     error:
-      "Depois da sua 1.ª entrega concluída, cadastre ao menos 1 oferta/disponibilidade ativa (com valor em Testacoins) antes de solicitar um novo acordo que consuma TC. Vale mentoria, revisão de currículo/portfólio/pitch, feedback de mercado ou validação de ideias — contribuição genuína ao crescimento da comunidade.",
+      "Depois da sua 1.ª entrega concluída, cadastre ao menos 1 oferta/disponibilidade ativa (com valor em TestaCoins) antes de solicitar um novo acordo que consuma TC. Vale mentoria, revisão de currículo/portfólio/pitch, feedback de mercado ou validação de ideias — contribuição genuína ao crescimento da comunidade.",
   };
 }

@@ -99,7 +99,7 @@ export default function PerfilPage() {
 
         {isMe ? (
           <section className="mb-10">
-            <h2 className="font-display text-xl font-bold mb-3">Extrato de Testacoins</h2>
+            <h2 className="font-display text-xl font-bold mb-3">Extrato de TestaCoins</h2>
             <TestacoinsNotice compact />
             <div className="mt-3 space-y-2">
               {ledger.map((e) => (

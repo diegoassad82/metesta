@@ -32,7 +32,7 @@ export default function ComunidadePage() {
 
   const tiles: [string, number | string][] = stats
     ? [
-        ["Testacoins em circulação", stats.circulating],
+        ["TestaCoins em circulação", stats.circulating],
         ["Reservados em trocas", stats.held],
         ["Fundo Comunitário", stats.fund_balance],
         ["Trocas concluídas", stats.completed_exchanges],
@@ -46,9 +46,9 @@ export default function ComunidadePage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Transparência</p>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">Testacoins que circulam</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">TestaCoins que circulam</h1>
           <p className="text-sm text-ink/60 mt-2 leading-relaxed">
-            Testacoin bom é Testacoin trocado. Por isso existe um teto de saldo de{" "}
+            TestaCoin bom é TestaCoin trocado. Por isso existe um teto de saldo de{" "}
             <strong>{stats?.balance_cap ?? 200} TC</strong>: o que passar do teto vai para o{" "}
             <strong>Fundo Comunitário</strong>, que patrocina o bônus de{" "}
             <strong>{stats?.first_exchange_bonus ?? 10} TC</strong> de quem conclui a primeira troca.
@@ -98,7 +98,7 @@ export default function ComunidadePage() {
                 value={amount}
                 onChange={(e) => setAmount(Math.max(1, Number(e.target.value) || 1))}
                 className="field w-28"
-                aria-label="Quantidade de Testacoins"
+                aria-label="Quantidade de TestaCoins"
               />
               <button type="submit" className="btn-primary text-sm">
                 Doar

@@ -57,17 +57,17 @@ export function connectionEmail(
   const bodies: Record<ConnectionEvent, Template> = {
     proposta: { subject: `Nova proposta: ${input.title}`, text: `${other} quer trocar com você em ${t}. Responda em Minhas trocas.` },
     aceita: { subject: `Proposta aceita: ${input.title}`, text: `${other} aceitou a troca ${t}. O contato de vocês já aparece em Minhas trocas.` },
-    recusada: { subject: `Proposta recusada: ${input.title}`, text: `${other} recusou a proposta em ${t}. Seus Testacoins não foram movimentados.` },
-    cancelada: { subject: `Troca cancelada: ${input.title}`, text: `A troca ${t} foi cancelada. Se havia Testacoins reservados, eles voltaram para o saldo disponível.` },
+    recusada: { subject: `Proposta recusada: ${input.title}`, text: `${other} recusou a proposta em ${t}. Seus TestaCoins não foram movimentados.` },
+    cancelada: { subject: `Troca cancelada: ${input.title}`, text: `A troca ${t} foi cancelada. Se havia TestaCoins reservados, eles voltaram para o saldo disponível.` },
     confirmacao: {
       subject: `Confirme a entrega: ${input.title}`,
       text: `${other} confirmou a entrega de ${t}. Confirme também, ou conteste se algo não saiu como combinado. Sem resposta em ${AUTO_RELEASE_DAYS} dias, a troca é concluída automaticamente.`,
     },
-    concluida: { subject: `Troca concluída: ${input.title}`, text: `A troca ${t} foi concluída e os Testacoins liquidados. Avalie a troca e compartilhe sua Prova de Execução.` },
-    contestada: { subject: `Contestação aberta: ${input.title}`, text: `${other} abriu uma contestação em ${t}. Os Testacoins ficam reservados até a moderação decidir.` },
+    concluida: { subject: `Troca concluída: ${input.title}`, text: `A troca ${t} foi concluída e os TestaCoins liquidados. Avalie a troca e compartilhe sua Prova de Execução.` },
+    contestada: { subject: `Contestação aberta: ${input.title}`, text: `${other} abriu uma contestação em ${t}. Os TestaCoins ficam reservados até a moderação decidir.` },
     contestacao_resolvida: {
       subject: `Contestação decidida: ${input.title}`,
-      text: `A moderação decidiu a contestação de ${t}: ${input.outcome === "concluir" ? "a troca foi concluída e os Testacoins liquidados" : "a troca foi cancelada e os Testacoins devolvidos"}.`,
+      text: `A moderação decidiu a contestação de ${t}: ${input.outcome === "concluir" ? "a troca foi concluída e os TestaCoins liquidados" : "a troca foi cancelada e os TestaCoins devolvidos"}.`,
     },
   };
   const b = bodies[event];

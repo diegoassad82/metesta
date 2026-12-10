@@ -25,7 +25,7 @@ export function DeliveryActions({ connection: c, meId }: { connection: Connectio
     setMsg(
       res.ok
         ? res.data === "concluida"
-          ? "Troca concluída e Testacoins liquidados."
+          ? "Troca concluída e TestaCoins liquidados."
           : "Entrega confirmada. Aguardando a outra parte."
         : res.error || "Não foi possível confirmar."
     );
@@ -36,7 +36,7 @@ export function DeliveryActions({ connection: c, meId }: { connection: Connectio
     const reason = `${form.get("kind")}: ${String(form.get("detail") || "").trim()}`;
     setBusy(true);
     const res = await callRpc("dispute_connection", { p_connection_id: c.id, p_reason: reason }, c.id);
-    setMsg(res.ok ? "Contestação aberta. Os Testacoins ficam reservados até a moderação decidir." : res.error || "Não foi possível contestar.");
+    setMsg(res.ok ? "Contestação aberta. Os TestaCoins ficam reservados até a moderação decidir." : res.error || "Não foi possível contestar.");
     setBusy(false);
   }
 

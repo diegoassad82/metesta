@@ -6,7 +6,7 @@ const SCREENS = [
   { href: "/explorar", heading: /Oportunidades abertas/i },
   { href: "/publicar", heading: /Cadastrar oportunidade/i },
   { href: "/trocas", heading: /Minhas trocas/i },
-  { href: "/carteira", heading: /Perfil & Carteira|Entre para ver seu saldo|Carteira de Testacoins/i },
+  { href: "/carteira", heading: /Perfil & Carteira|Entre para ver seu saldo|Carteira de TestaCoins/i },
 ] as const;
 
 test.describe("Navegação das 5 telas do protótipo", () => {
@@ -82,7 +82,7 @@ test.describe("Navegação das 5 telas do protótipo", () => {
 
     await page.goto("/carteira", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
-    await expect(page.getByText(/Carteira de Testacoins/i)).toBeVisible();
+    await expect(page.getByText(/Carteira de TestaCoins/i)).toBeVisible();
     await expect(page.getByText(/Saída|Entrada/i).first()).toBeVisible();
     const body = await page.locator("body").innerText();
     expect(body.toLowerCase()).not.toContain("gorjeta");

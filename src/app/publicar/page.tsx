@@ -145,7 +145,7 @@ function PublicarForm() {
         </h1>
         <p className="text-ink/60 text-sm mb-6 leading-relaxed">
           Alternar entre <strong>Oferecer</strong> e <strong>Procurar / Validar</strong>. Sem nicho
-          fixo — título, escopo, tags livres, modalidade, prazo e valor sugerido em Testacoins.
+          fixo — título, escopo, tags livres, modalidade, prazo e valor sugerido em TestaCoins.
           Destaque para validação de ideias e ajuda com agentes, ao lado de design, planilhas e
           mentoria.
         </p>
@@ -196,7 +196,7 @@ function PublicarForm() {
           {postType === "oferta" ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950 leading-snug">
               Sua oferta pode ser mentoria, revisão de currículo/portfólio/pitch, simulação de
-              entrevista ou feedback de mercado — com valor em Testacoins registrado. Isso libera
+              entrevista ou feedback de mercado — com valor em TestaCoins registrado. Isso libera
               novos acordos de consumo após a 1.ª entrega concluída.
             </div>
           ) : null}
@@ -474,7 +474,7 @@ function PublicarForm() {
             </div>
           ) : (
             <p className="text-[11px] text-ink/55 leading-relaxed">
-              Busca não publica preço fechado. Os Testacoins entram depois da conclusão e do OK,
+              Busca não publica preço fechado. Os TestaCoins entram depois da conclusão e do OK,
               a partir das propostas recebidas.
             </p>
           )}

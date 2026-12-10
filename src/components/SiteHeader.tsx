@@ -73,7 +73,7 @@ export function SiteHeader() {
           ) : null}
           {me ? (
             <>
-              <Link href="/carteira" className="hidden sm:inline-flex" aria-label="Saldo Testacoins">
+              <Link href="/carteira" className="hidden sm:inline-flex" aria-label="Saldo TestaCoins">
                 <TestacoinsBadge amount={me.testacoins_balance} size="sm" />
               </Link>
               <button type="button" onClick={signOut} className="btn-ghost text-sm px-3 py-2">

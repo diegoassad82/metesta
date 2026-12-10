@@ -37,7 +37,7 @@ export function FirstExchangeGuide() {
     {
       done: false,
       label: "Conclua e ganhe o bônus da 1ª troca",
-      detail: "Testacoins extras quando as duas partes confirmarem a entrega.",
+      detail: "TestaCoins extras quando as duas partes confirmarem a entrega.",
       href: null,
       cta: "",
     },

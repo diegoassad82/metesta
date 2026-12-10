@@ -22,7 +22,7 @@ export function TestacoinsBadge({
   amount: number | null;
   hint?: string;
   size?: "sm" | "md";
-  /** Mantido só para leitores de tela. O texto visível é o valor e a palavra Testacoins. */
+  /** Mantido só para leitores de tela. O texto visível é o valor e a palavra TestaCoins. */
   label?: string;
 }) {
   const [pinned, setPinned] = useState(false);
@@ -34,7 +34,7 @@ export function TestacoinsBadge({
     <span className="relative inline-flex group">
       <button
         type="button"
-        className={`inline-flex items-center gap-1.5 rounded-full font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
           pending
             ? "border border-dashed border-slate-300 bg-slate-50 text-slate-600"
             : "border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100"

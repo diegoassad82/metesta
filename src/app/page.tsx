@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { FieldHint } from "@/components/FieldHint";
 import { TermsNotice } from "@/components/TermsNotice";
-import { TestacoinsBadge } from "@/components/TestacoinsBadge";
+import { CoinIcon, TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import { FIELD_HINTS } from "@/lib/focus-areas";
+import { TESTACOINS_PER_HOUR } from "@/lib/pricing";
 
 export default function HomePage() {
   const { joinWaitlist } = useApp();
@@ -41,246 +41,249 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden stage-bg stage-grid pt-10 pb-14 sm:pt-16 sm:pb-20">
-        <div className="page-shell grid lg:grid-cols-2 gap-10 lg:gap-16 items-center min-w-0">
-          <div className="animate-rise">
-            <div className="mb-6 lg:hidden">
-              <BrandMark size={48} />
+      <section className="bg-[#06281E] text-white">
+        <div className="page-shell grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="min-w-0 animate-rise">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="rounded-2xl bg-emerald-50 p-1.5">
+                <BrandMark size={40} withWordmark={false} />
+              </span>
+              <p className="text-sm font-semibold text-emerald-200">Aqui você faz o seu talento brilhar.</p>
             </div>
-            <p className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink mb-2">
-              metesta
-            </p>
-            <p className="text-emerald-700 font-semibold mb-5">
-              Aqui você faz o seu talento brilhar.
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] mb-6 text-ink">
-              O palco de quem <span className="text-emerald-600">sabe fazer.</span>
+            <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-[64px]">
+              O palco de quem <span className="text-amber-400">sabe fazer.</span>
             </h1>
-            <p className="text-base sm:text-lg text-ink/65 leading-relaxed mb-8 max-w-xl">
-              Cadastre o que você oferece ou procura. Encontre pessoas reais por complementaridade,
-              conecte-se em trocas voluntárias e construa reputação com avaliações verificadas —
-              com espaço para gratificação voluntária e propostas reais. Sem bots no palco.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-emerald-50/90">
+              Cadastre o que você oferece ou procura, encontre pessoas reais que completam o seu
+              talento e construa reputação com avaliações verificadas. Sem bots no palco.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a href="#cadastro" className="btn-primary">
-                Quero entrar na Lista VIP
-              </a>
-              <Link href="/explorar" className="btn-secondary">
-                Explorar o MVP
-              </Link>
-            </div>
-            <FieldHint id="hero-hint">
-              Do design à validação de ideias e fluxos de agentes — o palco é para qualquer talento
-              real. A IA só ajuda a conectar melhor.
-            </FieldHint>
-          </div>
-
-          <div className="relative animate-rise" style={{ animationDelay: "120ms" }}>
-            <div className="absolute -inset-6 bg-emerald-100/50 blur-3xl rounded-full pointer-events-none" />
-            <div className="relative space-y-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-1">
-                Vitrine ao vivo
-              </p>
-              <article className="bg-white/95 rounded-2xl border border-ink/10 shadow-sm p-5 animate-floaty">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <p className="font-bold text-ink">Mariana S.</p>
-                    <p className="text-sm text-emerald-700 font-medium">Design &amp; Social Media</p>
-                  </div>
-                  <span className="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-1 rounded-full whitespace-nowrap">
-                    ★ 5.0 (4)
-                  </span>
-                </div>
-                <p className="text-sm text-ink/65 leading-relaxed mb-3">
-                  “Disponibilizo 2 artes estratégicas para impulsionar o Instagram do seu negócio.”
-                </p>
-                <TestacoinsBadge amount={30} size="sm" label="Acordo" />
-              </article>
-              <article className="bg-white/95 rounded-2xl border border-amber-200 shadow-sm p-5 lg:translate-x-4">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <p className="font-bold text-ink">Diego F.</p>
-                    <p className="text-sm text-emerald-700 font-medium">Validação de Ideias &amp; Agentes</p>
-                  </div>
-                  <span className="text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded-full">
-                    Teste Relâmpago
-                  </span>
-                </div>
-                <p className="text-sm text-ink/65 leading-relaxed mb-3">
-                  “Preciso de pessoas reais validando a hipótese do marketplace e testando meu
-                  agente de follow-up — olhos humanos, sem bots.”
-                </p>
-                <TestacoinsBadge amount={35} size="sm" label="Acordo" />
-              </article>
-              <article className="bg-white/95 rounded-2xl border border-emerald-200 shadow-md p-5">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <p className="font-bold text-ink">Roberto M.</p>
-                    <p className="text-sm text-emerald-700 font-medium">Analista Financeiro</p>
-                  </div>
-                  <span className="text-xs font-bold bg-emerald-600 text-white px-2 py-1 rounded-full">
-                    ✓ Contratado após 3 avaliações
-                  </span>
-                </div>
-                <p className="text-sm text-ink/65 leading-relaxed">
-                  “Começou revisando planilhas, conquistou avaliações 5 estrelas, recebeu
-                  gratificação voluntária e proposta de parceria.”
-                </p>
-              </article>
+            <a
+              href="#cadastro"
+              className="mt-8 inline-flex min-h-[52px] items-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-ink transition hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+            >
+              Quero entrar na Lista VIP
+            </a>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["✓ Perfis verificados", "Pessoas reais, sem bots", "Trocas em TestaCoins"].map((t) => (
+                <span key={t} className="chip bg-white/10 text-emerald-50">
+                  {t}
+                </span>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-ink/10">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-10">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-              Os dois pilares do Me Testa
-            </h2>
-            <p className="text-ink/60">Um palco para quem executa. Um laboratório para quem cria.</p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <article className="rounded-2xl border border-ink/10 bg-surface p-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-3">
-                Pilar 1
-              </p>
-              <h3 className="font-display text-xl font-bold mb-3">Talentos &amp; Serviços em Ação</h3>
-              <p className="text-ink/65 leading-relaxed">
-                Para profissionais em recolocação ou transição mostrarem o que sabem fazer na
-                prática, sem depender da triagem fria de currículos.
-              </p>
-            </article>
-            <article className="rounded-2xl border border-ink/10 bg-surface p-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-700 mb-3">
-                Pilar 2
-              </p>
-              <h3 className="font-display text-xl font-bold mb-3">Laboratório de Ideias &amp; Apps</h3>
-              <p className="text-ink/65 leading-relaxed">
-                Para quem quer validar ideias, MVPs, sites e também fluxos de agentes de IA com
-                pessoas reais — mesmo sem verba de marketing. O palco continua aberto a qualquer
-                talento ou projeto.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-12 sm:py-16 px-4 sm:px-6 bg-surface/80 border-b border-ink/10">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-              Dinâmicas ativas no palco
-            </h2>
-            <p className="text-ink/60 text-sm">
-              Relâmpago, desafios, selos e ranking — sem transformar o Me Testa em &quot;só IA&quot;.
+          <div className="min-w-0 space-y-3 animate-rise" style={{ animationDelay: "120ms" }}>
+            <p className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[0.1em] text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+              Vitrine ao vivo
             </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              [
-                "Teste Relâmpago",
-                "Notificação direcionada a quem tem afinidade na área ou tags do pedido.",
-              ],
-              [
-                "Desafio de Solução",
-                "Escopos abertos para resolvedores mostrarem entrega prática e criativa.",
-              ],
-              [
-                "Selos & disponibilidade",
-                "Indicação/contratação após troca, docs verificados e quem está disponível agora.",
-              ],
-              [
-                "Ranking de resolvedores",
-                "Destaque por conclusões, reputação e prontidão — em qualquer frente.",
-              ],
-            ].map(([title, body]) => (
-              <article key={title} className="rounded-2xl border border-ink/10 bg-white p-5">
-                <h3 className="font-bold text-ink mb-2">{title}</h3>
-                <p className="text-sm text-ink/65 leading-relaxed">{body}</p>
+              {
+                initials: "MS",
+                name: "Mariana S.",
+                area: "Design & Social Media",
+                text: "Disponibilizo 2 artes estratégicas para impulsionar o Instagram do seu negócio.",
+                amount: 30,
+                chips: [
+                  ["Oferta", "chip-oferta"],
+                  ["Disponível agora", "chip-live"],
+                ],
+                avatar: "bg-emerald-100 text-emerald-800",
+              },
+              {
+                initials: "DF",
+                name: "Diego F.",
+                area: "Validação de ideias",
+                text: "Preciso de pessoas reais testando meu agente de follow-up. Olhos humanos, sem bots.",
+                amount: 35,
+                chips: [
+                  ["Busca", "chip-busca"],
+                  ["Teste Relâmpago", "chip-dynamic"],
+                ],
+                avatar: "bg-blue-100 text-blue-800",
+              },
+            ].map((c) => (
+              <article key={c.name} className="flex items-start gap-3.5 rounded-[18px] bg-white p-4 text-ink shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold ${c.avatar}`} aria-hidden>
+                  {c.initials}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="min-w-0 text-sm font-extrabold">
+                      {c.name} <span className="font-semibold text-slate-500">· {c.area}</span>
+                    </p>
+                    <TestacoinsBadge amount={c.amount} size="sm" label="Acordo" />
+                  </div>
+                  <p className="text-sm leading-snug text-slate-700">{c.text}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {c.chips.map(([label, cls]) => (
+                      <span key={label} className={`chip ${cls}`}>
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+            <article className="flex items-start gap-3.5 rounded-[18px] bg-amber-400 p-4 text-ink shadow-[0_16px_32px_rgba(0,0,0,0.22)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-extrabold text-amber-400" aria-hidden>
+                RM
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 text-sm font-extrabold">
+                    Roberto M. <span className="font-semibold text-amber-900">· Analista Financeiro</span>
+                  </p>
+                  <span className="chip bg-ink text-amber-400">✓ Contratado</span>
+                </div>
+                <p className="text-sm leading-snug text-amber-950">
+                  Começou revisando planilhas, ganhou 3 avaliações 5 estrelas e recebeu proposta de
+                  parceria.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 sm:py-24">
+        <div className="page-shell">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">Os dois pilares</p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            Um palco para quem executa. Um laboratório para quem cria.
+          </h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <article className="rounded-3xl bg-emerald-600 p-8 text-white sm:p-9">
+              <span className="chip bg-white/20 text-white">Pilar 1</span>
+              <h3 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[28px]">Talentos &amp; Serviços em Ação</h3>
+              <p className="mt-3 leading-relaxed text-emerald-50">
+                Para quem está em recolocação ou transição mostrar na prática o que sabe fazer, sem
+                depender da triagem fria de currículos.
+              </p>
+            </article>
+            <article className="rounded-3xl bg-blue-900 p-8 text-white sm:p-9">
+              <span className="chip bg-white/20 text-white">Pilar 2</span>
+              <h3 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[28px]">Laboratório de Ideias &amp; Apps</h3>
+              <p className="mt-3 leading-relaxed text-blue-100">
+                Valide ideias, MVPs, sites e agentes de IA com pessoas reais, mesmo sem verba de
+                marketing.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="testacoins" className="border-y border-amber-200 bg-amber-50 py-16 sm:py-24">
+        <div className="page-shell grid items-center gap-10 lg:grid-cols-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3">
+              <CoinIcon size={44} />
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-amber-700">TestaCoins</p>
+            </div>
+            <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+              A moeda do nosso ecossistema de trocas.
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-stone-600">
+              Você ajuda alguém e ganha TestaCoins. Depois usa esses TestaCoins para receber ajuda de
+              outra pessoa. Seu talento vira crédito, e ninguém precisa pôr a mão no bolso.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-stone-500">
+              Crédito interno da comunidade, sem conversão em dinheiro. Saldo máximo de 200 TC: o
+              que passar vai para o Fundo Comunitário.
+            </p>
+          </div>
+          <div className="grid min-w-0 gap-3.5 sm:grid-cols-2">
+            {[
+              ["+20 TC", "de boas-vindas quando seu perfil é verificado"],
+              [`1h ≈ ${TESTACOINS_PER_HOUR} TC`, "o valor de cada troca é combinado e registrado antes"],
+              ["Só na entrega", "os TestaCoins ficam reservados até as duas partes confirmarem"],
+              ["+10 TC", "de bônus na sua primeira troca concluída"],
+            ].map(([big, small]) => (
+              <div key={big} className="rounded-[20px] border border-amber-200 bg-white p-5">
+                <p className="text-[28px] font-extrabold tracking-tight text-amber-700">{big}</p>
+                <p className="mt-1 text-sm leading-relaxed text-amber-950">{small}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 sm:py-24">
+        <div className="page-shell">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-violet-700">Dinâmicas no palco</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Mais jeitos de mostrar talento</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DYNAMICS.map((d) => (
+              <article key={d.title} className="rounded-[20px] border border-slate-200 bg-white p-5">
+                <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${d.tone}`}>{d.icon}</span>
+                <h3 className="mt-3 text-[17px] font-extrabold">{d.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{d.body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="como-funciona" className="py-16 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-              Jornada real — do teste à contratação
+      <section id="como-funciona" className="border-y border-slate-200 bg-white py-16 sm:py-24">
+        <div className="page-shell">
+          <div className="text-center">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">Como funciona</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Do primeiro teste à reputação em 4 passos
             </h2>
-            <p className="text-ink/60">Quatro etapas. Sem burocracia. Com reputação de verdade.</p>
           </div>
-          <ol className="grid md:grid-cols-4 gap-6">
-            {[
-              ["A Iniciativa", "Você publica o que sabe fazer ou o projeto que deseja validar."],
-              [
-                "Acordo Sem Compromisso",
-                "Quem oferece registra horas, convertidas em Testacoins. Quem busca compara propostas e consolida o total no OK da conclusão. Contato só após aceite.",
-              ],
-              [
-                "Avaliações e Gratificações",
-                "Na conclusão, liquidam-se os Testacoins registrados. Avaliação no perfil e gratificação financeira voluntária, se fizer sentido.",
-              ],
-              [
-                "Convite / Contratação",
-                "Com fit, nasce proposta comercial ou de emprego — nunca obrigação nem vínculo automático.",
-              ],
-            ].map(([title, body], i) => (
-              <li key={title} className="bg-white rounded-2xl border border-ink/10 p-6">
-                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center mb-4">
-                  {i + 1}
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {STEPS.map(([title, body], i) => (
+              <li key={title}>
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl font-extrabold ${
+                      i === STEPS.length - 1 ? "bg-amber-400 text-ink" : "bg-emerald-600 text-white"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  {i < STEPS.length - 1 ? <span className="hidden h-0.5 flex-1 bg-emerald-200 lg:block" aria-hidden /> : null}
                 </div>
-                <h3 className="font-bold text-lg mb-2">{title}</h3>
-                <p className="text-sm text-ink/65 leading-relaxed">{body}</p>
+                <h3 className="mt-3 text-lg font-extrabold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-ink text-white">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight mb-10">
-            Blindagem e confiança jurídica
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div>
-              <h3 className="font-bold text-emerald-400 text-lg mb-2">Perfis Verificados</h3>
-              <p className="text-white/70 text-sm leading-relaxed">
-                Validação de documentos para combater perfis falsos.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-bold text-emerald-400 text-lg mb-2">Você no Controle</h3>
-              <p className="text-white/70 text-sm leading-relaxed">
-                Escopo da demonstração definido em comum acordo.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-bold text-emerald-400 text-lg mb-2">Termos Transparentes</h3>
-              <p className="text-white/70 text-sm leading-relaxed">
-                Voluntário, sem vínculo empregatício e sem cobrança obrigatória.
-              </p>
-            </div>
+      <section className="py-16 sm:py-24">
+        <div className="page-shell">
+          <div className="grid gap-8 rounded-[28px] bg-ink p-8 text-white sm:p-12 md:grid-cols-3">
+            {[
+              ["Perfis verificados", "CPF e documento com foto antes de qualquer troca."],
+              ["Você no controle", "Escopo combinado entre as partes. Contato só aparece depois que você aceita."],
+              ["Termos transparentes", "Trocas voluntárias, sem vínculo empregatício e sem cobrança obrigatória."],
+            ].map(([title, body]) => (
+              <div key={title}>
+                <h3 className="font-extrabold text-emerald-400">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-300">{body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="cadastro" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-t border-ink/10">
-        <div className="max-w-xl mx-auto bg-surface p-8 sm:p-10 rounded-3xl shadow-xl border border-ink/10">
-          <div className="text-center mb-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-              Garanta seu acesso antecipado
+      <section id="cadastro" className="bg-emerald-600 py-16 sm:py-24">
+        <div className="page-shell grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
+          <div className="min-w-0 text-white">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-amber-200">Lista VIP</p>
+            <h2 className="mt-3 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">
+              Garanta seu acesso antecipado.
             </h2>
-            <p className="text-ink/60 text-sm">
-              Entre na Lista VIP (tabela <code className="text-xs">lista_espera</code>) e seja um
-              dos primeiros a usar o Me Testa.
+            <p className="mt-4 text-lg leading-relaxed text-emerald-50">
+              Entre na Lista VIP e seja um dos primeiros a usar o Me Testa e a construir reputação no
+              palco.
             </p>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-5">
+          <form onSubmit={onSubmit} className="space-y-5 rounded-3xl bg-white p-6 shadow-[0_24px_48px_rgba(6,40,30,0.35)] sm:p-8">
             <div>
               <label className="label" htmlFor="nome">
                 Seu nome completo
@@ -350,7 +353,11 @@ export default function HomePage() {
               />
             </div>
             <TermsNotice compact />
-            <button type="submit" disabled={loading} className="btn-primary w-full">
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-ink px-5 font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            >
               {loading ? "Enviando..." : "Garantir meu Acesso Antecipado"}
             </button>
             {feedback ? (
@@ -370,3 +377,67 @@ export default function HomePage() {
     </div>
   );
 }
+
+const STEPS = [
+  ["Publique", "Diga o que você sabe fazer ou o projeto que quer validar, com roteiro de validação."],
+  ["Combine", "Receba propostas e feche o valor em TestaCoins. Contato só depois do aceite."],
+  ["Entregue", "Execute com uma pessoa real e confirme a conclusão. Gratificação financeira é sempre voluntária."],
+  ["Brilhe", "Ganhe avaliações, selos e até possíveis contratações."],
+] as const;
+
+const iconProps = {
+  width: 22,
+  height: 22,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+const DYNAMICS = [
+  {
+    title: "Teste Relâmpago",
+    body: "Aviso direto para quem tem afinidade com a área ou as tags do pedido.",
+    tone: "bg-amber-100 text-amber-700",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Desafio de Solução",
+    body: "Escopos abertos para resolvedores mostrarem entrega prática e criativa.",
+    tone: "bg-violet-50 text-violet-700",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Selos & disponibilidade",
+    body: "Verificado, indicado após troca e quem está disponível agora.",
+    tone: "bg-emerald-50 text-emerald-700",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Ranking de resolvedores",
+    body: "Destaque por conclusões, reputação e prontidão, em qualquer frente.",
+    tone: "bg-blue-50 text-blue-700",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M6 20V10M12 20V4M18 20v-7" />
+      </svg>
+    ),
+  },
+];

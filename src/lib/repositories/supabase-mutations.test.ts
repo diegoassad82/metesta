@@ -95,7 +95,7 @@ describe("runRemoteOp", () => {
     expect(row.testacoins_amount).toBe(20);
   });
 
-  it("concluir envia só o status (Testacoins ficam com o trigger)", async () => {
+  it("concluir envia só o status (TestaCoins ficam com o trigger)", async () => {
     const { client, calls } = mockClient();
     await runRemoteOp(client, {
       kind: "transition_connection",

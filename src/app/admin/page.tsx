@@ -270,7 +270,7 @@ export default function AdminPage() {
             .slice(0, 6)
             .map((c) => (
               <p key={c.id} className="text-sm text-ink/70">
-                {c.post?.title || c.post_id} · {c.testacoins_amount} Testacoins · {c.status}
+                {c.post?.title || c.post_id} · {c.testacoins_amount} TestaCoins · {c.status}
               </p>
             ))}
         </section>

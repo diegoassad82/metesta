@@ -23,7 +23,7 @@ describe("Landing Page v2.0 & lista_espera", () => {
     expect(screen.getByRole("heading", { name: /O palco de quem/i })).toBeInTheDocument();
     expect(screen.getAllByText(/sabe fazer/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Aqui você faz o seu talento brilhar/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/lista_espera/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /A moeda do nosso ecossistema de trocas/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/Atalhos de área em destaque/i)).not.toBeInTheDocument();
     expect(screen.getAllByText(/Teste Relâmpago/i).length).toBeGreaterThan(0);
 

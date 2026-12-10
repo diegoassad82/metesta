@@ -11,12 +11,12 @@ import {
 import { hoursToTestacoins, showcaseTestacoins } from "@/lib/pricing";
 import { makeConnection, makePost, makeProfile } from "@/test/fixtures";
 
-describe("Testacoins — valor acordado na plataforma", () => {
+describe("TestaCoins — valor acordado na plataforma", () => {
   it("normaliza valor acordado sem depender de horas", () => {
     expect(normalizeAgreedTestacoins(25.9)).toBe(25);
     expect(normalizeAgreedTestacoins(-3)).toBe(0);
     expect(normalizeAgreedTestacoins("40")).toBe(40);
-    expect(formatAgreementLabel(30)).toBe("30 Testacoins");
+    expect(formatAgreementLabel(30)).toBe("30 TestaCoins");
     expect(hoursToTestacoins(5)).toBe(25);
     expect(showcaseTestacoins(makePost({ post_type: "oferta", testacoins_amount: 25 }))).toBe(25);
     expect(showcaseTestacoins(makePost({ post_type: "busca", testacoins_amount: 40 }))).toBeNull();

@@ -137,7 +137,7 @@ export function AdminQueues() {
       <section className="space-y-3" aria-label="Contestações abertas">
         <h2 className="font-bold text-lg">Contestações abertas ({disputes.length})</h2>
         <p className="text-xs text-ink/55">
-          Os Testacoins ficam reservados até a decisão. Marque no-show só quando a falta estiver clara; isso aparece no
+          Os TestaCoins ficam reservados até a decisão. Marque no-show só quando a falta estiver clara; isso aparece no
           perfil público.
         </p>
         {disputes.length ? (

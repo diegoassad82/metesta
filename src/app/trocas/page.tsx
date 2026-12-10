@@ -179,7 +179,7 @@ export default function TrocasPage() {
         </h1>
         <p className="text-sm text-slate-600 mb-6 leading-relaxed">
           Tudo o que você propôs ou recebeu, do pedido até a avaliação, com o valor acordado em
-          Testacoins. Contato só após o aceite. Pessoas reais, sem bots.
+          TestaCoins. Contato só após o aceite. Pessoas reais, sem bots.
         </p>
 
         <div
@@ -281,7 +281,7 @@ export default function TrocasPage() {
                       size="sm"
                       hint={
                         c.post?.post_type === "busca"
-                          ? "Proposta em horas. Os Testacoins entram no OK da conclusão."
+                          ? "Proposta em horas. Os TestaCoins entram no OK da conclusão."
                           : "Custo ou rendimento registrado. Move só na conclusão."
                       }
                     />

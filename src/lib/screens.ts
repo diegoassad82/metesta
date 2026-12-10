@@ -35,7 +35,7 @@ export const APP_SCREENS = [
     href: "/carteira",
     label: "Perfil & Carteira",
     shortLabel: "Carteira",
-    description: "Perfil, reputação, saldo e extrato de Testacoins",
+    description: "Perfil, reputação, saldo e extrato de TestaCoins",
   },
 ] as const;
 
