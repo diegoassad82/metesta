@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ADMIN_REAUTH_PHRASE, isAdminReauthFresh } from "@/lib/access";
-import { IdentityReview } from "@/components/IdentityReview";
+import { AdminQueues } from "@/components/AdminQueues";
 import { useApp } from "@/lib/app-store";
 import type { AdminAction } from "@/lib/repositories/local-data";
 
@@ -162,39 +162,42 @@ export default function AdminPage() {
           )}
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-bold text-lg">Verificação pendente</h2>
-          {pendingVerification.length ? (
-            pendingVerification.map((p) => (
-              <article key={p.id} className="rounded-2xl border border-ink/10 bg-white p-4 flex flex-wrap gap-2 items-center justify-between">
-                <p className="text-sm font-semibold">{p.full_name}</p>
-                {mode === "supabase" ? <IdentityReview profileId={p.id} /> : null}
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="btn-primary text-xs"
-                    onClick={() =>
-                      run({ type: "set_verification", targetId: p.id, status: "verificado", reason })
-                    }
-                  >
-                    Verificar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary text-xs"
-                    onClick={() =>
-                      run({ type: "set_verification", targetId: p.id, status: "rejeitado", reason })
-                    }
-                  >
-                    Recusar
-                  </button>
-                </div>
-              </article>
-            ))
-          ) : (
-            <p className="text-sm text-ink/50">Nenhuma solicitação pendente.</p>
-          )}
-        </section>
+        {mode === "supabase" ? <AdminQueues /> : null}
+
+        {mode !== "supabase" ? (
+          <section className="space-y-3">
+            <h2 className="font-bold text-lg">Verificação pendente</h2>
+            {pendingVerification.length ? (
+              pendingVerification.map((p) => (
+                <article key={p.id} className="rounded-2xl border border-ink/10 bg-white p-4 flex flex-wrap gap-2 items-center justify-between">
+                  <p className="text-sm font-semibold">{p.full_name}</p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="btn-primary text-xs"
+                      onClick={() =>
+                        run({ type: "set_verification", targetId: p.id, status: "verificado", reason })
+                      }
+                    >
+                      Verificar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary text-xs"
+                      onClick={() =>
+                        run({ type: "set_verification", targetId: p.id, status: "rejeitado", reason })
+                      }
+                    >
+                      Recusar
+                    </button>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <p className="text-sm text-ink/50">Nenhuma solicitação pendente.</p>
+            )}
+          </section>
+        ) : null}
 
         <section className="space-y-3">
           <h2 className="font-bold text-lg">Contas e publicações</h2>

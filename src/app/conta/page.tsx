@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { FieldHint } from "@/components/FieldHint";
 import { IdentityVerificationForm } from "@/components/IdentityVerificationForm";
+import { MyPosts } from "@/components/MyPosts";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
 import { FIELD_HINTS } from "@/lib/focus-areas";
@@ -11,7 +13,16 @@ import { learnTagsFromText } from "@/lib/tags/catalog";
 import type { ActingType } from "@/lib/types";
 
 export default function ContaPage() {
+  return (
+    <Suspense>
+      <ContaContent />
+    </Suspense>
+  );
+}
+
+function ContaContent() {
   const { me, updateProfile, acceptTerms, mode } = useApp();
+  const draftJustSaved = useSearchParams().get("rascunho") === "1";
   const [saved, setSaved] = useState(false);
 
   if (!me) {
@@ -62,7 +73,10 @@ export default function ContaPage() {
           {me.reputation_count})
         </p>
         {mode === "supabase" ? (
-          <IdentityVerificationForm verificationStatus={me.verification_status} />
+          <IdentityVerificationForm
+            verificationStatus={me.verification_status}
+            rejectionReason={me.verification_reason}
+          />
         ) : me.verification_status !== "verificado" ? (
           <button
             type="button"
@@ -75,6 +89,8 @@ export default function ContaPage() {
             Solicitar verificação de identidade
           </button>
         ) : null}
+
+        <MyPosts draftJustSaved={draftJustSaved} />
 
         <form onSubmit={onSubmit} className="space-y-4 bg-white border border-ink/10 rounded-3xl p-6 sm:p-8">
           <div>

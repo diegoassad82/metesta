@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { DeliveryActions } from "@/components/DeliveryActions";
 import { initials } from "@/components/PostCard";
 import { ReviewModal } from "@/components/ReviewModal";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
@@ -108,7 +109,7 @@ function TradeSteps({ status, reviewed }: { status: string; reviewed: boolean })
 }
 
 export default function TrocasPage() {
-  const { me, connections, updateConnectionStatus, reviews, fileReport } = useApp();
+  const { me, connections, updateConnectionStatus, reviews, fileReport, mode } = useApp();
   const [filter, setFilter] = useState<Panel>("recebidas");
   const [reviewTarget, setReviewTarget] = useState<Connection | null>(null);
   const [flash, setFlash] = useState("");
@@ -347,7 +348,10 @@ export default function TrocasPage() {
                       Cancelar proposta
                     </button>
                   ) : null}
-                  {c.status === "aceita" ? (
+                  {c.status === "aceita" && mode === "supabase" ? (
+                    <DeliveryActions connection={c} meId={me.id} />
+                  ) : null}
+                  {c.status === "aceita" && mode !== "supabase" ? (
                     <button
                       type="button"
                       className="btn-secondary text-sm py-2"
@@ -364,6 +368,11 @@ export default function TrocasPage() {
                     >
                       Avaliar troca
                     </button>
+                  ) : null}
+                  {c.status === "concluida" ? (
+                    <Link href={`/prova/${c.id}`} className="btn-secondary text-sm py-2">
+                      Prova pública
+                    </Link>
                   ) : null}
                   {alreadyReviewed ? (
                     <span className="text-xs font-semibold text-emerald-700 self-center">

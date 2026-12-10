@@ -64,6 +64,12 @@ export default function PerfilPage() {
                 ★ {profile.reputation_avg.toFixed(1)}
               </p>
               <p className="text-xs text-ink/50">{profile.reputation_count} avaliações</p>
+              {profile.no_show_count ? (
+                <p className="mt-1 text-xs font-semibold text-red-700">
+                  {profile.no_show_count} falta{profile.no_show_count === 1 ? "" : "s"} confirmada
+                  {profile.no_show_count === 1 ? "" : "s"}
+                </p>
+              ) : null}
               <p className="mt-2 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-800 px-2 py-1 inline-block">
                 Docs: {profile.verification_status}
               </p>

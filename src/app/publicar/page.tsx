@@ -57,6 +57,8 @@ function PublicarForm() {
   useEffect(() => {
     const tipo = searchParams.get("tipo");
     if (tipo === "oferta" || tipo === "busca") setPostType(tipo);
+    const titulo = searchParams.get("titulo");
+    if (titulo && !title) setTitle(titulo.slice(0, 140));
     const tag = searchParams.get("tag");
     if (tag && !tags.includes(tag)) setTags((prev) => [...prev, tag].slice(0, 8));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seed from URL once on mount params
@@ -129,7 +131,7 @@ function PublicarForm() {
       setError(published.error || "Não foi possível publicar.");
       return;
     }
-    router.push("/explorar");
+    router.push(published.draft ? "/conta?rascunho=1#meus-anuncios" : "/explorar");
   }
 
   return (

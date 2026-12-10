@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BALANCE_CAP } from "@/lib/community";
 import { PostCard } from "@/components/PostCard";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
@@ -62,6 +63,13 @@ export default function CarteiraPage() {
                   ★ {me.reputation_avg.toFixed(1)} · {me.reputation_count} avaliações
                 </span>
               </div>
+              <p className="mt-2 text-xs text-ink/55">
+                Teto de saldo: {BALANCE_CAP} TC. O excedente vai para o{" "}
+                <Link href="/comunidade" className="underline font-semibold">
+                  Fundo Comunitário
+                </Link>
+                , que patrocina a primeira troca de quem chega.
+              </p>
             </div>
             <div className="flex flex-col gap-2">
               <Link href="/conta" className="btn-secondary text-sm py-2">

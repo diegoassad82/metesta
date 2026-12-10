@@ -19,6 +19,9 @@ type PrivateAccount = {
   suspension_reason: string | null;
   terms_accepted_at: string | null;
   contact_channel: string | null;
+  verification_reason?: string | null;
+  verification_updated_at?: string | null;
+  verification_submitted_at?: string | null;
 };
 
 type AdminProfileRow = {
@@ -75,8 +78,14 @@ export function createSupabaseRepository(): MetestaRepository | null {
     async load() {
       const [profiles, posts, connections, reviews, ledger, reports, audit] = await Promise.all([
         // Grants de coluna (011_api_grants): só as colunas públicas são legíveis.
-        rest<Profile[]>(`profiles?select=${PUBLIC_PROFILE_COLUMNS}&order=created_at.desc`),
-        rest<Post[]>("posts?select=*&is_active=eq.true&order=created_at.desc"),
+        rest<Profile[]>(`profiles?select=${PUBLIC_PROFILE_COLUMNS},no_show_count&order=created_at.desc`).then((r) =>
+          // Antes da migration 014 a coluna não existe: cai para as colunas antigas.
+          r.error && /no_show_count/.test(r.error)
+            ? rest<Profile[]>(`profiles?select=${PUBLIC_PROFILE_COLUMNS}&order=created_at.desc`)
+            : r
+        ),
+        // RLS devolve as ativas + as próprias (rascunhos/expiradas); a vitrine filtra is_active.
+        rest<Post[]>("posts?select=*&order=created_at.desc"),
         rest<Connection[]>("connections_safe?select=*&order=created_at.desc"),
         rest<Review[]>("reviews?select=*&order=created_at.desc"),
         rest<import("@/lib/types").TestacoinLedgerEntry[]>(
@@ -119,6 +128,9 @@ export function createSupabaseRepository(): MetestaRepository | null {
           terms_accepted_at: mine.terms_accepted_at,
           testacoins_balance: mine.testacoins_balance,
           contact_channel: mine.contact_channel,
+          verification_reason: mine.verification_reason ?? null,
+          verification_updated_at: mine.verification_updated_at ?? null,
+          verification_submitted_at: mine.verification_submitted_at ?? null,
         });
       }
 
