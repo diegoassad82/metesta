@@ -8,6 +8,28 @@ import type { AuditLogEntry, Connection, ModerationReport, Post, Profile, Review
  * Se as tabelas ainda não existirem (migration não rodada), `probe` falha
  * e a fachada cai automaticamente no repositório local.
  */
+const PUBLIC_PROFILE_COLUMNS =
+  "id,full_name,city,state_uf,bio,acting_type,verification_status,reputation_avg,reputation_count,avatar_url,created_at";
+
+type PrivateAccount = {
+  id: string;
+  testacoins_balance: number;
+  role: Profile["role"];
+  suspended_at: string | null;
+  suspension_reason: string | null;
+  terms_accepted_at: string | null;
+  contact_channel: string | null;
+};
+
+type AdminProfileRow = {
+  id: string;
+  account_role: Profile["role"];
+  suspended_at: string | null;
+  suspension_reason: string | null;
+  terms_accepted_at: string | null;
+  testacoins_balance: number;
+};
+
 export function createSupabaseRepository(): MetestaRepository | null {
   const { url, anonKey, isConfigured } = getSupabaseEnv();
   if (!isConfigured || typeof window === "undefined") return null;
@@ -52,7 +74,8 @@ export function createSupabaseRepository(): MetestaRepository | null {
 
     async load() {
       const [profiles, posts, connections, reviews, ledger, reports, audit] = await Promise.all([
-        rest<Profile[]>("profiles?select=*&order=created_at.desc"),
+        // Grants de coluna (011_api_grants): só as colunas públicas são legíveis.
+        rest<Profile[]>(`profiles?select=${PUBLIC_PROFILE_COLUMNS}&order=created_at.desc`),
         rest<Post[]>("posts?select=*&is_active=eq.true&order=created_at.desc"),
         rest<Connection[]>("connections_safe?select=*&order=created_at.desc"),
         rest<Review[]>("reviews?select=*&order=created_at.desc"),
@@ -68,14 +91,48 @@ export function createSupabaseRepository(): MetestaRepository | null {
         throw new Error(profiles.error || posts.error || "Falha ao carregar Supabase");
       }
 
+      // Campos privados da própria conta (saldo, papel, termos, contato) vêm de RPCs security definer.
+      const account = (await getAccessToken().catch(() => null))
+        ? await rest<PrivateAccount | null>("rpc/my_account", { method: "POST", body: "{}" })
+        : { data: null };
+      const mine = account.data;
+      const adminRows =
+        mine?.role === "admin"
+          ? (await rest<AdminProfileRow[]>("rpc/admin_profiles", { method: "POST", body: "{}" })).data || []
+          : [];
+      const privateById = new Map<string, Partial<Profile>>();
+      for (const r of adminRows) {
+        privateById.set(r.id, {
+          role: r.account_role,
+          suspended_at: r.suspended_at,
+          suspension_reason: r.suspension_reason,
+          terms_accepted_at: r.terms_accepted_at,
+          testacoins_balance: r.testacoins_balance,
+        });
+      }
+      if (mine?.id) {
+        privateById.set(mine.id, {
+          ...privateById.get(mine.id),
+          role: mine.role,
+          suspended_at: mine.suspended_at,
+          suspension_reason: mine.suspension_reason,
+          terms_accepted_at: mine.terms_accepted_at,
+          testacoins_balance: mine.testacoins_balance,
+          contact_channel: mine.contact_channel,
+        });
+      }
+
       return {
         sessionUserId: null,
         profiles: (profiles.data || []).map((p) => {
-          const row = p as Profile & { account_role?: Profile["role"] };
+          const extra = privateById.get(p.id) || {};
           return {
             ...p,
-            role: row.account_role ?? row.role ?? "member",
-            testacoins_balance: p.testacoins_balance ?? 0,
+            contact_channel: null,
+            terms_accepted_at: null,
+            ...extra,
+            role: extra.role ?? "member",
+            testacoins_balance: extra.testacoins_balance ?? 0,
           };
         }),
         posts: (posts.data || []).map((p) => ({

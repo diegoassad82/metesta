@@ -162,7 +162,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const loaded = await loadAppState();
+      let loaded: AppDataState;
+      try {
+        loaded = await loadAppState();
+      } catch (e) {
+        if (cancelled) return;
+        // Sem fallback silencioso para a demo: mostra vazio + erro, mantendo o modo resolvido.
+        setState({ ...createInitialLocalState(), sessionUserId: null, profiles: [], posts: [], connections: [], reviews: [], testacoinLedger: [] });
+        setSyncError(e instanceof Error ? e.message : "Falha ao carregar do Supabase.");
+        setMode(getResolvedMode());
+        modeRef.current = getResolvedMode();
+        setReady(true);
+        return;
+      }
       if (cancelled) return;
       setState({
         ...loaded,

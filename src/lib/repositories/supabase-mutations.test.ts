@@ -85,6 +85,7 @@ describe("runRemoteOp", () => {
     const row = calls[0].args[0] as Record<string, unknown>;
     expect(row).not.toHaveProperty("status");
     expect(row).not.toHaveProperty("agreed_contact");
+    expect(row).not.toHaveProperty("owner_id");
     expect(row.testacoins_amount).toBe(20);
   });
 
@@ -101,10 +102,10 @@ describe("runRemoteOp", () => {
     expect(calls.some((c) => c.table === "testacoin_ledger")).toBe(false);
   });
 
-  it("aceite grava o contato combinado", async () => {
+  it("aceite envia só status (grant de coluna)", async () => {
     const { client, calls } = mockClient();
     await runRemoteOp(client, { kind: "transition_connection", id: "c1", status: "aceita", agreed_contact: "zap" });
-    expect(calls[0].args[0]).toEqual({ status: "aceita", agreed_contact: "zap" });
+    expect(calls[0].args[0]).toEqual({ status: "aceita" });
   });
 
   it("perfil separa contato privado e ignora campos protegidos", async () => {

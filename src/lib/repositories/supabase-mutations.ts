@@ -66,7 +66,6 @@ export function postInsertRow(post: Post) {
     dynamic_kind: post.dynamic_kind,
     available_now: post.available_now,
     terms_accepted: true,
-    is_active: true,
   };
 }
 
@@ -74,7 +73,6 @@ export function connectionInsertRow(c: Connection) {
   return {
     post_id: c.post_id,
     requester_id: c.requester_id,
-    owner_id: c.owner_id,
     message: c.message,
     scope_summary: c.scope_summary,
     testacoins_amount: c.testacoins_amount,
@@ -136,10 +134,8 @@ export async function runRemoteOp(client: SupabaseClient, op: RemoteOp): Promise
       return fail(error);
     }
     case "transition_connection": {
-      const row: Record<string, unknown> = { status: op.status };
-      // Só o aceite define contato; nas demais transições o trigger zera ou congela.
-      if (op.status === "aceita") row.agreed_contact = op.agreed_contact;
-      const { error } = await client.from("connections").update(row).eq("id", op.id);
+      // Grant de UPDATE só em status; contato e Testacoins ficam com os triggers.
+      const { error } = await client.from("connections").update({ status: op.status }).eq("id", op.id);
       return fail(error);
     }
     case "insert_review": {
@@ -166,7 +162,6 @@ export async function runRemoteOp(client: SupabaseClient, op: RemoteOp): Promise
         target_type: op.report.target_type,
         target_id: op.report.target_id,
         reason: op.report.reason,
-        status: "aberta",
       });
       return fail(error);
     }
