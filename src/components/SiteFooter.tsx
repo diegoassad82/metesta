@@ -7,8 +7,7 @@ export function SiteFooter() {
       <p className="font-display text-base font-extrabold tracking-tight text-ink mb-1">metesta</p>
       <p className="mb-3">Aqui você faz o seu talento brilhar.</p>
       <p className="mb-4 max-w-xl mx-auto px-4 text-xs leading-relaxed">
-        Demonstrações, serviços e validações são{" "}
-        <strong className="text-ink/80">voluntárias</strong>,{" "}
+        Trocas entre membros da comunidade,{" "}
         <strong className="text-ink/80">sem vínculo empregatício</strong> e{" "}
         <strong className="text-ink/80">sem cobrança obrigatória</strong>. Gratificação financeira,
         quando houver, é sempre voluntária. TestaCoins são créditos internos pelo valor acordado na

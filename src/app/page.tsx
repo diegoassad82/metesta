@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { FieldHint } from "@/components/FieldHint";
+import { LaunchCountdown } from "@/components/LaunchCountdown";
 import { TermsNotice } from "@/components/TermsNotice";
 import { CoinIcon, TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
@@ -48,28 +49,32 @@ export default function HomePage() {
               <span className="rounded-2xl bg-emerald-50 p-1.5">
                 <BrandMark size={40} withWordmark={false} />
               </span>
-              <p className="text-sm font-semibold text-emerald-200">Aqui você faz o seu talento brilhar.</p>
+              <p className="text-sm font-semibold text-emerald-200">
+                O palco de quem <span className="text-amber-400">sabe fazer.</span>
+              </p>
             </div>
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-400/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.08em] text-amber-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" aria-hidden />
+              Lançamento 01.01.2027 · Lista VIP aberta
+            </p>
             <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-[64px]">
-              O palco de quem <span className="text-amber-400">sabe fazer.</span>
+              Seu talento é insubstituível. <span className="text-amber-400">Venha provar.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-emerald-50/90">
-              Cadastre o que você oferece ou procura, encontre pessoas reais que completam o seu
-              talento e construa reputação com avaliações verificadas. Sem bots no palco.
+              O Me Testa é a comunidade brasileira onde gente de verdade mostra na prática o que sabe
+              fazer, troca conhecimento com TestaCoins e constrói reputação verificada. O palco abre em
+              1º de janeiro de 2027.
             </p>
-            <a
-              href="#cadastro"
-              className="mt-8 inline-flex min-h-[52px] items-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-ink transition hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
-            >
-              Quero entrar na Lista VIP
-            </a>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {["✓ Perfis verificados", "Pessoas reais, sem bots", "Trocas em TestaCoins"].map((t) => (
-                <span key={t} className="chip bg-white/10 text-emerald-50">
-                  {t}
-                </span>
-              ))}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <LaunchCountdown />
+              <a
+                href="#cadastro"
+                className="inline-flex min-h-[52px] items-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-ink transition hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+              >
+                Quero meu lugar no palco
+              </a>
             </div>
+            <p className="mt-3 text-sm text-emerald-100/80">Gratuito. Perfis verificados. Sem bots no palco.</p>
           </div>
 
           <div className="min-w-0 space-y-3 animate-rise" style={{ animationDelay: "120ms" }}>
@@ -143,6 +148,23 @@ export default function HomePage() {
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="comunidade-title" className="border-b border-ink/5 bg-white py-12 sm:py-16">
+        <div className="page-shell">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">A comunidade</p>
+          <h2 id="comunidade-title" className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            A comunidade brasileira que prova que talento humano é insubstituível.
+          </h2>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {COMMUNITY_PHRASES.map(([phrase, tone]) => (
+              <li key={phrase} className={`rounded-[18px] p-5 text-lg font-extrabold leading-snug tracking-tight ${tone}`}>
+                {phrase}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm font-semibold text-slate-500">31/12 a gente brinda. 01/01 a gente prova.</p>
         </div>
       </section>
 
@@ -259,7 +281,7 @@ export default function HomePage() {
             {[
               ["Perfis verificados", "CPF e documento com foto antes de qualquer troca."],
               ["Você no controle", "Escopo combinado entre as partes. Contato só aparece depois que você aceita."],
-              ["Termos transparentes", "Trocas voluntárias, sem vínculo empregatício e sem cobrança obrigatória."],
+              ["Termos transparentes", "Trocas entre membros da comunidade, sem vínculo empregatício e sem cobrança obrigatória."],
             ].map(([title, body]) => (
               <div key={title}>
                 <h3 className="font-extrabold text-emerald-400">{title}</h3>
@@ -440,4 +462,11 @@ const DYNAMICS = [
       </svg>
     ),
   },
+];
+
+const COMMUNITY_PHRASES: [string, string][] = [
+  ["A IA escreve. A comunidade comprova.", "bg-[#06281E] text-white"],
+  ["Menos \u201csou proativo\u201d. Mais \u201colha o que eu fiz\u201d.", "bg-amber-100 text-amber-950"],
+  ["Quem sabe ensina, quem precisa recebe, todo mundo cresce.", "bg-emerald-50 text-emerald-900"],
+  ["Bot não sobe no palco. Gente sim.", "bg-slate-100 text-ink"],
 ];

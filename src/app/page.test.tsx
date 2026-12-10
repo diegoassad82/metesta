@@ -20,9 +20,11 @@ describe("Landing Page v2.0 & lista_espera", () => {
     const user = userEvent.setup();
     renderWithApp(<HomePage />);
 
-    expect(screen.getByRole("heading", { name: /O palco de quem/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Seu talento é insubstituível/i })).toBeInTheDocument();
     expect(screen.getAllByText(/sabe fazer/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Aqui você faz o seu talento brilhar/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Lançamento 01\.01\.2027/i)).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Quero meu lugar no palco/i })).toHaveAttribute("href", "#cadastro");
     expect(screen.getByRole("heading", { name: /A moeda do nosso ecossistema de trocas/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/Atalhos de área em destaque/i)).not.toBeInTheDocument();
     expect(screen.getAllByText(/Teste Relâmpago/i).length).toBeGreaterThan(0);
