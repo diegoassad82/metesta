@@ -16,6 +16,13 @@ import {
   submitWaitlist,
 } from "@/lib/repositories";
 import {
+  onAuthChange,
+  signInWithEmail,
+  signOutRemote,
+  signUpWithEmail,
+  type AuthResult,
+} from "@/lib/supabase/auth";
+import {
   ADMIN_REAUTH_PHRASE,
   ADMIN_REAUTH_TTL_MS,
   accountRole,
@@ -70,6 +77,8 @@ interface AppContextValue {
   adminReauthUntil: string | null;
   isAdmin: boolean;
   signInLocal: (kind?: "member" | "admin") => void;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
+  signUp: (input: { email: string; password: string; fullName: string }) => Promise<AuthResult>;
   confirmAdminReauth: (phrase: string) => { ok: boolean; error?: string };
   signOut: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -163,6 +172,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!ready || mode !== "supabase") return;
+    return onAuthChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setState((s) => ({ ...s, sessionUserId: null, adminReauthUntil: null }));
+        return;
+      }
+      if (!session || (event !== "INITIAL_SESSION" && event !== "SIGNED_IN")) return;
+      const userId = session.user.id;
+      // Recarrega com o JWT do usuário para o RLS enxergar o próprio perfil.
+      void loadAppState()
+        .then((loaded) =>
+          setState((s) => ({
+            ...s,
+            ...loaded,
+            sessionUserId: userId,
+            adminReauthUntil: s.sessionUserId === userId ? s.adminReauthUntil : null,
+          }))
+        )
+        .catch(() => setState((s) => ({ ...s, sessionUserId: userId })));
+    });
+  }, [ready, mode]);
+
+  useEffect(() => {
     if (!ready) return;
     void persistAppState(state);
   }, [state, ready]);
@@ -210,9 +242,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const signIn = useCallback(
+    (email: string, password: string) => signInWithEmail(email, password),
+    []
+  );
+
+  const signUp = useCallback(
+    (input: { email: string; password: string; fullName: string }) => signUpWithEmail(input),
+    []
+  );
+
   const signOut = useCallback(() => {
     setState((s) => ({ ...s, sessionUserId: null, adminReauthUntil: null }));
-  }, []);
+    if (mode === "supabase") void signOutRemote();
+  }, [mode]);
 
   const confirmAdminReauth = useCallback((phrase: string) => {
     let ok = false;
@@ -474,6 +517,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     adminReauthUntil: state.adminReauthUntil ?? null,
     isAdmin: accountRole(me) === "admin",
     signInLocal,
+    signIn,
+    signUp,
     confirmAdminReauth,
     signOut,
     updateProfile,
