@@ -26,7 +26,6 @@ const PROFILE_PUBLIC_COLUMNS = [
   "bio",
   "acting_type",
   "avatar_url",
-  "terms_accepted_at",
   "verification_status",
 ] as const;
 

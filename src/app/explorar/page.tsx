@@ -19,7 +19,6 @@ import {
   recipientsForRelampago,
   type DynamicKind,
 } from "@/lib/dynamics";
-import { FIELD_HINTS } from "@/lib/focus-areas";
 import { filterPosts, suggestMatches } from "@/lib/matching";
 import type { MatchResult, Post } from "@/lib/types";
 
@@ -133,7 +132,7 @@ export default function ExplorarPage() {
   }, [posts, me]);
 
   return (
-    <div className="stage-bg min-h-[70vh] py-8 sm:py-10">
+    <div className="min-h-[70vh] py-8 sm:py-10">
       <div className="page-shell min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div className="min-w-0">
@@ -143,8 +142,8 @@ export default function ExplorarPage() {
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight break-words">
               Oportunidades abertas
             </h1>
-            <p className="text-ink/60 mt-2 max-w-xl text-sm leading-relaxed">
-              Pessoas reais para entregas práticas — validação de ideias, agentes de IA, design,
+            <p className="text-slate-600 mt-2 max-w-xl text-[15px] leading-relaxed">
+              Pessoas reais para entregas práticas: validação de ideias, agentes de IA, design,
               planilhas, atendimento, mentoria e mais.
             </p>
           </div>
@@ -155,25 +154,25 @@ export default function ExplorarPage() {
 
         <FirstExchangeGuide />
 
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => setTab("feed")}
-            className={`min-h-11 rounded-xl px-4 py-2 text-sm font-bold transition shrink-0 ${
-              tab === "feed" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
-            }`}
-          >
-            Feed
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("matches")}
-            className={`min-h-11 rounded-xl px-4 py-2 text-sm font-bold transition shrink-0 ${
-              tab === "matches" ? "bg-ink text-white" : "bg-white border border-ink/10 text-ink/70"
-            }`}
-          >
-            Matches Inteligentes
-          </button>
+        <div className="mb-6 inline-flex gap-1 rounded-2xl bg-slate-200/70 p-1" role="group" aria-label="Modo de visualização">
+          {(
+            [
+              ["feed", "Feed"],
+              ["matches", "Matches Inteligentes"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={`min-h-10 rounded-xl px-4 text-sm font-bold transition ${
+                tab === id ? "bg-white text-ink shadow-sm" : "text-slate-600 hover:text-ink"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {!ready ? (
@@ -183,116 +182,89 @@ export default function ExplorarPage() {
             <div className="min-w-0">
               {me ? <RelampagoNotice posts={relampagoForMe} /> : null}
 
-              <div className="grid sm:grid-cols-2 gap-3 mb-4 bg-white/80 border border-ink/10 rounded-2xl p-4">
-                <div className="sm:col-span-2 min-w-0">
-                  <label className="label" htmlFor="explorar-q">
+              <div className="card mb-6 space-y-4 p-4 sm:p-5">
+                <div className="relative min-w-0">
+                  <label className="sr-only" htmlFor="explorar-q">
                     Busca
                   </label>
+                  <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
                   <input
                     id="explorar-q"
-                    className="field"
-                    placeholder="Ex.: agente de follow-up"
+                    className="field pl-11"
+                    placeholder="Buscar talento, ideia ou área. Ex.: agente de follow-up"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    aria-describedby="explorar-search-hint"
                   />
-                  <FieldHint id="explorar-search-hint">{FIELD_HINTS.search}</FieldHint>
                 </div>
-                <select
-                  className="field"
-                  value={type}
-                  onChange={(e) => setType(e.target.value as typeof type)}
-                  aria-label="Tipo"
-                >
-                  <option value="todos">Todos</option>
-                  <option value="oferta">Ofertas</option>
-                  <option value="busca">Buscas</option>
-                </select>
-                <select
-                  className="field"
-                  value={format}
-                  onChange={(e) => setFormat(e.target.value as typeof format)}
-                  aria-label="Formato"
-                >
-                  <option value="todos">Formato: todos</option>
-                  <option value="remoto">Remoto</option>
-                  <option value="presencial">Presencial</option>
-                  <option value="hibrido">Híbrido</option>
-                </select>
-                <select
-                  className="field sm:col-span-2"
-                  value={dynamicKind}
-                  onChange={(e) => setDynamicKind(e.target.value as typeof dynamicKind)}
-                  aria-label="Dinâmica"
-                >
-                  <option value="todos">Dinâmica: todas</option>
-                  <option value="relampago">{DYNAMIC_KIND_LABELS.relampago}</option>
-                  <option value="desafio">{DYNAMIC_KIND_LABELS.desafio}</option>
-                  <option value="padrao">{DYNAMIC_KIND_LABELS.padrao}</option>
-                </select>
-              </div>
-
-              <div className="mb-4">
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <select
+                    className="field"
+                    value={type}
+                    onChange={(e) => setType(e.target.value as typeof type)}
+                    aria-label="Tipo"
+                  >
+                    <option value="todos">Ofertas e buscas</option>
+                    <option value="oferta">Ofertas</option>
+                    <option value="busca">Buscas</option>
+                  </select>
+                  <select
+                    className="field"
+                    value={format}
+                    onChange={(e) => setFormat(e.target.value as typeof format)}
+                    aria-label="Formato"
+                  >
+                    <option value="todos">Formato: todos</option>
+                    <option value="remoto">Remoto</option>
+                    <option value="presencial">Presencial</option>
+                    <option value="hibrido">Híbrido</option>
+                  </select>
+                  <select
+                    className="field"
+                    value={dynamicKind}
+                    onChange={(e) => setDynamicKind(e.target.value as typeof dynamicKind)}
+                    aria-label="Dinâmica"
+                  >
+                    <option value="todos">Dinâmica: todas</option>
+                    <option value="relampago">{DYNAMIC_KIND_LABELS.relampago}</option>
+                    <option value="desafio">{DYNAMIC_KIND_LABELS.desafio}</option>
+                    <option value="padrao">{DYNAMIC_KIND_LABELS.padrao}</option>
+                  </select>
+                </div>
                 <SmartAutocomplete
                   values={tagFilters}
                   onChange={(next) => setTagFilters(next.slice(0, 1))}
                   maxItems={1}
                   label="Filtrar por tag / área"
                   placeholder="Digite uma área"
-                  hint="Uma tag por vez no filtro. Ex.: 'Validação de Ideias' ou 'Planilhas'."
+                  hint="Uma tag por vez. Ex.: 'Validação de Ideias' ou 'Planilhas'."
                   corpus={tagCorpus}
                 />
-              </div>
-
-              <div className="mb-8 flex flex-wrap gap-2 items-start">
-                <button
-                  type="button"
-                  onClick={() => setGrowthOnly((v) => !v)}
-                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                    growthOnly
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                      : "border-ink/10 bg-white text-ink/70 hover:border-emerald-200"
-                  }`}
-                  aria-pressed={growthOnly}
-                >
-                  Contribuições de crescimento
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAvailableNowOnly((v) => !v)}
-                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                    availableNowOnly
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                      : "border-ink/10 bg-white text-ink/70 hover:border-emerald-200"
-                  }`}
-                  aria-pressed={availableNowOnly}
-                >
-                  Disponíveis agora
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUrgentOnly((v) => !v)}
-                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                    urgentOnly
-                      ? "border-amber-500 bg-amber-50 text-amber-950"
-                      : "border-ink/10 bg-white text-ink/70 hover:border-amber-200"
-                  }`}
-                  aria-pressed={urgentOnly}
-                >
-                  Janela urgente
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReverseAuctionOnly((v) => !v)}
-                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
-                    reverseAuctionOnly
-                      ? "border-ink bg-ink text-white"
-                      : "border-ink/10 bg-white text-ink/70 hover:border-ink/30"
-                  }`}
-                  aria-pressed={reverseAuctionOnly}
-                >
-                  Leilão reverso
-                </button>
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                  {(
+                    [
+                      ["Contribuições de crescimento", growthOnly, setGrowthOnly, "chip-dynamic"],
+                      ["Disponíveis agora", availableNowOnly, setAvailableNowOnly, "chip-live"],
+                      ["Janela urgente", urgentOnly, setUrgentOnly, "chip-urgent"],
+                      ["Leilão reverso", reverseAuctionOnly, setReverseAuctionOnly, "chip-dynamic"],
+                    ] as const
+                  ).map(([label, on, set, cls]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => set((v: boolean) => !v)}
+                      aria-pressed={on}
+                      className={`chip h-9 px-3.5 transition ${
+                        on ? `${cls} ring-2 ring-current/30` : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                      }`}
+                    >
+                      {on ? "✓ " : ""}
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-5">
