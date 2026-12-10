@@ -24,16 +24,19 @@ export async function POST(req: Request) {
 
   const query = sanitizePlainText(String(body.query || ""), 80);
   const corpus = Array.isArray(body.corpus)
-    ? body.corpus.filter((c): c is string => typeof c === "string").map((c) => sanitizePlainText(c, 200)).slice(0, 12)
+    ? body.corpus
+        .filter((c): c is string => typeof c === "string")
+        .map((c) => sanitizePlainText(c, 200))
+        .slice(0, 12)
     : [];
 
   const local = suggestTags({ query, corpus, limit: 8 });
 
-  // Enriquecimento opcional via IA (não bloqueia: timeout interno no provider)
+  // Só chama IA paga com query real (evita billing em foco/corpus vazio)
   let source: "ai" | "local" = "local";
   let items = local;
-  if (query.length >= 2 || corpus.length) {
-    const ai = await suggestFromAi([query, ...corpus].join(" "));
+  if (query.length >= 2) {
+    const ai = await suggestFromAi([query, ...corpus.slice(0, 3)].join(" "));
     if (ai.source === "ai" && ai.tags.length) {
       source = "ai";
       const merged = [...ai.tags, ...local.map((l) => l.label)];

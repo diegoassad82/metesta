@@ -203,6 +203,8 @@ export function filterPosts(
     growthOnly?: boolean;
     dynamicKind?: "todos" | "padrao" | "relampago" | "desafio";
     availableNowOnly?: boolean;
+    urgentOnly?: boolean;
+    reverseAuctionOnly?: boolean;
   }
 ): Post[] {
   const q = (opts.q || "").trim().toLowerCase();
@@ -221,6 +223,8 @@ export function filterPosts(
       return false;
     }
     if (opts.availableNowOnly && !p.available_now) return false;
+    if (opts.urgentOnly && !p.urgent_window) return false;
+    if (opts.reverseAuctionOnly && !p.reverse_auction) return false;
     if (tag) {
       const hay = [...p.tags, p.category, p.title].join(" ").toLowerCase();
       if (!hay.includes(tag)) return false;

@@ -3,8 +3,11 @@ import { sanitizePlainText } from "@/lib/text-normalize";
 
 const AI_TIMEOUT_MS = 2500;
 
-function hasAiKey(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY || process.env.METESTA_AI_API_KEY);
+/** IA paga só com chave E flag explícita (evita proxy público sem opt-in). */
+function aiEnabled(): boolean {
+  const flagged =
+    process.env.METESTA_AI_ENABLED === "1" || process.env.METESTA_AI_ENABLED === "true";
+  return flagged && Boolean(process.env.OPENAI_API_KEY || process.env.METESTA_AI_API_KEY);
 }
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -33,7 +36,7 @@ export async function suggestFromAi(text: string): Promise<{
 }> {
   const cleaned = sanitizePlainText(text, 1500);
   const local = extractAreasLocal(cleaned);
-  if (!hasAiKey() || !cleaned) return local;
+  if (!aiEnabled() || !cleaned) return local;
 
   try {
     const key = process.env.OPENAI_API_KEY || process.env.METESTA_AI_API_KEY || "";
@@ -87,7 +90,7 @@ export async function suggestFromAi(text: string): Promise<{
 
 export async function matchFromAi(input: InterestMatchInput): Promise<ReturnType<typeof matchInterestsLocal>> {
   const local = matchInterestsLocal(input);
-  if (!hasAiKey()) return local;
+  if (!aiEnabled()) return local;
 
   try {
     const key = process.env.OPENAI_API_KEY || process.env.METESTA_AI_API_KEY || "";

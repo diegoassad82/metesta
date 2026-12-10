@@ -76,6 +76,8 @@ describe("Explorar — feed e filtros", () => {
     await screen.findByText(/Oportunidades abertas/i);
 
     expect(screen.getAllByText(/Roteiro de Validação/i).length).toBeGreaterThan(0);
+    await user.click(screen.getAllByText(/Roteiro de Validação/i)[0]);
+    expect(screen.getAllByText(/O que testar/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: /Contribuições de crescimento/i }));
     expect(await screen.findAllByText(/Mentoria de carreira/i)).not.toHaveLength(0);

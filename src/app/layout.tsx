@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <DemoBanner />
           <SiteHeader />
-          <main className="min-h-[70vh] min-w-0 overflow-x-clip pb-20 lg:pb-0">{children}</main>
+          <main className="min-h-[70vh] min-w-0 pb-20 lg:pb-0">{children}</main>
           <SiteFooter />
           <MobileNav />
         </Providers>

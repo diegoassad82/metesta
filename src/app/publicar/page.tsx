@@ -15,8 +15,8 @@ import {
   PROFESSIONAL_GROWTH_CONTRIBUTIONS,
   RECIPROCITY_NOTICE,
 } from "@/lib/reciprocity";
+import { formatTestacoins, hoursToTestacoins } from "@/lib/pricing";
 import { learnTagsFromText, normalizeTagList, upsertTagUsage } from "@/lib/tags/catalog";
-import { TESTACOIN_SUGGESTIONS } from "@/lib/testacoins";
 import { validatePostForm } from "@/lib/validations";
 import type { FormatType, PostType } from "@/lib/types";
 
@@ -41,7 +41,10 @@ function PublicarForm() {
   const [postType, setPostType] = useState<PostType>("oferta");
   const [format, setFormat] = useState<FormatType>("remoto");
   const [tags, setTags] = useState<string[]>([]);
-  const [testacoins, setTestacoins] = useState(25);
+  const [hours, setHours] = useState(5);
+  const [urgentWindow, setUrgentWindow] = useState(false);
+  const [urgentHours, setUrgentHours] = useState(48);
+  const [reverseAuction, setReverseAuction] = useState(true);
   const [whatToTest, setWhatToTest] = useState("");
   const [whereFails, setWhereFails] = useState("");
   const [expectedReturn, setExpectedReturn] = useState("");
@@ -78,7 +81,7 @@ function PublicarForm() {
     const fd = new FormData(e.currentTarget);
     const nextTitle = String(fd.get("title") || title || "").trim();
     const description = String(fd.get("description") || "").trim();
-    const amount = Math.max(0, Math.floor(Number(fd.get("testacoins_amount") || testacoins) || 0));
+    const amount = postType === "oferta" ? hoursToTestacoins(hours) : 0;
     const check = validatePostForm({
       title: nextTitle,
       description,
@@ -97,7 +100,7 @@ function PublicarForm() {
     for (const t of normalizedTags) upsertTagUsage(t, 1);
     learnTagsFromText([nextTitle, description, category].join(" "));
 
-    createPost({
+    const published = createPost({
       title: nextTitle,
       post_type: postType,
       category,
@@ -111,6 +114,10 @@ function PublicarForm() {
         .toUpperCase()
         .slice(0, 2),
       testacoins_amount: amount,
+      estimated_hours: postType === "oferta" ? hours : null,
+      urgent_window: urgentWindow,
+      urgent_window_hours: urgentWindow ? urgentHours : null,
+      reverse_auction: postType === "busca" ? reverseAuction : false,
       validation_what_to_test: whatToTest.trim() || null,
       validation_where_fails: whereFails.trim() || null,
       validation_expected_return: expectedReturn.trim() || null,
@@ -118,6 +125,10 @@ function PublicarForm() {
       dynamic_kind: dynamicKind,
       available_now: availableNow,
     });
+    if (!published.ok) {
+      setError(published.error || "Não foi possível publicar.");
+      return;
+    }
     router.push("/explorar");
   }
 
@@ -175,6 +186,9 @@ function PublicarForm() {
                 </label>
               ))}
             </div>
+            <p className="mt-2 text-xs font-semibold text-emerald-800">
+              {postType === "oferta" ? "Você como Contratado" : "Você como Contratante"} nesta publicação.
+            </p>
           </fieldset>
 
           {postType === "oferta" ? (
@@ -394,49 +408,74 @@ function PublicarForm() {
               checked={availableNow}
               onChange={(e) => setAvailableNow(e.target.checked)}
             />
+            <span>Estou disponível agora.</span>
+          </label>
+          <label className="flex items-start gap-2 text-sm text-ink/80">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={urgentWindow}
+              onChange={(e) => setUrgentWindow(e.target.checked)}
+            />
             <span>
-              Estou <strong>disponível agora</strong> (destaque no feed e no ranking de
-              resolvedores).
+              <strong>Janela de teste urgente.</strong> Marca um prazo curto para validação rápida.
             </span>
           </label>
-
-          <div>
-            <label className="label" htmlFor="testacoins_amount">
-              Valor sugerido em Testacoins (
-              {postType === "oferta"
-                ? "recompensa acordada ao concluir"
-                : "custo acordado para resgatar ajuda"}
-              )
-            </label>
-            <input
-              id="testacoins_amount"
-              name="testacoins_amount"
-              type="number"
-              min={0}
-              step={1}
-              className="field"
-              value={testacoins}
-              onChange={(e) => setTestacoins(Math.max(0, Number(e.target.value) || 0))}
-            />
-            <div className="mt-2 flex flex-wrap gap-2">
-              {TESTACOIN_SUGGESTIONS.map((s) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900"
-                  onClick={() => setTestacoins(s.amount)}
-                  title={s.hint}
-                >
-                  {s.label}: {s.amount} TC
-                </button>
-              ))}
+          {urgentWindow ? (
+            <div>
+              <label className="label" htmlFor="urgent_window_hours">
+                Horas da janela
+              </label>
+              <input
+                id="urgent_window_hours"
+                type="number"
+                min={1}
+                className="field"
+                value={urgentHours}
+                onChange={(e) => setUrgentHours(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
+              />
             </div>
-            <p className="mt-2 text-[11px] text-ink/55 leading-relaxed">
-              Sugestão de porte/complexidade — na proposta as partes podem combinar e registrar o
-              valor final na troca. Não há contagem automática por relógio. Só move saldo na
-              conclusão. Seu saldo atual: <strong>{me.testacoins_balance} TC</strong>.
+          ) : null}
+          {postType === "busca" ? (
+            <label className="flex items-start gap-2 text-sm text-ink/80">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={reverseAuction}
+                onChange={(e) => setReverseAuction(e.target.checked)}
+              />
+              <span>
+                <strong>Leilão reverso.</strong> Quem oferece envia horas e escopo para você comparar.
+              </span>
+            </label>
+          ) : null}
+
+          {postType === "oferta" ? (
+            <div>
+              <label className="label" htmlFor="estimated_hours">
+                Horas do serviço
+              </label>
+              <input
+                id="estimated_hours"
+                name="estimated_hours"
+                type="number"
+                min={1}
+                step={1}
+                className="field"
+                value={hours}
+                onChange={(e) => setHours(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
+              />
+              <p className="mt-2 text-[11px] text-ink/55 leading-relaxed">
+                Registradas como {formatTestacoins(hoursToTestacoins(hours))}. Sem contagem
+                automática de relógio. Seu saldo: {formatTestacoins(me.testacoins_balance)}.
+              </p>
+            </div>
+          ) : (
+            <p className="text-[11px] text-ink/55 leading-relaxed">
+              Busca não publica preço fechado. Os Testacoins entram depois da conclusão e do OK,
+              a partir das propostas recebidas.
             </p>
-          </div>
+          )}
 
           <TestacoinsNotice compact />
           <TermsNotice />

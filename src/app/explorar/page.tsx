@@ -32,10 +32,16 @@ export default function ExplorarPage() {
   const [growthOnly, setGrowthOnly] = useState(false);
   const [dynamicKind, setDynamicKind] = useState<"todos" | DynamicKind>("todos");
   const [availableNowOnly, setAvailableNowOnly] = useState(false);
+  const [urgentOnly, setUrgentOnly] = useState(false);
+  const [reverseAuctionOnly, setReverseAuctionOnly] = useState(false);
   const [selected, setSelected] = useState<Post | null>(null);
   const [enrichedMatches, setEnrichedMatches] = useState<MatchResult[]>([]);
 
   const tag = tagFilters[0] || "";
+  const tagCorpus = useMemo(
+    () => posts.flatMap((p) => [p.title, p.category, ...p.tags]).slice(0, 40),
+    [posts]
+  );
 
   const feed = useMemo(
     () =>
@@ -47,8 +53,10 @@ export default function ExplorarPage() {
         growthOnly,
         dynamicKind,
         availableNowOnly,
+        urgentOnly,
+        reverseAuctionOnly,
       }),
-    [posts, q, type, format, tag, growthOnly, dynamicKind, availableNowOnly]
+    [posts, q, type, format, tag, growthOnly, dynamicKind, availableNowOnly, urgentOnly, reverseAuctionOnly]
   );
 
   const myPosts = useMemo(
@@ -229,7 +237,7 @@ export default function ExplorarPage() {
                   label="Filtrar por tag / área"
                   placeholder="Digite uma área"
                   hint="Uma tag por vez no filtro. Ex.: 'Validação de Ideias' ou 'Planilhas'."
-                  corpus={posts.flatMap((p) => [p.title, p.category, ...p.tags]).slice(0, 40)}
+                  corpus={tagCorpus}
                 />
               </div>
 
@@ -257,6 +265,30 @@ export default function ExplorarPage() {
                   aria-pressed={availableNowOnly}
                 >
                   Disponíveis agora
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUrgentOnly((v) => !v)}
+                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                    urgentOnly
+                      ? "border-amber-500 bg-amber-50 text-amber-950"
+                      : "border-ink/10 bg-white text-ink/70 hover:border-amber-200"
+                  }`}
+                  aria-pressed={urgentOnly}
+                >
+                  Janela urgente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReverseAuctionOnly((v) => !v)}
+                  className={`min-h-11 rounded-xl px-3 py-2 text-xs font-bold border transition ${
+                    reverseAuctionOnly
+                      ? "border-ink bg-ink text-white"
+                      : "border-ink/10 bg-white text-ink/70 hover:border-ink/30"
+                  }`}
+                  aria-pressed={reverseAuctionOnly}
+                >
+                  Leilão reverso
                 </button>
               </div>
 

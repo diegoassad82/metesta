@@ -44,9 +44,7 @@ export default function EntrarPage() {
           Entrar no Me Testa
         </h1>
         <p className="text-sm text-ink/60 mb-6 leading-relaxed">
-          {mode === "local"
-            ? "Backend local ativo (localStorage) enquanto as migrations do Supabase não forem aplicadas. Entre como pessoa real neste dispositivo para usar o MVP."
-            : "Supabase detectado. Auth por e-mail virá em seguida; por ora o acesso local continua disponível."}
+          {mode === "local" ? "Entre como pessoa real neste dispositivo para acessar o Me Testa." : "Supabase detectado. Auth por e-mail virá em seguida; por ora o acesso local continua disponível."}
         </p>
 
         <TermsNotice />
@@ -67,10 +65,19 @@ export default function EntrarPage() {
           </button>
         </form>
 
-        <p className="text-xs text-ink/50 text-center mt-3">
-          Schema em <code>supabase/migrations/001_init_metesta_mvp.sql</code> — execute
-          manualmente no Supabase quando for conectar o banco real.
-        </p>
+        {mode === "local" ? (
+          <button
+            type="button"
+            className="btn-ghost w-full mt-3 text-xs"
+            onClick={() => {
+              signInLocal("admin");
+              acceptTerms();
+              router.push("/admin");
+            }}
+          >
+            Entrar na conta de moderação
+          </button>
+        ) : null}
       </div>
     </div>
   );

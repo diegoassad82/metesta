@@ -1,7 +1,9 @@
 import type {
+  AuditLogEntry,
   Connection,
   ConnectionStatus,
   FormatType,
+  ModerationReport,
   Post,
   PostType,
   Profile,
@@ -16,6 +18,10 @@ export interface AppDataState {
   connections: Connection[];
   reviews: Review[];
   testacoinLedger: TestacoinLedgerEntry[];
+  reports: ModerationReport[];
+  auditLog: AuditLogEntry[];
+  /** Sessão curta de moderação. Não eleva papel. */
+  adminReauthUntil: string | null;
 }
 
 export type CreatePostInput = {

@@ -52,6 +52,8 @@ export function SmartAutocomplete({
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
 
+  const corpusKey = corpus.join("\u0001");
+
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
@@ -59,8 +61,10 @@ export function SmartAutocomplete({
       const ac = new AbortController();
       abortRef.current = ac;
       setStatus("loading");
-      void fetchTagSuggestions({ query, corpus, signal: ac.signal })
+      const corpusSnapshot = corpusKey ? corpusKey.split("\u0001") : [];
+      void fetchTagSuggestions({ query, corpus: corpusSnapshot, signal: ac.signal })
         .then((items) => {
+          if (ac.signal.aborted) return;
           const filtered = items.filter(
             (i) => !values.some((v) => v.toLowerCase() === i.label.toLowerCase())
           );
@@ -69,14 +73,16 @@ export function SmartAutocomplete({
           setStatus("idle");
         })
         .catch(() => {
+          if (ac.signal.aborted) return;
           setStatus("error");
           setSuggestions([]);
         });
     }, 220);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      abortRef.current?.abort();
     };
-  }, [query, corpus, values]);
+  }, [query, corpusKey, values]);
 
   function add(label: string) {
     const mod = moderateTag(label);

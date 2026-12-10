@@ -10,7 +10,7 @@ import { computeProfileSeals } from "@/lib/dynamics";
 
 export default function PerfilPage() {
   const params = useParams<{ id: string }>();
-  const { profiles, posts, reviews, connections, me, testacoinLedger } = useApp();
+  const { profiles, posts, reviews, connections, me, testacoinLedger, isAdmin } = useApp();
   const profile = profiles.find((p) => p.id === params.id);
 
   if (!profile) {
@@ -25,7 +25,9 @@ export default function PerfilPage() {
   }
 
   const userPosts = posts.filter((p) => p.author_id === profile.id && p.is_active);
-  const received = reviews.filter((r) => r.reviewee_id === profile.id);
+  const received = reviews.filter(
+    (r) => r.reviewee_id === profile.id && (isAdmin || !r.is_hidden)
+  );
   const seals = computeProfileSeals({
     profile,
     connections,

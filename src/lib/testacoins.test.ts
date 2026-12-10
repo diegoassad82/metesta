@@ -8,6 +8,7 @@ import {
   settleTestacoinsOnCompletion,
   TESTACOINS_NOTICE,
 } from "@/lib/testacoins";
+import { hoursToTestacoins, showcaseTestacoins } from "@/lib/pricing";
 import { makeConnection, makePost, makeProfile } from "@/test/fixtures";
 
 describe("Testacoins — valor acordado na plataforma", () => {
@@ -15,7 +16,10 @@ describe("Testacoins — valor acordado na plataforma", () => {
     expect(normalizeAgreedTestacoins(25.9)).toBe(25);
     expect(normalizeAgreedTestacoins(-3)).toBe(0);
     expect(normalizeAgreedTestacoins("40")).toBe(40);
-    expect(formatAgreementLabel(30)).toBe("Valor acordado: 30 TC");
+    expect(formatAgreementLabel(30)).toBe("30 Testacoins");
+    expect(hoursToTestacoins(5)).toBe(25);
+    expect(showcaseTestacoins(makePost({ post_type: "oferta", testacoins_amount: 25 }))).toBe(25);
+    expect(showcaseTestacoins(makePost({ post_type: "busca", testacoins_amount: 40 }))).toBeNull();
   });
 
   it("bloqueia saldo insuficiente para o acordo", () => {
@@ -105,8 +109,10 @@ describe("Testacoins — valor acordado na plataforma", () => {
     if (again.ok) expect(again.amount).toBe(0);
   });
 
-  it("aviso de crédito interno não usa gorjeta nem horas", () => {
+  it("aviso de crédito interno não usa gorjeta e separa horas registradas de relógio", () => {
     expect(TESTACOINS_NOTICE.toLowerCase()).not.toMatch(/gorjeta/);
+    expect(TESTACOINS_NOTICE).toMatch(/horas/i);
+    expect(TESTACOINS_NOTICE).toMatch(/relógio/i);
     expect(TESTACOINS_NOTICE).toMatch(/acordado entre as partes/i);
     expect(TESTACOINS_NOTICE).toMatch(/sem vínculo empregatício/i);
     expect(TESTACOINS_NOTICE).toMatch(/sem cobrança obrigatória/i);

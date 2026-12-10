@@ -31,7 +31,13 @@ export async function POST(req: Request) {
     };
 
     const asStrings = (v: unknown) =>
-      Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 12) : [];
+      Array.isArray(v)
+        ? v
+            .filter((x): x is string => typeof x === "string")
+            .map((x) => sanitizePlainText(x, 80))
+            .filter(Boolean)
+            .slice(0, 12)
+        : [];
 
     const result = await matchFromAi({
       title: sanitizePlainText(String(body.title || ""), 200),

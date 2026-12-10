@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ProofCard } from "@/components/ProofCard";
 import type { Connection } from "@/lib/types";
 import { useApp } from "@/lib/app-store";
@@ -20,8 +21,10 @@ export function ReviewModal({
   const [jobInterest, setJobInterest] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!connection || !me) return null;
+  if (!connection || !me || !mounted) return null;
 
   const revieweeId =
     connection.requester_id === me.id ? connection.owner_id : connection.requester_id;
@@ -52,7 +55,7 @@ export function ReviewModal({
     setDone(true);
   }
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <div
         role="dialog"
@@ -138,8 +141,8 @@ export function ReviewModal({
                 onChange={(e) => setGratification(e.target.checked)}
               />
               <span>
-                <strong>Gratificação financeira voluntária enviada</strong> (nunca “gorjeta”
-                obrigatória).
+                <strong>Gratificação financeira voluntária enviada</strong> — opcional e separada
+                dos Testacoins.
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
@@ -160,6 +163,7 @@ export function ReviewModal({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

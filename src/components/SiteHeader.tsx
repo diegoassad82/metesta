@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { useApp } from "@/lib/app-store";
@@ -13,6 +14,9 @@ export function SiteHeader() {
   const { me, signOut } = useApp();
   const isLanding = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -28,7 +32,7 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-surface/85 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-surface/95 pt-[env(safe-area-inset-top)]">
       <div className="page-shell flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3">
         <Link href="/" className="min-w-0 shrink" aria-label="metesta — Vitrine">
           <BrandMark compact={false} />
@@ -60,7 +64,10 @@ export function SiteHeader() {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {isLanding && !me ? (
-            <Link href="#cadastro" className="btn-primary text-sm px-3 sm:px-4 py-2 hidden xs:inline-flex">
+            <Link
+              href="#cadastro"
+              className="btn-primary text-sm px-3 sm:px-4 py-2 hidden xs:inline-flex"
+            >
               Lista VIP
             </Link>
           ) : null}
@@ -90,39 +97,52 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {menuOpen ? (
-        <>
-          <button
-            type="button"
-            className="sheet-backdrop lg:hidden"
-            aria-label="Fechar menu"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div
-            id="mobile-drawer"
-            className="absolute inset-x-0 top-full border-b border-ink/10 bg-white shadow-lg lg:hidden"
-            role="dialog"
-            aria-label="Menu de navegação"
-          >
-            <nav className="page-shell flex flex-col gap-1 py-3" aria-label="Menu móvel">
-              {APP_SCREENS.map((s) => {
-                const active = isScreenActive(pathname, s.href);
-                return (
-                  <Link
-                    key={s.id}
-                    href={s.href}
-                    className={`min-h-11 rounded-xl px-3 py-3 text-sm font-semibold ${
-                      active ? "bg-emerald-50 text-emerald-900" : "text-ink/75"
-                    }`}
+      {mounted && menuOpen
+        ? createPortal(
+            <>
+              <button
+                type="button"
+                className="fixed inset-0 z-[60] bg-ink/40 lg:hidden"
+                aria-label="Fechar menu"
+                onClick={() => setMenuOpen(false)}
+              />
+              <div
+                id="mobile-drawer"
+                className="fixed inset-x-0 top-0 z-[61] border-b border-ink/10 bg-white shadow-lg pt-[env(safe-area-inset-top)] lg:hidden"
+                role="dialog"
+                aria-label="Menu de navegação"
+              >
+                <div className="page-shell flex h-14 items-center justify-between">
+                  <p className="text-sm font-bold text-ink">Navegação</p>
+                  <button
+                    type="button"
+                    className="btn-ghost text-sm px-3 py-2"
+                    onClick={() => setMenuOpen(false)}
                   >
-                    {s.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        </>
-      ) : null}
+                    Fechar
+                  </button>
+                </div>
+                <nav className="page-shell flex flex-col gap-1 pb-4" aria-label="Menu móvel">
+                  {APP_SCREENS.map((s) => {
+                    const active = isScreenActive(pathname, s.href);
+                    return (
+                      <Link
+                        key={s.id}
+                        href={s.href}
+                        className={`min-h-11 rounded-xl px-3 py-3 text-sm font-semibold ${
+                          active ? "bg-emerald-50 text-emerald-900" : "text-ink/75"
+                        }`}
+                      >
+                        {s.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            </>,
+            document.body
+          )
+        : null}
     </header>
   );
 }

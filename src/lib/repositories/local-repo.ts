@@ -35,6 +35,11 @@ export function normalizeAppState(raw: Partial<AppDataState> | null | undefined)
         ? p.dynamic_kind
         : "padrao",
     available_now: Boolean(p.available_now),
+    estimated_hours: typeof p.estimated_hours === "number" ? p.estimated_hours : null,
+    urgent_window: Boolean(p.urgent_window),
+    urgent_window_hours:
+      typeof p.urgent_window_hours === "number" ? p.urgent_window_hours : null,
+    reverse_auction: Boolean(p.reverse_auction),
   }));
 
   const connections: Connection[] = (raw.connections || []).map((c) => ({
@@ -43,6 +48,7 @@ export function normalizeAppState(raw: Partial<AppDataState> | null | undefined)
       typeof c.testacoins_amount === "number" && c.testacoins_amount >= 0
         ? c.testacoins_amount
         : posts.find((p) => p.id === c.post_id)?.testacoins_amount || 0,
+    estimated_hours: typeof c.estimated_hours === "number" ? c.estimated_hours : null,
   }));
 
   const ledger: TestacoinLedgerEntry[] = Array.isArray(raw.testacoinLedger)
@@ -54,8 +60,11 @@ export function normalizeAppState(raw: Partial<AppDataState> | null | undefined)
     profiles,
     posts,
     connections,
-    reviews: raw.reviews || [],
+    reviews: (raw.reviews || []).map((r) => ({ ...r, is_hidden: Boolean(r.is_hidden) })),
     testacoinLedger: ledger,
+    reports: Array.isArray(raw.reports) ? raw.reports : [],
+    auditLog: Array.isArray(raw.auditLog) ? raw.auditLog : [],
+    adminReauthUntil: raw.adminReauthUntil ?? null,
   };
 }
 

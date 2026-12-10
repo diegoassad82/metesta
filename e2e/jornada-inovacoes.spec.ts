@@ -62,6 +62,6 @@ test.describe("Inovações de valor — roteiro, crescimento e prova", () => {
     ).toBeVisible();
     const proofText = await dialog.locator("pre").innerText();
     expect(proofText.toLowerCase()).not.toContain("gorjeta");
-    expect(proofText).toMatch(/Valor acordado: \d+ TC/);
+    expect(proofText).toMatch(/\d+ Testacoins/);
   });
 });

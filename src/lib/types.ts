@@ -15,6 +15,11 @@ export type ConnectionStatus =
 
 export type TestacoinEntryType = "credito" | "debito" | "ajuste";
 export type DynamicKind = "padrao" | "relampago" | "desafio";
+/** Conta única. Contratante e Contratado são papéis da troca, não contas separadas. */
+export type AccountRole = "member" | "admin";
+export type ExchangeSide = "contratante" | "contratado";
+export type ReportTargetType = "post" | "review" | "profile";
+export type ReportStatus = "aberta" | "resolvida";
 
 export interface Profile {
   id: string;
@@ -32,6 +37,10 @@ export interface Profile {
   terms_accepted_at: string | null;
   avatar_url: string | null;
   created_at: string;
+  /** Ausente em dados antigos: tratar como member. */
+  role?: AccountRole;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
 }
 
 export interface Post {
@@ -46,8 +55,15 @@ export interface Post {
   availability: string | null;
   city: string | null;
   state_uf: string | null;
-  /** Oferta = recompensa ao prestador; Busca = custo para quem pede ajuda. */
+  /** Oferta: total convertido das horas registradas. Busca: 0 na vitrine. */
   testacoins_amount: number;
+  /** Horas registradas por quem oferece. Não é relógio correndo. */
+  estimated_hours?: number | null;
+  /** Janela curta para teste ou validação. */
+  urgent_window?: boolean;
+  urgent_window_hours?: number | null;
+  /** Demanda que recebe propostas comparáveis de quem oferece. */
+  reverse_auction?: boolean;
   /** Roteiro de Validação em 3 Pontos (opcional; típico em buscas/testes). */
   validation_what_to_test: string | null;
   validation_where_fails: string | null;
@@ -74,6 +90,8 @@ export interface Connection {
   scope_summary: string;
   agreed_contact: string | null;
   testacoins_amount: number;
+  /** Horas estimadas na proposta, quando a demanda é leilão reverso ou a oferta já precifica em horas. */
+  estimated_hours?: number | null;
   terms_accepted: boolean;
   created_at: string;
   accepted_at: string | null;
@@ -93,7 +111,31 @@ export interface Review {
   had_voluntary_gratification: boolean;
   interest_in_job_or_partnership: boolean;
   created_at: string;
+  /** Oculta da vitrine após moderação. Ausente = visível. */
+  is_hidden?: boolean;
   reviewer?: Profile;
+}
+
+export interface ModerationReport {
+  id: string;
+  reporter_id: string;
+  target_type: ReportTargetType;
+  target_id: string;
+  reason: string;
+  status: ReportStatus;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actor_id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  created_at: string;
 }
 
 export interface TestacoinLedgerEntry {

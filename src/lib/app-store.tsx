@@ -16,25 +16,41 @@ import {
   submitWaitlist,
 } from "@/lib/repositories";
 import {
+  ADMIN_REAUTH_PHRASE,
+  ADMIN_REAUTH_TTL_MS,
+  accountRole,
+  actorFromProfile,
+  canPublish,
+  sanitizeOwnProfilePatch,
+} from "@/lib/access";
+import {
+  applyAdminAction,
   createConnectionInState,
   createPostInState,
   createReviewInState,
+  fileReportInState,
+  patchOwnPostInState,
   transitionConnectionInState,
+  type AdminAction,
 } from "@/lib/repositories/local-data";
 import type { AppDataState } from "@/lib/repositories/types";
 import {
+  ADMIN_USER_ID,
   createInitialLocalState,
   enrichSeedConnections,
   enrichSeedPosts,
   LOCAL_USER_ID,
 } from "@/lib/seed";
 import type {
+  AuditLogEntry,
   Connection,
   ConnectionStatus,
   FormatType,
+  ModerationReport,
   Post,
   PostType,
   Profile,
+  ReportTargetType,
   Review,
   TestacoinLedgerEntry,
 } from "@/lib/types";
@@ -49,7 +65,12 @@ interface AppContextValue {
   reviews: Review[];
   testacoinLedger: TestacoinLedgerEntry[];
   myLedger: TestacoinLedgerEntry[];
-  signInLocal: () => void;
+  reports: ModerationReport[];
+  auditLog: AuditLogEntry[];
+  adminReauthUntil: string | null;
+  isAdmin: boolean;
+  signInLocal: (kind?: "member" | "admin") => void;
+  confirmAdminReauth: (phrase: string) => { ok: boolean; error?: string };
   signOut: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
   acceptTerms: () => void;
@@ -70,12 +91,17 @@ interface AppContextValue {
     is_growth_contribution?: boolean;
     dynamic_kind?: import("@/lib/types").DynamicKind;
     available_now?: boolean;
-  }) => void;
+    estimated_hours?: number | null;
+    urgent_window?: boolean;
+    urgent_window_hours?: number | null;
+    reverse_auction?: boolean;
+  }) => { ok: boolean; error?: string };
   proposeConnection: (input: {
     post: Post;
     message: string;
     scope_summary: string;
     testacoins_amount?: number;
+    estimated_hours?: number | null;
   }) => { ok: boolean; error?: string };
   updateConnectionStatus: (
     id: string,
@@ -90,6 +116,16 @@ interface AppContextValue {
     had_voluntary_gratification: boolean;
     interest_in_job_or_partnership: boolean;
   }) => { ok: boolean; error?: string };
+  updateOwnPost: (
+    postId: string,
+    patch: Partial<Pick<Post, "title" | "description" | "is_active" | "available_now" | "category" | "tags">>
+  ) => { ok: boolean; error?: string };
+  fileReport: (input: {
+    target_type: ReportTargetType;
+    target_id: string;
+    reason: string;
+  }) => { ok: boolean; error?: string };
+  adminAction: (action: AdminAction) => { ok: boolean; error?: string };
   joinWaitlist: (input: {
     nome: string;
     contato: string;
@@ -114,6 +150,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setState({
         ...loaded,
         testacoinLedger: loaded.testacoinLedger || [],
+        reports: loaded.reports || [],
+        auditLog: loaded.auditLog || [],
+        adminReauthUntil: loaded.adminReauthUntil ?? null,
       });
       setMode(getResolvedMode());
       setReady(true);
@@ -163,21 +202,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   }, [testacoinLedger, me]);
 
-  const signInLocal = useCallback(() => {
-    setState((s) => ({ ...s, sessionUserId: LOCAL_USER_ID }));
+  const signInLocal = useCallback((kind?: "member" | "admin") => {
+    setState((s) => ({
+      ...s,
+      sessionUserId: kind === "admin" ? ADMIN_USER_ID : LOCAL_USER_ID,
+      adminReauthUntil: null,
+    }));
   }, []);
 
   const signOut = useCallback(() => {
-    setState((s) => ({ ...s, sessionUserId: null }));
+    setState((s) => ({ ...s, sessionUserId: null, adminReauthUntil: null }));
+  }, []);
+
+  const confirmAdminReauth = useCallback((phrase: string) => {
+    let ok = false;
+    let error: string | undefined;
+    setState((s) => {
+      const current = s.profiles.find((p) => p.id === s.sessionUserId);
+      if (accountRole(current) !== "admin") {
+        error = "Somente a conta de moderação confirma esta sessão.";
+        return s;
+      }
+      if (phrase.trim().toUpperCase() !== ADMIN_REAUTH_PHRASE.toUpperCase()) {
+        error = "Confirmação incorreta.";
+        return s;
+      }
+      ok = true;
+      return {
+        ...s,
+        adminReauthUntil: new Date(Date.now() + ADMIN_REAUTH_TTL_MS).toISOString(),
+      };
+    });
+    return { ok, error };
   }, []);
 
   const updateProfile = useCallback((patch: Partial<Profile>) => {
-    setState((s) => ({
-      ...s,
-      profiles: s.profiles.map((p) =>
-        p.id === s.sessionUserId ? { ...p, ...patch } : p
-      ),
-    }));
+    setState((s) => {
+      const current = s.profiles.find((p) => p.id === s.sessionUserId);
+      if (!current) return s;
+      const safe = sanitizeOwnProfilePatch(patch, current);
+      return {
+        ...s,
+        profiles: s.profiles.map((p) => (p.id === current.id ? { ...p, ...safe } : p)),
+      };
+    });
   }, []);
 
   const acceptTerms = useCallback(() => {
@@ -202,16 +270,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
       is_growth_contribution?: boolean;
       dynamic_kind?: import("@/lib/types").DynamicKind;
       available_now?: boolean;
+      estimated_hours?: number | null;
+      urgent_window?: boolean;
+      urgent_window_hours?: number | null;
+      reverse_auction?: boolean;
     }) => {
-      if (!state.sessionUserId) return;
-      setState((s) =>
-        createPostInState(s, state.sessionUserId!, {
+      let ok = false;
+      let error: string | undefined;
+      setState((s) => {
+        if (!s.sessionUserId) {
+          error = "Entre para publicar.";
+          return s;
+        }
+        const gate = canPublish(actorFromProfile(s.profiles.find((p) => p.id === s.sessionUserId)));
+        if (!gate.ok) {
+          error = gate.error;
+          return s;
+        }
+        ok = true;
+        return createPostInState(s, s.sessionUserId, {
           ...input,
           testacoins_amount: input.testacoins_amount,
-        })
-      );
+        });
+      });
+      return { ok, error };
     },
-    [state.sessionUserId]
+    []
   );
 
   const proposeConnection = useCallback(
@@ -220,6 +304,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       message: string;
       scope_summary: string;
       testacoins_amount?: number;
+      estimated_hours?: number | null;
     }) => {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
       let error: string | undefined;
@@ -231,6 +316,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           message: input.message,
           scope_summary: input.scope_summary,
           testacoins_amount: input.testacoins_amount,
+          estimated_hours: input.estimated_hours,
         });
         if (res.error) {
           error = res.error;
@@ -296,6 +382,72 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [state.sessionUserId]
   );
 
+  const updateOwnPost = useCallback(
+    (
+      postId: string,
+      patch: Partial<Pick<Post, "title" | "description" | "is_active" | "available_now" | "category" | "tags">>
+    ) => {
+      let ok = false;
+      let error: string | undefined;
+      setState((s) => {
+        if (!s.sessionUserId) {
+          error = "Entre para continuar.";
+          return s;
+        }
+        const res = patchOwnPostInState(s, s.sessionUserId, postId, patch);
+        if (res.error) {
+          error = res.error;
+          return s;
+        }
+        ok = true;
+        return res.state;
+      });
+      return { ok, error };
+    },
+    []
+  );
+
+  const fileReport = useCallback(
+    (input: { target_type: ReportTargetType; target_id: string; reason: string }) => {
+      let ok = false;
+      let error: string | undefined;
+      setState((s) => {
+        if (!s.sessionUserId) {
+          error = "Entre para denunciar.";
+          return s;
+        }
+        const res = fileReportInState(s, s.sessionUserId, input);
+        if (res.error) {
+          error = res.error;
+          return s;
+        }
+        ok = true;
+        return res.state;
+      });
+      return { ok, error };
+    },
+    []
+  );
+
+  const adminAction = useCallback((action: AdminAction) => {
+    let ok = false;
+    let error: string | undefined;
+    setState((s) => {
+      if (!s.sessionUserId) {
+        error = "Entre para continuar.";
+        return s;
+      }
+      const res = applyAdminAction(s, s.sessionUserId, action);
+      if (res.error) {
+        error = res.error;
+        return s;
+      }
+      ok = true;
+      return res.state;
+    });
+    return { ok, error };
+  }, []);
+
   const joinWaitlist = useCallback(
     async (input: {
       nome: string;
@@ -317,7 +469,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     reviews,
     testacoinLedger,
     myLedger,
+    reports: state.reports || [],
+    auditLog: state.auditLog || [],
+    adminReauthUntil: state.adminReauthUntil ?? null,
+    isAdmin: accountRole(me) === "admin",
     signInLocal,
+    confirmAdminReauth,
     signOut,
     updateProfile,
     acceptTerms,
@@ -325,6 +482,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     proposeConnection,
     updateConnectionStatus,
     createReview,
+    updateOwnPost,
+    fileReport,
+    adminAction,
     joinWaitlist,
   };
 

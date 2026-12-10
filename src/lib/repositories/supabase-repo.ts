@@ -82,13 +82,21 @@ export function createSupabaseRepository(): MetestaRepository | null {
               ? p.dynamic_kind
               : "padrao",
           available_now: Boolean(p.available_now),
+          estimated_hours: p.estimated_hours ?? null,
+          urgent_window: Boolean(p.urgent_window),
+          urgent_window_hours: p.urgent_window_hours ?? null,
+          reverse_auction: Boolean(p.reverse_auction),
         })),
         connections: (connections.data || []).map((c) => ({
           ...c,
           testacoins_amount: c.testacoins_amount ?? 0,
+          estimated_hours: c.estimated_hours ?? null,
         })),
-        reviews: reviews.data || [],
+        reviews: (reviews.data || []).map((r) => ({ ...r, is_hidden: Boolean(r.is_hidden) })),
         testacoinLedger: ledger.data || [],
+        reports: [],
+        auditLog: [],
+        adminReauthUntil: null,
       };
     },
 

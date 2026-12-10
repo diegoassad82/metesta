@@ -1,4 +1,4 @@
--- Me Testa MVP — 006_tag_catalog.sql
+-- Me Testa MVP — 008_tag_catalog.sql
 -- Catálogo dinâmico de tags (semente + uso). NÃO altera lista_espera.
 -- Reversível: drop table/indexes below. Retrocompatível com posts.tags text[].
 
@@ -21,6 +21,13 @@ comment on table public.tag_catalog is
 
 create index if not exists tag_catalog_usage_idx on public.tag_catalog (usage_count desc);
 create index if not exists tag_catalog_slug_idx on public.tag_catalog (slug);
+
+alter table public.tag_catalog enable row level security;
+
+-- Leitura pública do catálogo; escrita só via service role / políticas futuras.
+drop policy if exists tag_catalog_read on public.tag_catalog;
+create policy tag_catalog_read on public.tag_catalog
+  for select using (true);
 
 -- Backfill a partir de posts.tags existentes (idempotente)
 insert into public.tag_catalog (slug, label, usage_count, moderated)

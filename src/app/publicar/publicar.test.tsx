@@ -71,5 +71,7 @@ describe("Publicar — formulário aberto", () => {
     expect(created.tags).toEqual(expect.arrayContaining(["Validação de Ideias", "Agentes de IA"]));
     expect(created.dynamic_kind).toBe("relampago");
     expect(created.validation_what_to_test).toMatch(/Fluxo do agente/i);
-  });
+    expect(created.validation_where_fails).toMatch(/contexto/i);
+    expect(created.validation_expected_return).toMatch(/falhas/i);
+  }, 15000);
 });

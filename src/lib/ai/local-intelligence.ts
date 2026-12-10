@@ -24,22 +24,18 @@ export type AreaExtractResult = {
   source: "local" | "ai";
 };
 
+/** Interesses do usuário apenas (perfil/histórico) — nunca tags do post candidato. */
 function interestTokens(input: InterestMatchInput): Set<string> {
   return new Set(
-    tokenize(
-      [
-        ...(input.interests || []),
-        input.profileBio || "",
-        ...(input.tags || []),
-        input.category || "",
-      ].join(" ")
-    )
+    tokenize([...(input.interests || []), input.profileBio || ""].join(" "))
   );
 }
 
 function contentTokens(input: InterestMatchInput): Set<string> {
   return new Set(
-    tokenize([input.title, input.description || "", input.category || "", ...(input.tags || [])].join(" "))
+    tokenize(
+      [input.title, input.description || "", input.category || "", ...(input.tags || [])].join(" ")
+    )
   );
 }
 
@@ -76,7 +72,10 @@ export function matchInterestsLocal(input: InterestMatchInput): InterestMatchRes
     reasons.push("Publique interesses ou tags no perfil para melhorar o match.");
   }
 
-  if (input.category && input.interests?.some((i) => normalizeKey(i) === normalizeKey(input.category || ""))) {
+  if (
+    input.category &&
+    input.interests?.some((i) => normalizeKey(i) === normalizeKey(input.category || ""))
+  ) {
     reasons.push(`Mesma área: ${input.category}.`);
     score = Math.min(100, score + 10);
   }
