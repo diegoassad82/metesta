@@ -22,13 +22,11 @@ export async function POST(req: Request) {
   if (!raw || raw.length > 200) return NextResponse.json({ ok: false, error: "contato inválido" }, { status: 400 });
 
   // Só aceita quem acabou de entrar na lista_espera (evita uso para disparar e-mails a terceiros).
-  const { data: recent } = await admin
-    .from("lista_espera")
-    .select("id")
-    .eq("contato", raw)
-    .gte("created_at", new Date(Date.now() - WINDOW_MS).toISOString())
-    .limit(1);
-  if (!recent?.length) return NextResponse.json({ ok: false, error: "inscrição não encontrada" }, { status: 404 });
+  const { data: recent } = await admin.rpc("lista_espera_inscrito_recente", {
+    p_contato: raw,
+    p_desde: new Date(Date.now() - WINDOW_MS).toISOString(),
+  });
+  if (recent !== true) return NextResponse.json({ ok: false, error: "inscrição não encontrada" }, { status: 404 });
 
   const contato = normalizeContato(raw);
   const { data: existing } = await admin.from("lista_vip_origem").select("codigo").eq("contato", contato).maybeSingle();
