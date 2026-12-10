@@ -24,7 +24,14 @@ type OrigemRow = {
   descadastrado_em: string | null;
   created_at: string;
 };
-type Data = { itens: MarketingItem[]; alvos: MarketingAlvo[]; origem: OrigemRow[]; listaEspera: string[] };
+type NecessidadeRow = { nome: string | null; codigo: string; sei_fazer: string | null; preciso_de: string | null };
+type Data = {
+  itens: MarketingItem[];
+  alvos: MarketingAlvo[];
+  origem: OrigemRow[];
+  listaEspera: string[];
+  necessidades?: NecessidadeRow[];
+};
 type Tab = "fila" | "calendario" | "prospeccao" | "painel";
 
 const TABS: Array<[Tab, string]> = [
@@ -437,6 +444,20 @@ function Painel({ data }: { data: Data }) {
               <span className="font-bold">{o.total}</span>
             </p>
           ))}
+        </Card>
+        <Card>
+          <h2 className="font-bold">Sei fazer / Preciso de</h2>
+          <p className="text-xs text-ink/50">Use para combinar as primeiras trocas e o &quot;Match da semana&quot;.</p>
+          {!data.necessidades?.length ? <p className="text-sm text-ink/50">Ninguém respondeu ainda.</p> : null}
+          <ul className="max-h-80 space-y-2 overflow-auto">
+            {(data.necessidades ?? []).map((n) => (
+              <li key={n.codigo} className="border-t border-ink/5 pt-2 text-sm">
+                <p className="font-bold">{n.nome || n.codigo}</p>
+                {n.sei_fazer ? <p>Sabe: {n.sei_fazer}</p> : null}
+                {n.preciso_de ? <p className="text-ink/70">Precisa: {n.preciso_de}</p> : null}
+              </li>
+            ))}
+          </ul>
         </Card>
         <Card>
           <h2 className="font-bold">Última entrega de cada agente</h2>

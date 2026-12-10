@@ -65,6 +65,8 @@ export interface Post {
   testacoins_amount: number;
   /** Horas registradas por quem oferece. Não é relógio correndo. */
   estimated_hours?: number | null;
+  /** Quanto o serviço custaria fora do Me Testa, em R$ (informado por quem publica). */
+  valor_referencia_brl?: number | null;
   /** Janela curta para teste ou validação. */
   urgent_window?: boolean;
   urgent_window_hours?: number | null;

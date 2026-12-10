@@ -65,6 +65,8 @@ export function postInsertRow(post: Post) {
     dynamic_kind: post.dynamic_kind,
     available_now: post.available_now,
     terms_accepted: true,
+    // Só envia quando preenchido: a coluna vem da migration 017.
+    ...(post.valor_referencia_brl != null ? { valor_referencia_brl: post.valor_referencia_brl } : {}),
     ...(post.awaiting_verification ? { awaiting_verification: true } : {}),
   };
 }

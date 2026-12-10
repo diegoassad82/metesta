@@ -8,12 +8,19 @@ export async function GET() {
   const gate = await requireCommunityAdmin();
   if (!gate.ok) return gate.response;
   const { admin } = gate;
-  const [itens, alvos, origem, lista] = await Promise.all([
+  const [itens, alvos, origem, lista, trocas] = await Promise.all([
     admin.from("marketing_itens").select("*").order("created_at", { ascending: false }).limit(300),
     admin.from("marketing_alvos").select("*").order("updated_at", { ascending: false }).limit(500),
     // Sem a coluna contato: o painel só mostra agregados.
     admin.from("lista_vip_origem").select("indicado_por, utm_source, email_etapa, descadastrado_em, created_at").limit(10000),
     admin.from("lista_espera").select("created_at").order("created_at", { ascending: false }).limit(10000),
+    // "Sei fazer / Preciso de" (migration 017) para combinar as primeiras trocas.
+    admin
+      .from("lista_vip_origem")
+      .select("nome, codigo, sei_fazer, preciso_de, created_at")
+      .or("sei_fazer.not.is.null,preciso_de.not.is.null")
+      .order("created_at", { ascending: false })
+      .limit(1000),
   ]);
   const error = itens.error || alvos.error || origem.error;
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
@@ -24,6 +31,7 @@ export async function GET() {
       alvos: alvos.data ?? [],
       origem: origem.data ?? [],
       listaEspera: (lista.data ?? []).map((r) => r.created_at as string),
+      necessidades: trocas.error ? [] : (trocas.data ?? []),
     },
     { headers: NO_STORE }
   );

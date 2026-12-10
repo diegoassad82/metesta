@@ -15,12 +15,12 @@ test.describe("Jornada de Visitante / Lista VIP", () => {
     await page.getByLabel(/nome completo/i).fill("Visitante E2E");
     await page.getByLabel(/WhatsApp ou E-mail/i).fill("e2e@metesta.test");
     await page
-      .getByLabel(/talento você oferece/i)
+      .getByLabel(/O que você sabe fazer/i)
       .fill("Quero testar meu MVP com pessoas reais");
     await page.getByLabel(/Cidade \/ Estado/i).fill("Vancouver - BC");
     await page.getByRole("button", { name: /Garantir meu Acesso Antecipado/i }).click();
 
-    await expect(page.getByText(/Você entrou na Lista VIP/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/você está na Lista VIP/i)).toBeVisible({ timeout: 15_000 });
 
     const stored = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("metesta-waitlist-local") || "[]")

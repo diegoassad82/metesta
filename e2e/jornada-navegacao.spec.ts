@@ -56,10 +56,10 @@ test.describe("Navegação das 5 telas do protótipo", () => {
     await page.locator("#cadastro").scrollIntoViewIfNeeded();
     await page.getByLabel(/nome completo/i).fill("Navegação VIP");
     await page.getByLabel(/WhatsApp ou E-mail/i).fill("nav@metesta.test");
-    await page.getByLabel(/talento você oferece/i).fill("Quero entrar na lista");
+    await page.getByLabel(/O que você sabe fazer/i).fill("Quero entrar na lista");
     await page.getByLabel(/Cidade \/ Estado/i).fill("Curitiba - PR");
     await page.getByRole("button", { name: /Garantir meu Acesso Antecipado/i }).click();
-    await expect(page.getByText(/Você entrou na Lista VIP/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/você está na Lista VIP/i)).toBeVisible({ timeout: 15_000 });
 
     const stored = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("metesta-waitlist-local") || "[]")

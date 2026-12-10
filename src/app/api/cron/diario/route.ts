@@ -96,5 +96,9 @@ export async function GET(request: NextRequest) {
     await admin.from("lista_vip_origem").update({ email_etapa: next.etapa, email_proximo_em: next.proximo }).eq("codigo", v.codigo);
   }
 
-  return NextResponse.json({ ok: true, ...(maintenance as object), emails });
+  // Indicações: quem trouxe 3 membros verificados vira Embaixador (migration 017).
+  const { data: embaixadores, error: refError } = await admin.rpc("run_referral_rewards");
+  if (refError) console.error("[cron] run_referral_rewards", refError.message);
+
+  return NextResponse.json({ ok: true, ...(maintenance as object), emails, embaixadores: embaixadores ?? 0 });
 }

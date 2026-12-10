@@ -32,6 +32,7 @@ const display = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.metesta.com.br"),
   title: {
     default: "metesta — O palco de quem sabe fazer.",
     template: "%s · metesta",

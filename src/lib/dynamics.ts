@@ -4,8 +4,8 @@ export type DynamicKind = "padrao" | "relampago" | "desafio";
 
 export const DYNAMIC_KIND_LABELS: Record<DynamicKind, string> = {
   padrao: "Padrão",
-  relampago: "Teste Relâmpago",
-  desafio: "Desafio de Solução",
+  relampago: "Teste de Ideia",
+  desafio: "Desafio Real",
 };
 
 export type ProfileSeal =

@@ -5,6 +5,8 @@ import { BALANCE_CAP } from "@/lib/community";
 import { initials, PostCard } from "@/components/PostCard";
 import { CoinIcon } from "@/components/TestacoinsBadge";
 import { TestacoinsHint } from "@/components/TestacoinsNotice";
+import { LaunchBadges } from "@/components/LaunchBadges";
+import { ValueSummaryCard } from "@/components/ValueSummaryCard";
 import { useApp } from "@/lib/app-store";
 
 /** Tela 5 do protótipo: Perfil & Carteira */
@@ -70,6 +72,9 @@ export default function CarteiraPage() {
               <span className={`chip ${verificationChip.cls}`}>{verificationChip.label}</span>
               {me.reputation_count === 0 ? <span className="chip chip-new">Novo membro</span> : null}
             </div>
+            <div className="mt-2">
+              <LaunchBadges profile={me} />
+            </div>
           </div>
           <div className="flex w-full flex-col gap-1 sm:w-auto">
             <Link
@@ -126,6 +131,8 @@ export default function CarteiraPage() {
             </p>
           </div>
         </div>
+
+        <ValueSummaryCard />
 
         <section className="card p-6">
           <h2 className="text-lg font-extrabold">Carteira de TestaCoins</h2>

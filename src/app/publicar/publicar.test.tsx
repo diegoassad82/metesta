@@ -54,7 +54,7 @@ describe("Publicar — formulário aberto", () => {
     await user.type(tagInput, "Agentes de IA");
     await user.keyboard("{Enter}");
 
-    await user.click(screen.getByText(/Teste Relâmpago/i));
+    await user.click(screen.getByText(/^Teste de Ideia$/i));
 
     await user.click(screen.getByRole("button", { name: /Publicar no palco/i }));
 

@@ -112,6 +112,7 @@ interface AppContextValue {
     urgent_window?: boolean;
     urgent_window_hours?: number | null;
     reverse_auction?: boolean;
+    valor_referencia_brl?: number | null;
   }) => { ok: boolean; error?: string; draft?: boolean };
   proposeConnection: (input: {
     post: Post;
@@ -433,6 +434,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       urgent_window?: boolean;
       urgent_window_hours?: number | null;
       reverse_auction?: boolean;
+      valor_referencia_brl?: number | null;
     }) => {
       let ok = false;
       let error: string | undefined;
