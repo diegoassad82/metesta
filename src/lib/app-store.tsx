@@ -17,6 +17,7 @@ import {
   submitWaitlist,
 } from "@/lib/repositories";
 import {
+  getBrowserClient,
   onAuthChange,
   signInWithEmail,
   signOutRemote,
@@ -43,7 +44,6 @@ import {
 } from "@/lib/repositories/local-data";
 import type { AppDataState } from "@/lib/repositories/types";
 import { runRemoteOp, type RemoteOp } from "@/lib/repositories/supabase-mutations";
-import { createClient } from "@/lib/supabase/client";
 import {
   ADMIN_USER_ID,
   createInitialLocalState,
@@ -232,7 +232,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       void (async () => {
         let error: string | null = null;
         try {
-          const res = await runRemoteOp(createClient(), op);
+          const client = getBrowserClient();
+          if (!client) throw new Error("Supabase não configurado.");
+          const res = await runRemoteOp(client, op);
           if (!res.ok) error = res.error;
         } catch (e) {
           error = e instanceof Error ? e.message : "Falha ao salvar no Supabase.";
