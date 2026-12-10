@@ -84,7 +84,7 @@ interface AppContextValue {
   clearSyncError: () => void;
   signInLocal: (kind?: "member" | "admin") => void;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (input: { email: string; password: string; fullName: string }) => Promise<AuthResult>;
+  signUp: (input: { email: string; password: string; fullName: string; phone: string }) => Promise<AuthResult>;
   confirmAdminReauth: (phrase: string) => { ok: boolean; error?: string };
   signOut: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -309,7 +309,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const signUp = useCallback(
-    (input: { email: string; password: string; fullName: string }) => signUpWithEmail(input),
+    (input: { email: string; password: string; fullName: string; phone: string }) => signUpWithEmail(input),
     []
   );
 

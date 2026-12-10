@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ADMIN_REAUTH_PHRASE, isAdminReauthFresh } from "@/lib/access";
+import { IdentityReview } from "@/components/IdentityReview";
 import { useApp } from "@/lib/app-store";
 import type { AdminAction } from "@/lib/repositories/local-data";
 
@@ -20,6 +21,7 @@ export default function AdminPage() {
     adminReauthUntil,
     confirmAdminReauth,
     adminAction,
+    mode,
   } = useApp();
   const [phrase, setPhrase] = useState("");
   const [reason, setReason] = useState("");
@@ -166,6 +168,7 @@ export default function AdminPage() {
             pendingVerification.map((p) => (
               <article key={p.id} className="rounded-2xl border border-ink/10 bg-white p-4 flex flex-wrap gap-2 items-center justify-between">
                 <p className="text-sm font-semibold">{p.full_name}</p>
+                {mode === "supabase" ? <IdentityReview profileId={p.id} /> : null}
                 <div className="flex gap-2">
                   <button
                     type="button"
