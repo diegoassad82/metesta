@@ -63,11 +63,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {isLanding && !me ? (
-            <Link
-              href="#cadastro"
-              className="btn-primary text-sm px-3 sm:px-4 py-2 hidden xs:inline-flex"
-            >
+          {!me ? (
+            <Link href={isLanding ? "#cadastro" : "/#cadastro"} className="btn-primary text-sm px-3 sm:px-4 py-2">
               Lista VIP
             </Link>
           ) : null}
@@ -80,11 +77,7 @@ export function SiteHeader() {
                 Sair
               </button>
             </>
-          ) : (
-            <Link href="/entrar" className="btn-primary text-sm px-3 sm:px-4 py-2">
-              Entrar
-            </Link>
-          )}
+          ) : null}
           <button
             type="button"
             className="touch-target rounded-lg border border-ink/10 bg-white text-sm font-bold text-ink lg:hidden"
