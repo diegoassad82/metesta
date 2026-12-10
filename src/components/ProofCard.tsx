@@ -79,6 +79,14 @@ export function ProofCard(props: ProofCardInput) {
       <button type="button" className="btn-secondary w-full text-sm py-2" onClick={copy}>
         {copied ? "Copiado!" : "Copiar / compartilhar prova"}
       </button>
+      <a
+        href={`/prova/${props.connection.id}`}
+        target="_blank"
+        rel="noopener"
+        className="mt-2 block text-center text-xs font-bold text-amber-900 underline"
+      >
+        Abrir link público para LinkedIn ou currículo
+      </a>
     </div>
   );
 }

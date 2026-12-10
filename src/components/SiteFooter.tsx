@@ -20,6 +20,9 @@ export function SiteFooter() {
             {s.shortLabel}
           </Link>
         ))}
+        <Link href="/comunidade" className="hover:text-emerald-700">
+          Comunidade
+        </Link>
         <Link href="/termos" className="hover:text-emerald-700">
           Termos
         </Link>
