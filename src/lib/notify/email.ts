@@ -21,6 +21,7 @@ export async function sendEmail(msg: EmailMessage): Promise<EmailResult> {
         to: [msg.to],
         subject: msg.subject,
         text: msg.text,
+        ...(process.env.METESTA_EMAIL_REPLY_TO?.trim() ? { reply_to: process.env.METESTA_EMAIL_REPLY_TO.trim() } : {}),
       }),
     });
     if (!res.ok) {
