@@ -14,6 +14,14 @@ export type ProfileSeal =
   | { id: "indicado"; label: string }
   | { id: "resolvedor"; label: string };
 
+/** Classe visual (globals.css) de cada selo: cor sólida só para verificado. */
+export const SEAL_CHIP_CLASS: Record<ProfileSeal["id"], string> = {
+  verificado: "chip-verified",
+  resolvedor: "chip-rating",
+  indicado: "chip-oferta",
+  aberto_contratacao: "chip-new",
+};
+
 export type SolverRank = {
   profile: Profile;
   completed: number;

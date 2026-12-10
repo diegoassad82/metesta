@@ -5,7 +5,7 @@ const SCREENS = [
   { href: "/", heading: /O palco de quem/i },
   { href: "/explorar", heading: /Oportunidades abertas/i },
   { href: "/publicar", heading: /Cadastrar oportunidade/i },
-  { href: "/conexoes", heading: /Minhas Conexões/i },
+  { href: "/trocas", heading: /Minhas trocas/i },
   { href: "/carteira", heading: /Perfil & Carteira|Entre para ver seu saldo|Carteira de Testacoins/i },
 ] as const;
 
@@ -24,14 +24,19 @@ test.describe("Navegação das 5 telas do protótipo", () => {
       "href",
       "/publicar"
     );
-    await expect(nav.getByRole("link", { name: /^Conexões$/i })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: /^Trocas$/i })).toHaveAttribute(
       "href",
-      "/conexoes"
+      "/trocas"
     );
     await expect(nav.getByRole("link", { name: /Perfil & Carteira/i })).toHaveAttribute(
       "href",
       "/carteira"
     );
+  });
+
+  test("endereço antigo /conexoes leva para Minhas trocas", async ({ page }) => {
+    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/trocas$/);
   });
 
   test("visita as 5 telas e preserva lista_espera na Vitrine", async ({ page }) => {
@@ -67,7 +72,7 @@ test.describe("Navegação das 5 telas do protótipo", () => {
     await resetClientState(page);
     await signInLocal(page);
 
-    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await page.goto("/trocas", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
     await page.getByRole("button", { name: /^Aceitar$/i }).click();
     await page.getByRole("button", { name: /Em Andamento/i }).click();

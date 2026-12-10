@@ -7,9 +7,9 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     await resetClientState(page);
     await signInLocal(page);
 
-    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await page.goto("/trocas", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
-    await expect(page.getByRole("heading", { name: /Minhas Conexões/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Minhas trocas/i })).toBeVisible();
 
     await page.getByRole("button", { name: /^Aceitar$/i }).click();
     await page.getByRole("button", { name: /Em Andamento/i }).click();

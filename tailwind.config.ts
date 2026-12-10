@@ -35,11 +35,11 @@ export default {
           800: "#92400E",
         },
         ink: "#0F172A",
-        surface: "#F8FAFC",
+        surface: "#F4F6F3",
       },
       fontFamily: {
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui"],
-        display: ["var(--font-display)", "ui-sans-serif", "system-ui"],
+        display: ["var(--font-body)", "ui-sans-serif", "system-ui"],
       },
       keyframes: {
         rise: {

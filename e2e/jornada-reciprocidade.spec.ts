@@ -10,7 +10,7 @@ test.describe("Reciprocidade após a 1.ª entrega", () => {
     await signInLocal(page);
 
     // 1) Conclui o 1.º acordo (conn-2 aceita → concluída) — permitido sem bloqueio prévio
-    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await page.goto("/trocas", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
     await page.getByRole("button", { name: /^Aceitar$/i }).click();
     await page.getByRole("button", { name: /Em Andamento/i }).click();

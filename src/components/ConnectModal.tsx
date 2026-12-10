@@ -143,7 +143,7 @@ export function ConnectModal({
               Interesse enviado com <strong>{formatAgreementLabel(
                 post.post_type === "oferta" ? showcaseTestacoins(post) ?? 0 : hoursToTestacoins(hours)
               )}</strong>{" "}
-              registrados na troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado
+              registrados na troca. Acompanhe em <strong>Minhas trocas</strong>. O contato só é revelado
               após aceite. Testacoins só movem na conclusão e no OK.
             </p>
             <button type="button" className="btn-primary w-full" onClick={onClose}>
