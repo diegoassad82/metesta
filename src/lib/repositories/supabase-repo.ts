@@ -1,7 +1,7 @@
 import { getAccessToken } from "@/lib/supabase/auth";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import type { AppDataState, MetestaRepository, WaitlistInput } from "@/lib/repositories/types";
-import type { Connection, Post, Profile, Review } from "@/lib/types";
+import type { AuditLogEntry, Connection, ModerationReport, Post, Profile, Review } from "@/lib/types";
 
 /**
  * Repositório preparado para o schema em 001_init_metesta_mvp.sql.
@@ -51,7 +51,7 @@ export function createSupabaseRepository(): MetestaRepository | null {
     },
 
     async load() {
-      const [profiles, posts, connections, reviews, ledger] = await Promise.all([
+      const [profiles, posts, connections, reviews, ledger, reports, audit] = await Promise.all([
         rest<Profile[]>("profiles?select=*&order=created_at.desc"),
         rest<Post[]>("posts?select=*&is_active=eq.true&order=created_at.desc"),
         rest<Connection[]>("connections_safe?select=*&order=created_at.desc"),
@@ -59,6 +59,9 @@ export function createSupabaseRepository(): MetestaRepository | null {
         rest<import("@/lib/types").TestacoinLedgerEntry[]>(
           "testacoin_ledger?select=*&order=created_at.desc"
         ),
+        // RLS 006: denúncias próprias (ou todas, se admin); audit_log só admin.
+        rest<ModerationReport[]>("moderation_reports?select=*&order=created_at.desc"),
+        rest<AuditLogEntry[]>("audit_log?select=*&order=created_at.desc&limit=200"),
       ]);
 
       if (profiles.error || posts.error) {
@@ -67,10 +70,14 @@ export function createSupabaseRepository(): MetestaRepository | null {
 
       return {
         sessionUserId: null,
-        profiles: (profiles.data || []).map((p) => ({
-          ...p,
-          testacoins_balance: p.testacoins_balance ?? 0,
-        })),
+        profiles: (profiles.data || []).map((p) => {
+          const row = p as Profile & { account_role?: Profile["role"] };
+          return {
+            ...p,
+            role: row.account_role ?? row.role ?? "member",
+            testacoins_balance: p.testacoins_balance ?? 0,
+          };
+        }),
         posts: (posts.data || []).map((p) => ({
           ...p,
           tags: Array.isArray(p.tags) ? p.tags : [],
@@ -96,16 +103,16 @@ export function createSupabaseRepository(): MetestaRepository | null {
         })),
         reviews: (reviews.data || []).map((r) => ({ ...r, is_hidden: Boolean(r.is_hidden) })),
         testacoinLedger: ledger.data || [],
-        reports: [],
-        auditLog: [],
+        reports: reports.data || [],
+        auditLog: audit.data || [],
         adminReauthUntil: null,
       };
     },
 
     async save(_state: AppDataState) {
       void _state;
-      // Persistência granular fica nas mutações futuras via Auth session;
-      // o modo local cobre o MVP até as migrations rodarem.
+      // Intencionalmente vazio: um upsert do estado inteiro violaria as RLS.
+      // Cada ação grava via supabase-mutations.ts (chamado pelo app-store).
     },
 
     async joinWaitlist(input: WaitlistInput) {

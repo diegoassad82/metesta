@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -16,6 +17,7 @@ import {
   submitWaitlist,
 } from "@/lib/repositories";
 import {
+  getBrowserClient,
   onAuthChange,
   signInWithEmail,
   signOutRemote,
@@ -41,6 +43,7 @@ import {
   type AdminAction,
 } from "@/lib/repositories/local-data";
 import type { AppDataState } from "@/lib/repositories/types";
+import { runRemoteOp, type RemoteOp } from "@/lib/repositories/supabase-mutations";
 import {
   ADMIN_USER_ID,
   createInitialLocalState,
@@ -76,6 +79,9 @@ interface AppContextValue {
   auditLog: AuditLogEntry[];
   adminReauthUntil: string | null;
   isAdmin: boolean;
+  /** Última falha ao gravar no Supabase (RLS/trigger). null quando ok ou modo local. */
+  syncError: string | null;
+  clearSyncError: () => void;
   signInLocal: (kind?: "member" | "admin") => void;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (input: { email: string; password: string; fullName: string }) => Promise<AuthResult>;
@@ -150,6 +156,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<"local" | "supabase">("local");
   const [state, setState] = useState<AppDataState>(createInitialLocalState());
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const modeRef = useRef<"local" | "supabase">("local");
 
   useEffect(() => {
     let cancelled = false;
@@ -164,6 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         adminReauthUntil: loaded.adminReauthUntil ?? null,
       });
       setMode(getResolvedMode());
+      modeRef.current = getResolvedMode();
       setReady(true);
     })();
     return () => {
@@ -198,6 +207,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     void persistAppState(state);
   }, [state, ready]);
+
+  /** Recarrega do Supabase mantendo a sessão local (ids reais, saldo e ledger pós-trigger). */
+  const refreshFromRemote = useCallback(async () => {
+    try {
+      const loaded = await loadAppState();
+      setState((s) => ({
+        ...loaded,
+        sessionUserId: s.sessionUserId,
+        adminReauthUntil: s.adminReauthUntil,
+        testacoinLedger: loaded.testacoinLedger || [],
+        reports: loaded.reports || [],
+        auditLog: loaded.auditLog || [],
+      }));
+    } catch (e) {
+      setSyncError(e instanceof Error ? e.message : "Falha ao recarregar do Supabase.");
+    }
+  }, []);
+
+  /** Aplica a escrita no Supabase após o update otimista; em erro, a recarga desfaz o otimista. */
+  const pushRemote = useCallback(
+    (op: RemoteOp | null) => {
+      if (!op || modeRef.current !== "supabase") return;
+      void (async () => {
+        let error: string | null = null;
+        try {
+          const client = getBrowserClient();
+          if (!client) throw new Error("Supabase não configurado.");
+          const res = await runRemoteOp(client, op);
+          if (!res.ok) error = res.error;
+        } catch (e) {
+          error = e instanceof Error ? e.message : "Falha ao salvar no Supabase.";
+        }
+        setSyncError(error);
+        await refreshFromRemote();
+      })();
+    },
+    [refreshFromRemote]
+  );
+
+  const clearSyncError = useCallback(() => setSyncError(null), []);
 
   const me = useMemo(
     () => state.profiles.find((p) => p.id === state.sessionUserId) || null,
@@ -280,16 +329,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateProfile = useCallback((patch: Partial<Profile>) => {
+    let op: RemoteOp | null = null;
     setState((s) => {
       const current = s.profiles.find((p) => p.id === s.sessionUserId);
       if (!current) return s;
       const safe = sanitizeOwnProfilePatch(patch, current);
+      op = { kind: "update_profile", profileId: current.id, patch: safe };
       return {
         ...s,
         profiles: s.profiles.map((p) => (p.id === current.id ? { ...p, ...safe } : p)),
       };
     });
-  }, []);
+    pushRemote(op);
+  }, [pushRemote]);
 
   const acceptTerms = useCallback(() => {
     updateProfile({ terms_accepted_at: new Date().toISOString() });
@@ -320,6 +372,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }) => {
       let ok = false;
       let error: string | undefined;
+      let op: RemoteOp | null = null;
       setState((s) => {
         if (!s.sessionUserId) {
           error = "Entre para publicar.";
@@ -330,15 +383,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
           error = gate.error;
           return s;
         }
-        ok = true;
-        return createPostInState(s, s.sessionUserId, {
+        const next = createPostInState(s, s.sessionUserId, {
           ...input,
           testacoins_amount: input.testacoins_amount,
         });
+        if (next === s) {
+          error = "Não foi possível publicar.";
+          return s;
+        }
+        ok = true;
+        op = { kind: "insert_post", post: next.posts[0] };
+        return next;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    []
+    [pushRemote]
   );
 
   const proposeConnection = useCallback(
@@ -352,6 +412,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
       let error: string | undefined;
       let ok = false;
+      let op: RemoteOp | null = null;
       setState((s) => {
         const res = createConnectionInState(s, {
           post: input.post,
@@ -366,17 +427,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return s;
         }
         ok = true;
+        if (res.connection) op = { kind: "insert_connection", connection: res.connection };
         return res.state;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    [state.sessionUserId]
+    [state.sessionUserId, pushRemote]
   );
 
   const updateConnectionStatus = useCallback(
     (id: string, status: ConnectionStatus, agreed_contact?: string) => {
       let ok = false;
       let error: string | undefined;
+      let op: RemoteOp | null = null;
       setState((s) => {
         const uid = s.sessionUserId;
         if (!uid) {
@@ -389,11 +453,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return s;
         }
         ok = true;
+        op = {
+          kind: "transition_connection",
+          id,
+          status,
+          agreed_contact: res.connection?.agreed_contact ?? null,
+        };
         return res.state;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    []
+    [pushRemote]
   );
 
   const createReview = useCallback(
@@ -408,6 +479,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!state.sessionUserId) return { ok: false, error: "Faça login." };
       let error: string | undefined;
       let ok = false;
+      let op: RemoteOp | null = null;
       setState((s) => {
         const res = createReviewInState(s, {
           ...input,
@@ -418,11 +490,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return s;
         }
         ok = true;
+        if (res.review) op = { kind: "insert_review", review: res.review };
         return res.state;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    [state.sessionUserId]
+    [state.sessionUserId, pushRemote]
   );
 
   const updateOwnPost = useCallback(
@@ -432,6 +506,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ) => {
       let ok = false;
       let error: string | undefined;
+      let op: RemoteOp | null = null;
       setState((s) => {
         if (!s.sessionUserId) {
           error = "Entre para continuar.";
@@ -443,17 +518,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return s;
         }
         ok = true;
+        op = { kind: "update_post", postId, patch };
         return res.state;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    []
+    [pushRemote]
   );
 
   const fileReport = useCallback(
     (input: { target_type: ReportTargetType; target_id: string; reason: string }) => {
       let ok = false;
       let error: string | undefined;
+      let op: RemoteOp | null = null;
       setState((s) => {
         if (!s.sessionUserId) {
           error = "Entre para denunciar.";
@@ -465,16 +543,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return s;
         }
         ok = true;
+        if (res.report) op = { kind: "insert_report", report: res.report };
         return res.state;
       });
+      pushRemote(op);
       return { ok, error };
     },
-    []
+    [pushRemote]
   );
 
   const adminAction = useCallback((action: AdminAction) => {
     let ok = false;
     let error: string | undefined;
+    let op: RemoteOp | null = null;
     setState((s) => {
       if (!s.sessionUserId) {
         error = "Entre para continuar.";
@@ -486,10 +567,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return s;
       }
       ok = true;
+      op = { kind: "admin", action };
       return res.state;
     });
+    pushRemote(op);
     return { ok, error };
-  }, []);
+  }, [pushRemote]);
 
   const joinWaitlist = useCallback(
     async (input: {
@@ -516,6 +599,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     auditLog: state.auditLog || [],
     adminReauthUntil: state.adminReauthUntil ?? null,
     isAdmin: accountRole(me) === "admin",
+    syncError,
+    clearSyncError,
     signInLocal,
     signIn,
     signUp,
