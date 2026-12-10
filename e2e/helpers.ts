@@ -18,7 +18,7 @@ async function waitForAppReady(page: Page) {
 export async function signInLocal(page: Page) {
   await page.goto("/entrar", { waitUntil: "domcontentloaded" });
   await waitForAppReady(page);
-  await page.getByText(/Backend local ativo|Supabase detectado/i).waitFor();
+  await page.getByRole("heading", { name: /Entrar no Me Testa/i }).waitFor();
   await page.locator('input[name="terms"]').check();
   await Promise.all([
     page.waitForURL(/\/explorar/, { timeout: 20_000 }),

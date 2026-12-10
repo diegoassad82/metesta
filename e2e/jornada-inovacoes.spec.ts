@@ -30,7 +30,7 @@ test.describe("Inovações de valor — roteiro, crescimento e prova", () => {
     const published = page.getByRole("article").filter({
       hasText: /checklist de carreira/i,
     });
-    await expect(published.getByText(/Roteiro de Validação/i)).toBeVisible();
+    await published.getByText(/Roteiro de Validação/i).click();
     await expect(published.getByText(/O que testar/i)).toBeVisible();
 
     // Filtro de contribuições de crescimento
