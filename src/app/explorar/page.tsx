@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ConnectModal } from "@/components/ConnectModal";
 import { EmptyState } from "@/components/EmptyState";
 import { FieldHint } from "@/components/FieldHint";
+import { FirstExchangeGuide } from "@/components/FirstExchangeGuide";
 import { MatchCard } from "@/components/MatchCard";
 import { PostCard } from "@/components/PostCard";
 import { RelampagoNotice } from "@/components/RelampagoNotice";
@@ -151,6 +152,8 @@ export default function ExplorarPage() {
             + Publicar
           </Link>
         </div>
+
+        <FirstExchangeGuide />
 
         <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
           <button
