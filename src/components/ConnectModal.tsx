@@ -4,9 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Post } from "@/lib/types";
 import { ReciprocityNotice } from "@/components/ReciprocityNotice";
-import { TermsNotice } from "@/components/TermsNotice";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
-import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
 import { checkReciprocityGate, RECIPROCITY_ERROR_CODE } from "@/lib/reciprocity";
 import {
@@ -26,7 +24,7 @@ export function ConnectModal({
   post: Post | null;
   onClose: () => void;
 }) {
-  const { me, posts, connections, proposeConnection, acceptTerms } = useApp();
+  const { me, posts, connections, proposeConnection } = useApp();
   const [message, setMessage] = useState("");
   const [scope, setScope] = useState("");
   const [hours, setHours] = useState(2);
@@ -61,7 +59,6 @@ export function ConnectModal({
       setError(reciprocity.error);
       return;
     }
-    const fd = new FormData(e.currentTarget);
     const scope_summary = scope.trim() || post.title;
     const amount =
       post.post_type === "oferta"
@@ -74,7 +71,7 @@ export function ConnectModal({
     const check = validateConnectionProposal({
       message: message.trim(),
       scope_summary,
-      termsAccepted: fd.get("terms") === "on",
+      termsAccepted: Boolean(me.terms_accepted_at),
     });
     if (!check.ok) {
       setError(check.error);
@@ -89,7 +86,6 @@ export function ConnectModal({
       }
     }
 
-    if (!me.terms_accepted_at) acceptTerms();
     const res = proposeConnection({
       post,
       message: message.trim(),
@@ -220,21 +216,9 @@ export function ConnectModal({
                 {formatTestacoins(showcaseTestacoins(post) ?? 0)}.
               </p>
             )}
-            <TestacoinsNotice compact />
-            <TermsNotice compact />
-            <label className="flex items-start gap-2 text-sm text-ink/80">
-              <input
-                type="checkbox"
-                name="terms"
-                className="mt-1"
-                disabled={blockedByReciprocity}
-              />
-              <span>
-                Aceito troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
-                obrigatória e sem compartilhar dados sensíveis/sigilosos. Gratificação financeira,
-                se houver, é voluntária e separada dos TestaCoins.
-              </span>
-            </label>
+            <p className="text-xs text-slate-500">
+              Gratificação financeira, se houver, é voluntária e separada dos TestaCoins.
+            </p>
             {error ? (
               <p className="text-sm font-semibold text-red-700" data-error-code={RECIPROCITY_ERROR_CODE}>
                 {error}

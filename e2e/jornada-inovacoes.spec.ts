@@ -20,7 +20,6 @@ test.describe("Inovações de valor — roteiro, crescimento e prova", () => {
     await page.getByLabel(/O que testar/i).fill("Checklist completo até o envio do pitch");
     await page.getByLabel(/Onde costuma falhar/i).fill("Priorização confusa das etapas");
     await page.getByLabel(/Retorno esperado/i).fill("3 fricções + sugestões objetivas");
-    await page.getByRole("checkbox", { name: /Confirmo publicação voluntária/i }).check();
     await Promise.all([
       page.waitForURL(/\/explorar/, { timeout: 20_000 }),
       page.getByRole("button", { name: /Publicar no palco/i }).click(),

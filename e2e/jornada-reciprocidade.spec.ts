@@ -66,8 +66,8 @@ test.describe("Reciprocidade após a 1.ª entrega", () => {
       .fill(
         "Contribuição genuína: revisão de currículo/portfólio e feedback prático de mercado, com valor em TC."
       );
-    await page.getByRole("checkbox", { name: /contribuição de crescimento/i }).check();
-    await page.getByRole("checkbox", { name: /Confirmo publicação voluntária/i }).check();
+    await page.getByText(/^Contribuição de crescimento profissional$/i).click();
+    await expect(page.getByRole("checkbox", { name: /contribuição de crescimento/i })).toBeChecked();
     await Promise.all([
       page.waitForURL(/\/explorar/, { timeout: 20_000 }),
       page.getByRole("button", { name: /Publicar no palco/i }).click(),
@@ -83,8 +83,6 @@ test.describe("Reciprocidade após a 1.ª entrega", () => {
       .getByLabel(/Mensagem inicial/i)
       .fill("Agora com oferta ativa, quero combinar a mentoria de carreira.");
     await dialog2.getByLabel(/Resumo de escopo/i).fill("1 sessão de pitch");
-    const terms = dialog2.locator('input[name="terms"]');
-    await terms.check();
     await dialog2.getByRole("button", { name: /Propor troca/i }).click();
     await expect(page.getByText(/Interesse enviado/i)).toBeVisible({ timeout: 15_000 });
   });

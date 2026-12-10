@@ -43,26 +43,46 @@ export function FirstExchangeGuide() {
     },
   ];
 
+  const doneCount = steps.filter((s) => s.done).length;
+
   return (
-    <section
-      aria-label="Sua primeira troca"
-      className="mb-6 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5 sm:p-6 space-y-4"
-    >
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Primeira troca em 7 dias</p>
-        <h2 className="font-display text-xl font-bold">Seu caminho até a primeira troca</h2>
+    <section aria-label="Sua primeira troca" className="card mb-6 space-y-5 p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-emerald-700">Primeira troca em 7 dias</p>
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight">Seu caminho até a primeira troca</h2>
+        </div>
+        <div className="flex min-w-[160px] items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+          </div>
+          <span className="text-sm font-bold text-slate-600">
+            {doneCount} de {steps.length}
+          </span>
+        </div>
       </div>
-      <ol className="space-y-2 text-sm">
+
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => (
-          <li key={s.label} className="flex flex-wrap items-center gap-2">
-            <span aria-hidden className={`font-bold ${s.done ? "text-emerald-700" : "text-ink/40"}`}>
-              {s.done ? "✓" : `${i + 1}.`}
+          <li
+            key={s.label}
+            className={`flex flex-col gap-2 rounded-2xl border p-4 ${
+              s.done ? "border-emerald-200 bg-emerald-50/60" : "border-slate-200 bg-white"
+            }`}
+          >
+            <span
+              aria-hidden
+              className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${
+                s.done ? "bg-emerald-600 text-white" : i === doneCount ? "border-2 border-emerald-600 text-emerald-700" : "bg-slate-100 text-slate-500"
+              }`}
+            >
+              {s.done ? "✓" : i + 1}
             </span>
-            <span className={s.done ? "text-ink/55 line-through" : "font-semibold"}>{s.label}</span>
-            {s.detail && !s.done ? <span className="text-xs text-ink/55">{s.detail}</span> : null}
+            <p className={`text-sm font-bold leading-snug ${s.done ? "text-slate-500 line-through" : "text-ink"}`}>{s.label}</p>
+            {s.detail && !s.done ? <p className="text-xs leading-relaxed text-slate-500">{s.detail}</p> : null}
             {s.href ? (
-              <Link href={s.href} className="text-xs font-bold text-emerald-800 underline">
-                {s.cta}
+              <Link href={s.href} className="mt-auto text-sm font-bold text-emerald-700 hover:text-emerald-800">
+                {s.cta} →
               </Link>
             ) : null}
           </li>
@@ -71,15 +91,15 @@ export function FirstExchangeGuide() {
 
       {!progress.hasOffer ? (
         <div>
-          <p className="text-sm font-semibold mb-2">Todo mundo sabe fazer algo. Ideias para começar:</p>
+          <p className="mb-2 text-sm font-bold">Todo mundo sabe fazer algo. Ideias para começar:</p>
           <div className="flex flex-wrap gap-2">
             {STARTER_SKILLS.map((skill) => (
               <Link
                 key={skill}
                 href={`/publicar?tipo=oferta&titulo=${encodeURIComponent(skill)}`}
-                className="rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-900"
+                className="chip h-8 border border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
               >
-                {skill}
+                + {skill}
               </Link>
             ))}
           </div>
@@ -88,16 +108,16 @@ export function FirstExchangeGuide() {
 
       {!progress.hasConnection && picks.length ? (
         <div>
-          <p className="text-sm font-semibold mb-2">3 trocas para começar agora:</p>
+          <p className="mb-2 text-sm font-bold">3 trocas para começar agora:</p>
           <ul className="grid gap-2 sm:grid-cols-3">
             {picks.map((m) => (
-              <li key={m.post.id} className="rounded-2xl border border-ink/10 bg-white p-3 text-sm">
-                <p className="text-[11px] font-bold uppercase text-ink/50">
+              <li key={m.post.id} className="rounded-2xl border border-slate-200 bg-white p-3 text-sm">
+                <span className={`chip ${m.post.post_type === "oferta" ? "chip-oferta" : "chip-busca"}`}>
                   {m.post.post_type === "oferta" ? "Oferta" : "Busca"}
                   {m.score ? ` · ${m.score}%` : ""}
-                </p>
-                <p className="font-semibold leading-snug">{m.post.title}</p>
-                <p className="text-xs text-ink/55 mt-1">{m.reasons[0]}</p>
+                </span>
+                <p className="mt-2 font-bold leading-snug">{m.post.title}</p>
+                <p className="mt-1 text-xs text-slate-500">{m.reasons[0]}</p>
               </li>
             ))}
           </ul>

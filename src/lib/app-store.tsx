@@ -44,6 +44,7 @@ import {
   type AdminAction,
 } from "@/lib/repositories/local-data";
 import type { AppDataState } from "@/lib/repositories/types";
+import { TERMS_VERSION } from "@/lib/terms";
 import { runRemoteOp, type RemoteOp } from "@/lib/repositories/supabase-mutations";
 import {
   ADMIN_USER_ID,
@@ -390,9 +391,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     pushRemote(op);
   }, [pushRemote]);
 
+  /** Aceite único dos termos. No Supabase o registro é feito pelo servidor (/api/termos), com trilha de auditoria. */
   const acceptTerms = useCallback(() => {
-    updateProfile({ terms_accepted_at: new Date().toISOString() });
-  }, [updateProfile]);
+    const now = new Date().toISOString();
+    setState((s) => ({
+      ...s,
+      profiles: s.profiles.map((p) => (p.id === s.sessionUserId ? { ...p, terms_accepted_at: now } : p)),
+    }));
+    if (modeRef.current !== "supabase") return;
+    void fetch("/api/termos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ version: TERMS_VERSION }),
+    })
+      .then(async (res) => {
+        if (!res.ok) console.warn("[termos] aceite não registrado", res.status);
+        await refreshFromRemote();
+      })
+      .catch(() => console.warn("[termos] aceite não registrado"));
+  }, [refreshFromRemote]);
 
   const createPost = useCallback(
     (input: {

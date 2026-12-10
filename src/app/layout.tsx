@@ -4,6 +4,7 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { MobileNav } from "@/components/MobileNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { TermsGate } from "@/components/TermsGate";
 import { Providers } from "@/app/providers";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="min-h-[70vh] min-w-0 pb-20 lg:pb-0">{children}</main>
           <SiteFooter />
           <MobileNav />
+          <TermsGate />
         </Providers>
       </body>
     </html>

@@ -27,7 +27,7 @@ describe("Publicar — formulário aberto", () => {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
   });
 
-  it("bloqueia sem termos e publica com tags + roteiro de 3 pontos", async () => {
+  it("publica com tags + roteiro de 3 pontos", async () => {
     const user = userEvent.setup();
     renderWithApp(<PublicarPage />);
     await screen.findByText(/Cadastrar oportunidade/i);
@@ -57,10 +57,6 @@ describe("Publicar — formulário aberto", () => {
     await user.click(screen.getByText(/Teste Relâmpago/i));
 
     await user.click(screen.getByRole("button", { name: /Publicar no palco/i }));
-    expect(await screen.findByText(/Aceite os termos/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("checkbox", { name: /Confirmo publicação voluntária/i }));
-    await user.click(screen.getByRole("button", { name: /Publicar no palco/i }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/explorar"));
 
@@ -74,4 +70,13 @@ describe("Publicar — formulário aberto", () => {
     expect(created.validation_where_fails).toMatch(/contexto/i);
     expect(created.validation_expected_return).toMatch(/falhas/i);
   }, 15000);
+
+  it("não repete o aviso de termos para quem já aceitou", async () => {
+    const state = createInitialLocalState();
+    state.sessionUserId = LOCAL_USER_ID;
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+    renderWithApp(<PublicarPage />);
+    expect(await screen.findByText(/Você aceitou os termos em/i)).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /Confirmo publicação voluntária/i })).not.toBeInTheDocument();
+  });
 });

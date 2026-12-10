@@ -20,7 +20,6 @@ test.describe("Jornada de Match", () => {
     await page
       .getByLabel(/Descrição objetiva/i)
       .fill("Preciso de pessoas reais testando meu fluxo de agente sem dados sensíveis.");
-    await page.getByRole("checkbox", { name: /Confirmo publicação voluntária/i }).check();
     await Promise.all([
       page.waitForURL(/\/explorar/, { timeout: 20_000 }),
       page.getByRole("button", { name: /Publicar no palco/i }).click(),
@@ -36,9 +35,6 @@ test.describe("Jornada de Match", () => {
     await dialog.getByLabel(/Mensagem inicial/i).fill("Posso ajudar validando o fluxo com repertório real.");
     await dialog.getByLabel(/Resumo de escopo/i).fill("1 sessão remota + feedback escrito");
     await expect(dialog.getByText(/\d+ TestaCoins/i).first()).toBeVisible();
-    const terms = dialog.locator('input[name="terms"]');
-    await terms.scrollIntoViewIfNeeded();
-    await terms.check();
     const submit = dialog.getByRole("button", { name: /Propor troca/i });
     await submit.scrollIntoViewIfNeeded();
     await submit.click({ force: true });

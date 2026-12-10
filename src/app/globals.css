@@ -42,10 +42,7 @@ body {
 }
 
 .stage-bg {
-  background:
-    radial-gradient(1200px 500px at 10% -10%, rgba(5, 150, 105, 0.14), transparent 60%),
-    radial-gradient(900px 420px at 90% 0%, rgba(245, 158, 11, 0.12), transparent 55%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+  background: var(--surface);
 }
 
 .stage-grid {
@@ -57,22 +54,22 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-ink/15 bg-white px-5 py-3 font-semibold text-ink/80 transition hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold text-ink transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700;
   }
   .btn-ghost {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg font-semibold text-ink/70 transition hover:bg-ink/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700;
   }
   .field {
-    @apply w-full min-w-0 rounded-xl border border-ink/15 bg-white px-4 py-3 text-base sm:text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/30 break-words;
+    @apply w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 placeholder:text-slate-400 hover:border-slate-300 text-base sm:text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/30 break-words;
   }
   .field-bare {
     @apply text-base sm:text-sm;
   }
   .label {
-    @apply mb-1 block text-sm font-semibold text-ink/80;
+    @apply mb-1.5 block text-sm font-bold text-ink;
   }
   .field-hint {
     @apply break-words;
