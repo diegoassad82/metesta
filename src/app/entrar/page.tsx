@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TermsNotice } from "@/components/TermsNotice";
 import { useApp } from "@/lib/app-store";
-import { isDemoLoginEnabled } from "@/lib/supabase/config";
+import { isDemoLoginEnabled, isMisconfiguredProduction } from "@/lib/supabase/config";
 
 type Tab = "entrar" | "criar";
 
 export default function EntrarPage() {
-  const { me, signInLocal, signIn, signUp, acceptTerms, mode } = useApp();
+  const { me, signInLocal, signIn, signUp, acceptTerms, mode, ready } = useApp();
   const router = useRouter();
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -30,6 +30,17 @@ export default function EntrarPage() {
     if (!me.terms_accepted_at) acceptTerms();
     router.push("/explorar");
   }, [pending, me, acceptTerms, router]);
+
+  if (ready && isMisconfiguredProduction(mode)) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-16 text-center">
+        <h1 className="font-display text-2xl font-bold mb-3">Login indisponível</h1>
+        <p className="text-ink/60">
+          Não foi possível conectar ao servidor de contas. Tente novamente em alguns minutos.
+        </p>
+      </div>
+    );
+  }
 
   if (me && !pending) {
     return (

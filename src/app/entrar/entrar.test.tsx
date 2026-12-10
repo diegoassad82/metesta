@@ -16,6 +16,7 @@ vi.mock("next/link", () => ({
 const app = {
   me: null as null | { full_name: string; terms_accepted_at: string | null },
   mode: "supabase" as "local" | "supabase",
+  ready: true,
   signInLocal: vi.fn(),
   signIn: vi.fn(),
   signUp: vi.fn(),
@@ -86,5 +87,15 @@ describe("Entrar", () => {
     await user.click(screen.getByRole("button", { name: /Continuar neste dispositivo/i }));
     expect(app.signInLocal).toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/explorar");
+  });
+
+  it("em produção sem Supabase não oferece login demo", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    app.mode = "local";
+    render(<EntrarPage />);
+    expect(screen.getByText(/Login indisponível/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Continuar neste dispositivo/i })).toBeNull();
+    expect(screen.queryByText(/moderação/i)).toBeNull();
+    vi.unstubAllEnvs();
   });
 });
