@@ -24,18 +24,18 @@ export const APP_SCREENS = [
     description: "Oferecer ou procurar / validar",
   },
   {
-    id: "conexoes",
-    href: "/conexoes",
-    label: "Conexões",
-    shortLabel: "Conexões",
-    description: "Recebidas, enviadas, andamento e concluídas",
+    id: "trocas",
+    href: "/trocas",
+    label: "Trocas",
+    shortLabel: "Trocas",
+    description: "Minhas trocas: para responder, enviadas, andamento e concluídas",
   },
   {
     id: "carteira",
     href: "/carteira",
     label: "Perfil & Carteira",
     shortLabel: "Carteira",
-    description: "Perfil, reputação, saldo e extrato de Testacoins",
+    description: "Perfil, reputação, saldo e extrato de TestaCoins",
   },
 ] as const;
 

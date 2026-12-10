@@ -143,8 +143,8 @@ export function ConnectModal({
               Interesse enviado com <strong>{formatAgreementLabel(
                 post.post_type === "oferta" ? showcaseTestacoins(post) ?? 0 : hoursToTestacoins(hours)
               )}</strong>{" "}
-              registrados na troca. Acompanhe em <strong>Conexões</strong>. O contato só é revelado
-              após aceite. Testacoins só movem na conclusão e no OK.
+              registrados na troca. Acompanhe em <strong>Minhas trocas</strong>. O contato só é revelado
+              após aceite. TestaCoins só movem na conclusão e no OK.
             </p>
             <button type="button" className="btn-primary w-full" onClick={onClose}>
               Entendi
@@ -232,7 +232,7 @@ export function ConnectModal({
               <span>
                 Aceito troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
                 obrigatória e sem compartilhar dados sensíveis/sigilosos. Gratificação financeira,
-                se houver, é voluntária e separada dos Testacoins.
+                se houver, é voluntária e separada dos TestaCoins.
               </span>
             </label>
             {error ? (

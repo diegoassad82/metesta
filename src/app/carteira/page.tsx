@@ -27,7 +27,7 @@ export default function CarteiraPage() {
         </p>
         <h1 className="font-display text-2xl font-bold mb-3">Entre para ver seu saldo</h1>
         <p className="text-ink/60 mb-6 text-sm leading-relaxed">
-          Aqui ficam seu perfil, reputação, saldo de Testacoins e o extrato das trocas acordadas.
+          Aqui ficam seu perfil, reputação, saldo de TestaCoins e o extrato das trocas acordadas.
         </p>
         <Link href="/entrar" className="btn-primary">
           Entrar
@@ -84,7 +84,7 @@ export default function CarteiraPage() {
         </div>
 
         <section className="mb-10">
-          <h2 className="font-display text-xl font-bold mb-3">Carteira de Testacoins</h2>
+          <h2 className="font-display text-xl font-bold mb-3">Carteira de TestaCoins</h2>
           <TestacoinsNotice compact />
           <div className="mt-3 space-y-2">
             {ledger.map((e) => (

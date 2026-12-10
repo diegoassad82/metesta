@@ -39,7 +39,7 @@ test.describe("Inovações de valor — roteiro, crescimento e prova", () => {
     await expect(page.getByText(/Crescimento profissional/i).first()).toBeVisible();
 
     // Pós-troca → Cartão de Prova (usa fluxo seed: aceitar + concluir Mariana)
-    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await page.goto("/trocas", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
     await page.getByRole("button", { name: /^Aceitar$/i }).click();
     await page.getByRole("button", { name: /Em Andamento/i }).click();
@@ -62,6 +62,6 @@ test.describe("Inovações de valor — roteiro, crescimento e prova", () => {
     ).toBeVisible();
     const proofText = await dialog.locator("pre").innerText();
     expect(proofText.toLowerCase()).not.toContain("gorjeta");
-    expect(proofText).toMatch(/\d+ Testacoins/);
+    expect(proofText).toMatch(/\d+ TestaCoins/);
   });
 });

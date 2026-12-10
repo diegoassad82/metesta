@@ -35,7 +35,7 @@ test.describe("Jornada de Match", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel(/Mensagem inicial/i).fill("Posso ajudar validando o fluxo com repertório real.");
     await dialog.getByLabel(/Resumo de escopo/i).fill("1 sessão remota + feedback escrito");
-    await expect(dialog.getByText(/\d+ Testacoins/i).first()).toBeVisible();
+    await expect(dialog.getByText(/\d+ TestaCoins/i).first()).toBeVisible();
     const terms = dialog.locator('input[name="terms"]');
     await terms.scrollIntoViewIfNeeded();
     await terms.check();
@@ -43,6 +43,6 @@ test.describe("Jornada de Match", () => {
     await submit.scrollIntoViewIfNeeded();
     await submit.click({ force: true });
     await expect(page.getByText(/Interesse enviado/i)).toBeVisible();
-    await expect(page.getByText(/\d+ Testacoins/i).first()).toBeVisible();
+    await expect(page.getByText(/\d+ TestaCoins/i).first()).toBeVisible();
   });
 });

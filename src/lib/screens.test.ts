@@ -8,14 +8,14 @@ describe("APP_SCREENS — as 5 telas do protótipo", () => {
       "vitrine",
       "explorar",
       "publicar",
-      "conexoes",
+      "trocas",
       "carteira",
     ]);
     expect(APP_SCREENS.map((s) => s.href)).toEqual([
       "/",
       "/explorar",
       "/publicar",
-      "/conexoes",
+      "/trocas",
       "/carteira",
     ]);
   });

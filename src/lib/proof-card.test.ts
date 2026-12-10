@@ -26,7 +26,7 @@ describe("Cartão de Prova de Execução", () => {
 
     const text = formatProofCardText(data);
     expect(text).toMatch(/Cartão de Prova de Execução/i);
-    expect(text).toMatch(/20 Testacoins/);
+    expect(text).toMatch(/20 TestaCoins/);
     expect(text).toMatch(/Gratificação financeira voluntária: sim/);
     expect(text).toMatch(/Selo: Aberto a contratação\/parceria/);
     expect(text.toLowerCase()).not.toContain("gorjeta");

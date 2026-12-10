@@ -7,7 +7,7 @@ export function TestacoinsNotice({ compact = false }: { compact?: boolean }) {
         compact ? "px-3 py-2 text-[11px] leading-snug" : "px-3.5 py-3 text-xs leading-relaxed"
       }`}
     >
-      <p className="font-bold mb-0.5">Sobre Testacoins</p>
+      <p className="font-bold mb-0.5">Sobre TestaCoins</p>
       <p>{TESTACOINS_NOTICE}</p>
     </div>
   );

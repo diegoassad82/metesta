@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DeliveryActions } from "@/components/DeliveryActions";
+import { initials } from "@/components/PostCard";
 import { ReviewModal } from "@/components/ReviewModal";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { formatTestacoins } from "@/lib/pricing";
@@ -28,13 +29,15 @@ function AuctionCompare({
   if (!groups.size) return null;
   return (
     <section className="mb-6 space-y-3" aria-label="Leilão reverso">
-      <h2 className="font-display text-lg font-bold">Leilão reverso</h2>
+      <h2 className="flex items-center gap-2 text-lg font-extrabold">
+        <span className="chip chip-dynamic">Leilão reverso</span> Compare as propostas
+      </h2>
       {[...groups.entries()].map(([postId, items]) => {
         const ranked = [...items].sort(
           (a, b) => (a.estimated_hours ?? 999) - (b.estimated_hours ?? 999)
         );
         return (
-          <article key={postId} className="rounded-2xl border border-ink/10 bg-white p-4">
+          <article key={postId} className="card p-4">
             <p className="text-sm font-semibold">{ranked[0]?.post?.title}</p>
             <ol className="mt-2 space-y-1 text-sm text-ink/70">
               {ranked.map((item, index) => (
@@ -55,13 +58,57 @@ function AuctionCompare({
 type Panel = "recebidas" | "enviadas" | "andamento" | "concluidas";
 
 const tabs: { id: Panel; label: string }[] = [
-  { id: "recebidas", label: "Recebidas" },
+  { id: "recebidas", label: "Para responder" },
   { id: "enviadas", label: "Enviadas" },
-  { id: "andamento", label: "Em Andamento" },
+  { id: "andamento", label: "Em andamento" },
   { id: "concluidas", label: "Concluídas" },
 ];
 
-export default function ConexoesPage() {
+const STATUS_CHIP: Record<string, { label: string; className: string }> = {
+  pendente: { label: "Aguardando resposta", className: "chip-urgent" },
+  aceita: { label: "Em andamento", className: "chip-live" },
+  concluida: { label: "Concluída", className: "chip-oferta" },
+  recusada: { label: "Recusada", className: "chip-neutral" },
+  cancelada: { label: "Cancelada", className: "chip-neutral" },
+};
+
+const STEPS = ["Proposta", "Aceite", "Entrega", "Avaliação"] as const;
+
+function TradeSteps({ status, reviewed }: { status: string; reviewed: boolean }) {
+  const done =
+    status === "pendente" ? 1 : status === "aceita" ? 2 : status === "concluida" ? (reviewed ? 4 : 3) : 1;
+  return (
+    <ol className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-slate-500" aria-label="Etapas da troca">
+      {STEPS.map((step, i) => {
+        const isDone = i < done;
+        const isCurrent = i === done;
+        return (
+          <li key={step} className="flex min-w-0 flex-1 items-center gap-1.5 last:flex-none">
+            <span
+              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[11px] ${
+                isDone
+                  ? "bg-emerald-600 text-white"
+                  : isCurrent
+                    ? "border-2 border-emerald-600"
+                    : "border-2 border-slate-200"
+              }`}
+              aria-hidden
+            >
+              {isDone ? "✓" : ""}
+            </span>
+            <span className={`truncate ${isDone ? "text-emerald-700" : isCurrent ? "text-ink" : ""}`}>
+              {step}
+              {isDone ? <span className="sr-only"> (feito)</span> : null}
+            </span>
+            {i < STEPS.length - 1 ? <span className="h-0.5 min-w-3 flex-1 bg-slate-200" aria-hidden /> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export default function TrocasPage() {
   const { me, connections, updateConnectionStatus, reviews, fileReport, mode } = useApp();
   const [filter, setFilter] = useState<Panel>("recebidas");
   const [reviewTarget, setReviewTarget] = useState<Connection | null>(null);
@@ -73,6 +120,23 @@ export default function ConexoesPage() {
       (c) => c.requester_id === me.id || c.owner_id === me.id
     );
   }, [connections, me]);
+
+  const panelOf = (c: Connection, myId: string): Panel | null => {
+    if (c.status === "pendente") return c.owner_id === myId ? "recebidas" : "enviadas";
+    if (c.status === "aceita") return "andamento";
+    if (c.status === "concluida") return "concluidas";
+    return null;
+  };
+
+  const counts = useMemo(() => {
+    const out: Record<Panel, number> = { recebidas: 0, enviadas: 0, andamento: 0, concluidas: 0 };
+    if (!me) return out;
+    for (const c of mine) {
+      const panel = panelOf(c, me.id);
+      if (panel) out[panel] += 1;
+    }
+    return out;
+  }, [mine, me]);
 
   const list = useMemo(() => {
     if (!me) return [];
@@ -93,7 +157,7 @@ export default function ConexoesPage() {
   if (!me) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
-        <h1 className="font-display text-2xl font-bold mb-3">Minhas Conexões</h1>
+        <h1 className="font-display text-2xl font-bold mb-3">Minhas trocas</h1>
         <p className="text-ink/60 mb-6">Entre para ver propostas e trocas com pessoas reais.</p>
         <Link href="/entrar" className="btn-primary">
           Entrar
@@ -111,26 +175,44 @@ export default function ConexoesPage() {
     <div className="stage-bg min-h-[70vh] py-8 sm:py-10">
       <div className="page-shell max-w-3xl mx-auto min-w-0">
         <h1 className="font-display text-3xl font-extrabold tracking-tight mb-2">
-          Minhas Conexões
+          Minhas trocas
         </h1>
-        <p className="text-sm text-ink/60 mb-6 leading-relaxed">
-          Recebidas, enviadas, em andamento e concluídas — com o valor acordado em Testacoins.
-          Contato só após aceite. Pessoas reais, sem bots.
+        <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+          Tudo o que você propôs ou recebeu, do pedido até a avaliação, com o valor acordado em
+          TestaCoins. Contato só após o aceite. Pessoas reais, sem bots.
         </p>
 
-        <div className="flex flex-wrap gap-2 mb-6">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setFilter(t.id)}
-              className={`rounded-xl px-3 py-2 text-sm font-bold ${
-                filter === t.id ? "bg-ink text-white" : "bg-white border border-ink/10"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div
+          className="mb-6 flex flex-wrap gap-1 rounded-2xl bg-slate-200/60 p-1"
+          role="group"
+          aria-label="Filtrar trocas"
+        >
+          {tabs.map((t) => {
+            const active = filter === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(t.id)}
+                className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-bold transition ${
+                  active ? "bg-white text-ink shadow-sm" : "text-slate-600 hover:text-ink"
+                }`}
+              >
+                {t.label}
+                {counts[t.id] ? (
+                  <span
+                    aria-hidden
+                    className={`rounded-full px-1.5 text-[11px] leading-5 ${
+                      t.id === "recebidas" ? "bg-emerald-600 text-white" : "bg-slate-300/70 text-slate-700"
+                    }`}
+                  >
+                    {counts[t.id]}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
 
         {me ? (
@@ -154,18 +236,22 @@ export default function ConexoesPage() {
             const contact = visibleAgreedContact(me.id, c);
 
             return (
-              <article
-                key={c.id}
-                className="rounded-2xl border border-ink/10 bg-white p-5 shadow-sm"
-              >
-                <div className="mb-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                    {c.status}
-                  </p>
-                  <h2 className="font-display text-lg font-bold mt-1">
+              <article key={c.id} className="card p-5">
+                <div className="mb-4 flex items-start gap-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[13px] font-extrabold text-blue-800"
+                    aria-hidden
+                  >
+                    {other ? initials(other.full_name) : "?"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                  <span className={`chip ${STATUS_CHIP[c.status]?.className ?? "chip-neutral"}`}>
+                    {STATUS_CHIP[c.status]?.label ?? c.status}
+                  </span>
+                  <h2 className="mt-1.5 text-lg font-extrabold leading-snug break-words">
                     {c.post?.title || "Oportunidade"}
                   </h2>
-                  <p className="text-sm text-ink/60">
+                  <p className="text-sm text-slate-600">
                     Com{" "}
                     {other ? (
                       <Link
@@ -179,21 +265,23 @@ export default function ConexoesPage() {
                     )}{" "}
                     · {side ? EXCHANGE_SIDE_LABEL[side] : iAmOwner ? "Você publicou" : "Você propôs"}
                   </p>
+                  </div>
                 </div>
+                <TradeSteps status={c.status} reviewed={alreadyReviewed} />
                 <p className="text-sm text-ink/70 mb-2">
                   <strong>Mensagem:</strong> {c.message}
                 </p>
                 <p className="text-sm text-ink/70 mb-2">
                   <strong>Escopo:</strong> {c.scope_summary}
                 </p>
-                <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2">
+                <div className="mb-3 rounded-xl bg-amber-50/80 px-3 py-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <TestacoinsBadge
                       amount={c.testacoins_amount}
                       size="sm"
                       hint={
                         c.post?.post_type === "busca"
-                          ? "Proposta em horas. Os Testacoins entram no OK da conclusão."
+                          ? "Proposta em horas. Os TestaCoins entram no OK da conclusão."
                           : "Custo ou rendimento registrado. Move só na conclusão."
                       }
                     />
@@ -223,16 +311,16 @@ export default function ConexoesPage() {
                   </p>
                 </div>
                 {contact ? (
-                  <p className="text-sm rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-emerald-950 mb-3">
+                  <p className="text-sm rounded-xl bg-emerald-50 px-3 py-2.5 text-emerald-950 mb-3">
                     <strong>Canal de contato:</strong> {contact}
                   </p>
                 ) : (
                   <p className="text-xs text-ink/50 mb-3">
-                    Contato oculto até o aceite da conexão.
+                    Contato oculto até o aceite da troca.
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                   {iAmOwner && c.status === "pendente" ? (
                     <>
                       <button
@@ -327,7 +415,7 @@ export default function ConexoesPage() {
         </div>
 
         {!list.length ? (
-          <p className="text-center text-ink/50 py-16">Nenhuma conexão neste painel.</p>
+          <p className="text-center text-slate-500 py-16">Nenhuma troca neste painel.</p>
         ) : null}
       </div>
 

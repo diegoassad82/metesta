@@ -17,7 +17,7 @@ const t = (daysAgo: number) =>
 
 /**
  * Seed realista: profissionais em recolocação, empresas buscando soluções,
- * criadores validando protótipos/fluxos de IA com pessoas reais + Testacoins.
+ * criadores validando protótipos/fluxos de IA com pessoas reais + TestaCoins.
  */
 export const seedProfiles: Profile[] = [
   {

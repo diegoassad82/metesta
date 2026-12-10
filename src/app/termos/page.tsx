@@ -36,7 +36,7 @@ export default function TermosPage() {
               subordinação, sociedade, agência ou obrigação trabalhista entre os participantes nem com a plataforma.
             </li>
             <li>
-              <strong>Gratificação voluntária e Testacoins:</strong> Os <strong>Testacoins (TC)</strong> são créditos
+              <strong>Gratificação voluntária e TestaCoins:</strong> Os <strong>TestaCoins (TC)</strong> são créditos
               internos de reciprocidade da comunidade, sem valor monetário e sem conversão automática em dinheiro.
               Qualquer gratificação financeira fora dos TC é 100% espontânea e opcional, nunca exigida como pagamento
               ou gratificação obrigatória.

@@ -49,8 +49,8 @@ export function ProofCard(props: ProofCardInput) {
           <dd className="inline">{data.scope}</dd>
         </div>
         <div>
-          <dt className="sr-only">Testacoins</dt>
-          <dd className="inline">{data.testacoins} Testacoins</dd>
+          <dt className="sr-only">TestaCoins</dt>
+          <dd className="inline">{data.testacoins} TestaCoins</dd>
         </div>
         <div>
           <dt className="inline font-bold text-ink/90">Nota: </dt>

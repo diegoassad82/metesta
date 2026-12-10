@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import ConexoesPage from "@/app/conexoes/page";
+import TrocasPage from "@/app/trocas/page";
 import { LOCAL_STORAGE_KEY } from "@/lib/constants";
 import { createInitialLocalState, LOCAL_USER_ID } from "@/lib/seed";
 import { renderWithApp, screen, waitFor } from "@/test/render";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => "/conexoes",
+  usePathname: () => "/trocas",
 }));
 
 vi.mock("next/link", () => ({
@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-describe("Conexões e pós-troca", () => {
+describe("Minhas trocas e pós-troca", () => {
   beforeEach(() => {
     const state = createInitialLocalState();
     state.sessionUserId = LOCAL_USER_ID;
@@ -25,8 +25,8 @@ describe("Conexões e pós-troca", () => {
 
   it("aceita recebida, libera contato, conclui e avalia", async () => {
     const user = userEvent.setup();
-    renderWithApp(<ConexoesPage />);
-    await screen.findByText(/Minhas Conexões/i);
+    renderWithApp(<TrocasPage />);
+    await screen.findByText(/Minhas trocas/i);
 
     // Recebidas (seed conn-0)
     expect(await screen.findByText(/usabilidade no meu fluxo/i)).toBeInTheDocument();
@@ -67,8 +67,8 @@ describe("Conexões e pós-troca", () => {
 
   it("mostra painéis Enviadas e Recebidas", async () => {
     const user = userEvent.setup();
-    renderWithApp(<ConexoesPage />);
-    await screen.findByText(/Minhas Conexões/i);
+    renderWithApp(<TrocasPage />);
+    await screen.findByText(/Minhas trocas/i);
     await user.click(screen.getByRole("button", { name: /^Enviadas$/i }));
     expect(await screen.findByText(/onboarding/i)).toBeInTheDocument();
   });

@@ -90,7 +90,7 @@ describe("Reciprocidade após a 1.ª entrega concluída", () => {
       scope_summary: "1 sessão",
       testacoins_amount: 20,
     });
-    expect(blocked.error).toMatch(/oferta ativa|Testacoins|mentoria|currículo/i);
+    expect(blocked.error).toMatch(/oferta ativa|TestaCoins|mentoria|currículo/i);
 
     const busca = state.posts.find((p) => p.id === "post-diego-1")!;
     const helping = createConnectionInState(state, {

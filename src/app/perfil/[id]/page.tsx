@@ -6,7 +6,7 @@ import { PostCard } from "@/components/PostCard";
 import { TestacoinsBadge } from "@/components/TestacoinsBadge";
 import { TestacoinsNotice } from "@/components/TestacoinsNotice";
 import { useApp } from "@/lib/app-store";
-import { computeProfileSeals } from "@/lib/dynamics";
+import { computeProfileSeals, SEAL_CHIP_CLASS } from "@/lib/dynamics";
 
 export default function PerfilPage() {
   const params = useParams<{ id: string }>();
@@ -80,7 +80,7 @@ export default function PerfilPage() {
               {seals.map((s) => (
                 <span
                   key={s.id}
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-900"
+                  className={`chip ${SEAL_CHIP_CLASS[s.id]}`}
                 >
                   {s.label}
                 </span>
@@ -99,7 +99,7 @@ export default function PerfilPage() {
 
         {isMe ? (
           <section className="mb-10">
-            <h2 className="font-display text-xl font-bold mb-3">Extrato de Testacoins</h2>
+            <h2 className="font-display text-xl font-bold mb-3">Extrato de TestaCoins</h2>
             <TestacoinsNotice compact />
             <div className="mt-3 space-y-2">
               {ledger.map((e) => (

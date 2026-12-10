@@ -7,17 +7,17 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     await resetClientState(page);
     await signInLocal(page);
 
-    await page.goto("/conexoes", { waitUntil: "domcontentloaded" });
+    await page.goto("/trocas", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
-    await expect(page.getByRole("heading", { name: /Minhas Conexões/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Minhas trocas/i })).toBeVisible();
 
     await page.getByRole("button", { name: /^Aceitar$/i }).click();
     await page.getByRole("button", { name: /Em Andamento/i }).click();
     await expect(page.getByText(/Canal de contato/i).first()).toBeVisible();
 
-    // Conclui a troca com Mariana (oferta resgatada = débito de Testacoins do usuário local)
+    // Conclui a troca com Mariana (oferta resgatada = débito de TestaCoins do usuário local)
     const marianaCard = page.getByRole("article").filter({ hasText: /artes estratégicas/i });
-    await expect(marianaCard.getByText(/\d+ Testacoins/i)).toBeVisible();
+    await expect(marianaCard.getByText(/\d+ TestaCoins/i)).toBeVisible();
     await marianaCard.getByRole("button", { name: /Marcar como concluída/i }).click();
     await page.getByRole("button", { name: /Concluídas/i }).click();
 
@@ -34,12 +34,12 @@ test.describe("Jornada de Conclusão e Reputação", () => {
     // Extrato / saldo na tela Perfil & Carteira após débito
     await page.goto("/carteira", { waitUntil: "domcontentloaded" });
     await waitForAppReady(page);
-    await expect(page.getByText(/Carteira de Testacoins/i)).toBeVisible();
+    await expect(page.getByText(/Carteira de TestaCoins/i)).toBeVisible();
     await expect(page.getByText(/Saída/i).first()).toBeVisible();
     const pageText = await page.locator("body").innerText();
     expect(pageText.toLowerCase()).not.toContain("gorjeta");
 
-    // Avaliação pós-troca (gratificação voluntária ≠ Testacoins) no perfil da Mariana
+    // Avaliação pós-troca (gratificação voluntária ≠ TestaCoins) no perfil da Mariana
     await page.goto("/perfil/00000000-0000-4000-8000-000000000002", {
       waitUntil: "domcontentloaded",
     });

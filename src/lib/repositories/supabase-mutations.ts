@@ -5,7 +5,7 @@ import type { Connection, ConnectionStatus, ModerationReport, Post, Profile, Rev
 /**
  * Escritas granulares no Supabase. Cada chamada roda com o JWT da sessão do
  * cliente, então as RLS/triggers das migrations 001–008 são a autoridade final.
- * Testacoins nunca são gravados pelo cliente: o trigger settle_testacoins_on_complete liquida.
+ * TestaCoins nunca são gravados pelo cliente: o trigger settle_testacoins_on_complete liquida.
  */
 export type RemoteOp =
   | { kind: "insert_post"; post: Post }
@@ -139,7 +139,7 @@ export async function runRemoteOp(client: SupabaseClient, op: RemoteOp): Promise
       return error ? fail(error) : { ok: true, id: (data as { id: string } | null)?.id };
     }
     case "transition_connection": {
-      // Grant de UPDATE só em status; contato e Testacoins ficam com os triggers.
+      // Grant de UPDATE só em status; contato e TestaCoins ficam com os triggers.
       const { error } = await client.from("connections").update({ status: op.status }).eq("id", op.id);
       return fail(error);
     }

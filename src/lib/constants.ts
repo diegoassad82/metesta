@@ -18,8 +18,8 @@ export const SUGGESTED_TAGS = [
 export const TERMS_BULLETS = [
   "Demonstração, serviço ou validação voluntária entre pessoas reais.",
   "Sem vínculo empregatício e sem cobrança obrigatória.",
-  "Testacoins são créditos internos da comunidade, sem conversão automática em dinheiro.",
-  "Gratificação financeira, quando houver, é sempre voluntária e separada dos Testacoins.",
+  "TestaCoins são créditos internos da comunidade, sem conversão automática em dinheiro.",
+  "Gratificação financeira, quando houver, é sempre voluntária e separada dos TestaCoins.",
   "Evite compartilhar dados sensíveis, sigilosos ou credenciais durante demonstrações, serviços ou testes.",
 ] as const;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { SolverRank } from "@/lib/dynamics";
+import { SEAL_CHIP_CLASS, type SolverRank } from "@/lib/dynamics";
 
 export function SolverRanking({ ranks }: { ranks: SolverRank[] }) {
   if (!ranks.length) return null;
@@ -46,7 +46,7 @@ export function SolverRanking({ ranks }: { ranks: SolverRank[] }) {
                   {r.seals.map((s) => (
                     <span
                       key={s.id}
-                      className="rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-900"
+                      className={`chip h-6 px-2 text-[11px] ${SEAL_CHIP_CLASS[s.id]}`}
                     >
                       {s.label}
                     </span>

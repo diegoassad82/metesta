@@ -10,7 +10,7 @@ export function hoursToTestacoins(hours: number): number {
 }
 
 export function formatTestacoins(amount: number): string {
-  return `${Math.max(0, Math.floor(amount))} Testacoins`;
+  return `${Math.max(0, Math.floor(amount))} TestaCoins`;
 }
 
 /** Horas da oferta. Busca não tem preço fechado na vitrine. */
@@ -37,10 +37,10 @@ export function testacoinHint(
   post: Pick<Post, "post_type" | "reverse_auction">
 ): string {
   if (post.post_type === "oferta") {
-    return "Esta atividade rende Testacoins a quem oferece quando a troca é concluída. Quem propõe assume o custo. As horas são registradas no total, sem contagem automática de relógio.";
+    return "Esta atividade rende TestaCoins a quem oferece quando a troca é concluída. Quem propõe assume o custo. As horas são registradas no total, sem contagem automática de relógio.";
   }
   if (post.reverse_auction) {
-    return "Leilão reverso: quem oferece envia horas e escopo. Os Testacoins só são consolidados depois da conclusão e do OK na plataforma.";
+    return "Leilão reverso: quem oferece envia horas e escopo. Os TestaCoins só são consolidados depois da conclusão e do OK na plataforma.";
   }
-  return "Esta busca não tem preço fechado na vitrine. Os Testacoins são consolidados depois da conclusão e do OK na plataforma.";
+  return "Esta busca não tem preço fechado na vitrine. Os TestaCoins são consolidados depois da conclusão e do OK na plataforma.";
 }

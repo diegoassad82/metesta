@@ -7,7 +7,7 @@ import type {
 } from "@/lib/types";
 
 export const TESTACOINS_NOTICE =
-  "Testacoins são créditos internos de troca comunitária no Me Testa. Quem oferece registra horas, convertidas no total em Testacoins. Quem busca não publica preço fechado: o total fica acordado entre as partes e é consolidado depois da conclusão e do OK. Não há contagem automática de relógio nem conversão automática em dinheiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
+  "TestaCoins são créditos internos de troca comunitária no Me Testa. Quem oferece registra horas, convertidas no total em TestaCoins. Quem busca não publica preço fechado: o total fica acordado entre as partes e é consolidado depois da conclusão e do OK. Não há contagem automática de relógio nem conversão automática em dinheiro. Ação voluntária, sem vínculo empregatício e sem cobrança obrigatória. Gratificação financeira, se houver, é sempre voluntária e separada.";
 
 /** Sugestões rápidas por porte/complexidade acordada (não por relógio). */
 export const TESTACOIN_SUGGESTIONS = [
@@ -61,12 +61,12 @@ export function canAfford(
   balance: number,
   amount: number
 ): { ok: true } | { ok: false; error: string } {
-  if (amount < 0) return { ok: false, error: "Valor de Testacoins inválido." };
+  if (amount < 0) return { ok: false, error: "Valor de TestaCoins inválido." };
   if (amount === 0) return { ok: true };
   if (balance < amount) {
     return {
       ok: false,
-      error: `Saldo insuficiente de Testacoins (${balance} < ${amount}). Acumule créditos concluindo trocas ou combine um valor menor no acordo.`,
+      error: `Saldo insuficiente de TestaCoins (${balance} < ${amount}). Acumule créditos concluindo trocas ou combine um valor menor no acordo.`,
     };
   }
   return { ok: true };
@@ -95,7 +95,7 @@ export function settleTestacoinsOnCompletion(input: {
   const amount = normalizeAgreedTestacoins(connection.testacoins_amount);
 
   if (connection.status !== "concluida") {
-    return { ok: false, error: "Só é possível creditar Testacoins em troca concluída." };
+    return { ok: false, error: "Só é possível creditar TestaCoins em troca concluída." };
   }
 
   if (amount === 0) {
@@ -113,7 +113,7 @@ export function settleTestacoinsOnCompletion(input: {
   const payer = input.profiles.find((p) => p.id === payerId);
   const payee = input.profiles.find((p) => p.id === payeeId);
   if (!payer || !payee) {
-    return { ok: false, error: "Partes da troca não encontradas para liquidar Testacoins." };
+    return { ok: false, error: "Partes da troca não encontradas para liquidar TestaCoins." };
   }
 
   const afford = canAfford(payer.testacoins_balance, amount);

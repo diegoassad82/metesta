@@ -47,7 +47,7 @@ export function formatProofCardText(data: ProofCardData): string {
     "—— Cartão de Prova de Execução · Me Testa ——",
     `Título: ${data.title}`,
     `Escopo: ${data.scope}`,
-    `${data.testacoins} Testacoins`,
+    `${data.testacoins} TestaCoins`,
     `Nota: ${data.rating}/5`,
     `Avaliado: ${data.revieweeName}`,
     `Avaliador: ${data.reviewerName}`,

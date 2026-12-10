@@ -7,7 +7,7 @@ function isBrowser() {
   return typeof window !== "undefined";
 }
 
-/** Normaliza estado legado (pré-Testacoins) sem apagar dados do usuário. */
+/** Normaliza estado legado (pré-TestaCoins) sem apagar dados do usuário. */
 export function normalizeAppState(raw: Partial<AppDataState> | null | undefined): AppDataState {
   const fallback = createInitialLocalState();
   if (!raw?.profiles?.length || !raw?.posts?.length) return fallback;

@@ -6,7 +6,7 @@
   --color-primary: #059669;
   --color-accent: #f59e0b;
   --color-ink: #0f172a;
-  --color-surface: #f8fafc;
+  --color-surface: #f4f6f3;
   --emerald: var(--color-primary);
   --amber: var(--color-accent);
   --ink: var(--color-ink);
@@ -37,7 +37,8 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-display), ui-sans-serif, system-ui;
+  font-family: var(--font-body), ui-sans-serif, system-ui;
+  letter-spacing: -0.01em;
 }
 
 .stage-bg {
@@ -81,6 +82,27 @@ body {
   }
   .page-shell {
     @apply mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6;
+  }
+  .card {
+    @apply rounded-[20px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)];
+  }
+  .chip {
+    @apply inline-flex h-[26px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold;
+  }
+  .chip-oferta { @apply bg-emerald-50 text-emerald-800; }
+  .chip-busca { @apply bg-blue-50 text-blue-800; }
+  .chip-neutral { @apply bg-slate-100 text-slate-700; }
+  .chip-live { @apply bg-green-100 text-green-800; }
+  .chip-urgent { @apply bg-amber-100 text-amber-800; }
+  .chip-dynamic { @apply bg-violet-50 text-violet-800; }
+  .chip-verified { @apply bg-emerald-600 text-white; }
+  .chip-rating { @apply border border-amber-200 bg-amber-50 text-amber-800; }
+  .chip-new { @apply border border-slate-300 bg-white text-slate-700; }
+  .tag {
+    @apply inline-flex h-6 items-center rounded-lg bg-slate-100 px-2 text-xs font-medium text-slate-700;
+  }
+  .hint-bubble {
+    @apply absolute left-0 top-full z-30 mt-1.5 w-64 rounded-xl bg-ink p-3 text-xs font-medium leading-relaxed text-slate-200 shadow-lg;
   }
   .break-safe {
     @apply min-w-0 break-words max-w-full;

@@ -11,7 +11,7 @@ export function SiteFooter() {
         <strong className="text-ink/80">voluntárias</strong>,{" "}
         <strong className="text-ink/80">sem vínculo empregatício</strong> e{" "}
         <strong className="text-ink/80">sem cobrança obrigatória</strong>. Gratificação financeira,
-        quando houver, é sempre voluntária. Testacoins são créditos internos pelo valor acordado na
+        quando houver, é sempre voluntária. TestaCoins são créditos internos pelo valor acordado na
         troca.
       </p>
       <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold px-4">

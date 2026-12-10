@@ -142,7 +142,7 @@ export function ReviewModal({
               />
               <span>
                 <strong>Gratificação financeira voluntária enviada</strong> — opcional e separada
-                dos Testacoins.
+                dos TestaCoins.
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
