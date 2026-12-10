@@ -37,7 +37,7 @@ export function TermsGate() {
             onChange={(e) => setChecked(e.target.checked)}
           />
           <span>
-            Li e aceito: ação voluntária, sem vínculo empregatício, sem cobrança obrigatória e sem
+            Li e aceito: troca entre membros da comunidade, sem vínculo empregatício, sem cobrança obrigatória e sem
             compartilhar dados sensíveis ou sigilosos.
           </span>
         </label>

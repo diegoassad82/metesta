@@ -193,7 +193,7 @@ export default function EntrarPage() {
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="terms" className="mt-1" />
             <span>
-              Tenho 18 anos ou mais. Li e aceito: troca voluntária entre pessoas, sem vínculo empregatício, sem cobrança
+              Tenho 18 anos ou mais. Li e aceito: troca entre membros da comunidade, sem vínculo empregatício, sem cobrança
               obrigatória e sem compartilhar dados sensíveis.
             </span>
           </label>

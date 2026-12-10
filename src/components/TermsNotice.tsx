@@ -5,7 +5,7 @@ export function TermsNotice({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <p className="text-xs text-ink/60 leading-relaxed">
-        Declaro ação <strong className="text-ink/80">voluntária entre pessoas reais</strong>, sem
+        Declaro <strong className="text-ink/80">troca entre pessoas reais da comunidade</strong>, sem
         vínculo empregatício, sem cobrança obrigatória, e sem compartilhar dados sensíveis/sigilosos.{" "}
         <Link href="/termos" className="underline text-emerald-700">
           Termos

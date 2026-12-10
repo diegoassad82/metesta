@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { resetClientState, signInLocal, waitForAppReady } from "./helpers";
 
 const SCREENS = [
-  { href: "/", heading: /O palco de quem/i },
+  { href: "/", heading: /Seu talento é insubstituível/i },
   { href: "/explorar", heading: /Oportunidades abertas/i },
   { href: "/publicar", heading: /Cadastrar oportunidade/i },
   { href: "/trocas", heading: /Minhas trocas/i },
