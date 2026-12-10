@@ -7,60 +7,29 @@ export function BrandMark({
   withWordmark?: boolean;
   compact?: boolean;
 }) {
+  /* Abaixo de 33px usa a versão simplificada (sem estrela, traço mais grosso). */
+  const small = size <= 32;
   return (
     <span className="inline-flex items-center gap-3 min-w-0">
       <svg
         width={size}
         height={size}
-        viewBox="0 0 64 64"
+        viewBox="0 0 512 512"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="64" height="64" rx="14" fill="#ECFDF5" />
-        <path
-          fill="#F59E0B"
-          d="M16.5 11l.9 1.9 2.1.3-1.52 1.48.36 2.1L16.5 15.7l-1.84.98.36-2.1L13.5 13.1l2.1-.3L16.5 11z"
-        />
-        <path
-          fill="#F59E0B"
-          d="M32 6.2l1.22 2.62 2.9.42-2.1 2.04.5 2.88L32 12.76l-2.52 1.4.5-2.88-2.1-2.04 2.9-.42L32 6.2z"
-        />
-        <path
-          fill="#F59E0B"
-          d="M47.5 11l.9 1.9 2.1.3-1.52 1.48.36 2.1L47.5 15.7l-1.84.98.36-2.1-1.52-1.48 2.1-.3L47.5 11z"
-        />
-        <circle cx="32" cy="27.2" r="5.6" fill="#059669" />
-        <path
-          d="M32 33.4c0 0-2.4 5.2-6.2 8.2"
-          stroke="#059669"
-          strokeWidth="3.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M32 33.4c0 0 2.4 5.2 6.2 8.2"
-          stroke="#059669"
-          strokeWidth="3.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M18 24.5c4.6-1.2 9.6 1.4 14 8.2"
-          stroke="#059669"
-          strokeWidth="3.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M46 24.5c-4.6-1.2-9.6 1.4-14 8.2"
-          stroke="#059669"
-          strokeWidth="3.1"
-          strokeLinecap="round"
-        />
-        <circle cx="17.2" cy="23.4" r="1.7" fill="#059669" />
-        <circle cx="46.8" cy="23.4" r="1.7" fill="#059669" />
-        <path d="M32 41.4v2.4" stroke="#059669" strokeWidth="3.1" strokeLinecap="round" />
-        <path d="M32 43.6L24.8 57" stroke="#059669" strokeWidth="3.1" strokeLinecap="round" />
-        <path d="M32 43.6L39.2 57" stroke="#059669" strokeWidth="3.1" strokeLinecap="round" />
+        <rect width="512" height="512" rx="112" fill="#ECFDF5" />
+        <path d={small ? "M226 40h60l124 392H102z" : "M226 92h60l124 340H102z"} fill={small ? "#FBBF24" : "#FDE68A"} />
+        <ellipse cx="256" cy="432" rx="160" ry="34" fill="#F59E0B" />
+        <g stroke="#047857" strokeWidth={small ? 56 : 42} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M128 124l94 116q34 22 68 0l94-116M256 256v66M200 418l56-96 56 96" />
+        </g>
+        <circle cx="256" cy="186" r={small ? 40 : 36} fill="#047857" />
+        {!small && (
+          <path d="M256 18l14 29 32 5-23 22 5 32-28-15-28 15 5-32-23-22 32-5z" fill="#F59E0B" />
+        )}
       </svg>
       {withWordmark && (
         <span className="min-w-0">
@@ -69,7 +38,7 @@ export function BrandMark({
           </span>
           {!compact && (
             <span className="hidden sm:block text-[11px] text-ink/55 font-medium leading-tight mt-0.5">
-              Aqui você faz o seu talento brilhar.
+              O palco de quem sabe fazer.
             </span>
           )}
         </span>

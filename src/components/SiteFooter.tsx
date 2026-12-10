@@ -5,7 +5,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-ink/10 bg-surface py-10 text-center text-sm text-ink/55">
       <p className="font-display text-base font-extrabold tracking-tight text-ink mb-1">metesta</p>
-      <p className="mb-3">Aqui você faz o seu talento brilhar.</p>
+      <p className="mb-3">O palco de quem sabe fazer.</p>
       <p className="mb-4 max-w-xl mx-auto px-4 text-xs leading-relaxed">
         Trocas entre membros da comunidade,{" "}
         <strong className="text-ink/80">sem vínculo empregatício</strong> e{" "}

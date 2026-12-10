@@ -38,6 +38,7 @@ export function SiteHeader() {
           <BrandMark compact={false} />
         </Link>
 
+        {me ? (
         <nav
           className="hidden items-center gap-1 lg:flex"
           aria-label="Navegação das 5 telas"
@@ -61,6 +62,7 @@ export function SiteHeader() {
             );
           })}
         </nav>
+        ) : null}
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!me ? (
@@ -78,6 +80,7 @@ export function SiteHeader() {
               </button>
             </>
           ) : null}
+          {me ? (
           <button
             type="button"
             className="touch-target rounded-lg border border-ink/10 bg-white text-sm font-bold text-ink lg:hidden"
@@ -87,10 +90,11 @@ export function SiteHeader() {
           >
             Menu
           </button>
+          ) : null}
         </div>
       </div>
 
-      {mounted && menuOpen
+      {mounted && menuOpen && me
         ? createPortal(
             <>
               <button

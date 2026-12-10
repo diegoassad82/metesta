@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useApp } from "@/lib/app-store";
 import { APP_SCREENS, isScreenActive } from "@/lib/screens";
 
 /** Barra inferior com as 5 telas (mobile / tablet) — alvos ≥44px + safe area. */
 export function MobileNav() {
   const pathname = usePathname();
+  const { me } = useApp();
+  // Visitante não vê as telas internas: todas levam ao login.
+  if (!me) return null;
 
   return (
     <nav
