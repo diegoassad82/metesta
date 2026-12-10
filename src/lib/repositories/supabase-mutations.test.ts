@@ -10,7 +10,12 @@ function mockClient(error: { message: string } | null = null) {
   const result = { error };
   const builder = (table: string) => {
     const chain = {
-      insert: (...args: unknown[]) => (calls.push({ table, method: "insert", args }), Promise.resolve(result)),
+      insert: (...args: unknown[]) => (
+        calls.push({ table, method: "insert", args }),
+        Object.assign(Promise.resolve(result), {
+          select: () => ({ single: () => Promise.resolve({ data: error ? null : { id: "conn-real" }, error }) }),
+        })
+      ),
       upsert: (...args: unknown[]) => (calls.push({ table, method: "upsert", args }), Promise.resolve(result)),
       update: (...args: unknown[]) => {
         calls.push({ table, method: "update", args });
@@ -81,7 +86,8 @@ describe("runRemoteOp", () => {
       accepted_at: null,
       completed_at: null,
     } satisfies Connection;
-    await runRemoteOp(client, { kind: "insert_connection", connection: conn });
+    const res = await runRemoteOp(client, { kind: "insert_connection", connection: conn });
+    expect(res).toEqual({ ok: true, id: "conn-real" });
     const row = calls[0].args[0] as Record<string, unknown>;
     expect(row).not.toHaveProperty("status");
     expect(row).not.toHaveProperty("agreed_contact");

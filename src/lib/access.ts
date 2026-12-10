@@ -81,6 +81,11 @@ export function canActAsMember(actor: Actor): Decision {
   return { ok: true };
 }
 
+/** Rascunho enquanto a verificação não sai: precisa só de conta ativa e termos aceitos. */
+export function canSaveDraft(actor: Actor): boolean {
+  return Boolean(actor.id) && !actor.suspended && actor.termsAccepted && !actor.verified;
+}
+
 export function canPublish(actor: Actor): Decision {
   return canActAsMember(actor);
 }

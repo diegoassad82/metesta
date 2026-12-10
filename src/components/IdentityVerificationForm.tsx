@@ -1,15 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatCpf, identityFileError, isValidCpf } from "@/lib/identity/br-docs";
+import { formatDateTimeBR, verificationDeadline } from "@/lib/lifecycle";
 
 type Status = { cpf_last2?: string | null; phone_last4?: string | null; submitted_at?: string | null };
 
 export function IdentityVerificationForm({
   verificationStatus,
+  rejectionReason,
   onSubmitted,
 }: {
   verificationStatus: string;
+  rejectionReason?: string | null;
   onSubmitted?: () => void;
 }) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -27,11 +31,36 @@ export function IdentityVerificationForm({
   if (verificationStatus === "verificado") return null;
 
   if (sent || (verificationStatus === "pendente" && status?.submitted_at)) {
+    const submittedAt = status?.submitted_at ?? null;
+    const deadline = verificationDeadline(submittedAt);
+    const steps = [
+      { label: "Documentos enviados", detail: submittedAt ? formatDateTimeBR(submittedAt) : "agora", done: true },
+      { label: "Em análise pela moderação", detail: deadline ? `prazo até ${formatDateTimeBR(deadline)}` : "prazo de até 48h", done: false },
+      { label: "Aprovado: rascunhos publicados e trocas liberadas", detail: "você recebe um e-mail", done: false },
+    ];
     return (
-      <p className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 mb-4">
-        Documentos recebidos e em análise pela moderação. Você será liberado para publicar e propor trocas assim que
-        a verificação for aprovada.
-      </p>
+      <section
+        aria-label="Andamento da verificação"
+        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 mb-4"
+      >
+        <ol className="space-y-2">
+          {steps.map((s, i) => (
+            <li key={s.label} className="flex gap-2">
+              <span aria-hidden className="font-bold">{s.done ? "✓" : i === 1 ? "●" : "○"}</span>
+              <span>
+                <strong>{s.label}</strong> · {s.detail}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-xs text-emerald-900/80">
+          Enquanto espera, você já pode{" "}
+          <Link href="/publicar?tipo=oferta" className="underline font-semibold">
+            preparar sua primeira oferta
+          </Link>
+          : ela fica como rascunho e entra na vitrine na aprovação.
+        </p>
+      </section>
     );
   }
 
@@ -72,8 +101,13 @@ export function IdentityVerificationForm({
         </h2>
         <p className="text-sm text-ink/60">
           Necessário para publicar e propor trocas. Seus dados são criptografados e só a moderação tem acesso.
-          {verificationStatus === "rejeitado" ? " Seu envio anterior foi recusado; envie novamente." : ""}
         </p>
+        {verificationStatus === "rejeitado" ? (
+          <p role="alert" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            <strong>Envio anterior recusado.</strong> Motivo: {rejectionReason?.trim() || "não informado"}. Corrija e
+            envie de novo: o reenvio é gratuito e sem limite.
+          </p>
+        ) : null}
       </div>
       <label className="label block">
         CPF

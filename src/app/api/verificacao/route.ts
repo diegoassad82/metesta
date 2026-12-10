@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { sendEmail } from "@/lib/notify/email";
+import { verificationReceived } from "@/lib/notify/templates";
 import { blindIndex, encryptBytes, encryptText } from "@/lib/identity/crypto";
 import { identityFileError, isValidCpf, onlyDigits } from "@/lib/identity/br-docs";
 import { IDENTITY_BUCKET, createAdminClient } from "@/lib/supabase/admin";
@@ -94,6 +96,12 @@ export async function POST(request: NextRequest) {
   const { error: docError } = await admin.from("identity_documents").insert(rows);
   if (docError) return fail("Não foi possível salvar os documentos.", 500);
 
-  await admin.from("profiles").update({ verification_status: "pendente" }).eq("id", user.id);
-  return NextResponse.json({ ok: true });
+  const { data: updated } = await admin
+    .from("profiles")
+    .update({ verification_status: "pendente" })
+    .eq("id", user.id)
+    .select("full_name")
+    .maybeSingle();
+  if (user.email) await sendEmail({ to: user.email, ...verificationReceived(updated?.full_name) });
+  return NextResponse.json({ ok: true, submitted_at: now });
 }

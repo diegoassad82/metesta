@@ -17,7 +17,7 @@ export type RemoteOp =
   | { kind: "insert_report"; report: ModerationReport }
   | { kind: "admin"; action: AdminAction };
 
-export type RemoteResult = { ok: true } | { ok: false; error: string };
+export type RemoteResult = { ok: true; id?: string } | { ok: false; error: string };
 
 const PROFILE_PUBLIC_COLUMNS = [
   "full_name",
@@ -66,6 +66,7 @@ export function postInsertRow(post: Post) {
     dynamic_kind: post.dynamic_kind,
     available_now: post.available_now,
     terms_accepted: true,
+    ...(post.awaiting_verification ? { awaiting_verification: true } : {}),
   };
 }
 
@@ -130,8 +131,12 @@ export async function runRemoteOp(client: SupabaseClient, op: RemoteOp): Promise
       return fail(error);
     }
     case "insert_connection": {
-      const { error } = await client.from("connections").insert(connectionInsertRow(op.connection));
-      return fail(error);
+      const { data, error } = await client
+        .from("connections")
+        .insert(connectionInsertRow(op.connection))
+        .select("id")
+        .single();
+      return error ? fail(error) : { ok: true, id: (data as { id: string } | null)?.id };
     }
     case "transition_connection": {
       // Grant de UPDATE só em status; contato e Testacoins ficam com os triggers.

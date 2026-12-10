@@ -30,6 +30,7 @@ import {
   accountRole,
   actorFromProfile,
   canPublish,
+  canSaveDraft,
   sanitizeOwnProfilePatch,
 } from "@/lib/access";
 import {
@@ -110,7 +111,7 @@ interface AppContextValue {
     urgent_window?: boolean;
     urgent_window_hours?: number | null;
     reverse_auction?: boolean;
-  }) => { ok: boolean; error?: string };
+  }) => { ok: boolean; error?: string; draft?: boolean };
   proposeConnection: (input: {
     post: Post;
     message: string;
@@ -141,6 +142,13 @@ interface AppContextValue {
     reason: string;
   }) => { ok: boolean; error?: string };
   adminAction: (action: AdminAction) => { ok: boolean; error?: string };
+  /** RPC direta no Supabase (garantia de entrega, renovação, fundo…), seguida de recarga. */
+  callRpc: (
+    fn: string,
+    args: Record<string, unknown>,
+    notifyConnectionId?: string
+  ) => Promise<{ ok: boolean; error?: string; data?: unknown }>;
+  refresh: () => Promise<void>;
   joinWaitlist: (input: {
     nome: string;
     contato: string;
@@ -237,6 +245,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /** Avisa por e-mail a outra parte (o servidor relê o estado; falha aqui não afeta a ação). */
+  const notify = useCallback((body: { kind: "connection"; connectionId: string } | { kind: "verification"; profileId: string }) => {
+    void fetch("/api/notificar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).catch(() => {});
+  }, []);
+
   /** Aplica a escrita no Supabase após o update otimista; em erro, a recarga desfaz o otimista. */
   const pushRemote = useCallback(
     (op: RemoteOp | null) => {
@@ -248,6 +265,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!client) throw new Error("Supabase não configurado.");
           const res = await runRemoteOp(client, op);
           if (!res.ok) error = res.error;
+          else if (op.kind === "insert_connection" && res.id) notify({ kind: "connection", connectionId: res.id });
+          else if (op.kind === "transition_connection") notify({ kind: "connection", connectionId: op.id });
+          else if (op.kind === "admin" && op.action.type === "set_verification") {
+            notify({ kind: "verification", profileId: op.action.targetId });
+          }
         } catch (e) {
           error = e instanceof Error ? e.message : "Falha ao salvar no Supabase.";
         }
@@ -255,7 +277,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await refreshFromRemote();
       })();
     },
-    [refreshFromRemote]
+    [refreshFromRemote, notify]
+  );
+
+  const callRpc = useCallback(
+    async (fn: string, args: Record<string, unknown>, notifyConnectionId?: string) => {
+      const client = getBrowserClient();
+      if (modeRef.current !== "supabase" || !client) return { ok: false, error: "Disponível só com a conta conectada." };
+      const { data, error } = await client.rpc(fn, args);
+      if (error) return { ok: false, error: error.message.replace(/^[A-Z_]+: /, "") };
+      if (notifyConnectionId) notify({ kind: "connection", connectionId: notifyConnectionId });
+      await refreshFromRemote();
+      return { ok: true, data };
+    },
+    [refreshFromRemote, notify]
   );
 
   const clearSyncError = useCallback(() => setSyncError(null), []);
@@ -384,18 +419,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }) => {
       let ok = false;
       let error: string | undefined;
+      let draft = false;
       let op: RemoteOp | null = null;
       setState((s) => {
         if (!s.sessionUserId) {
           error = "Entre para publicar.";
           return s;
         }
-        const gate = canPublish(actorFromProfile(s.profiles.find((p) => p.id === s.sessionUserId)));
-        if (!gate.ok) {
+        const actor = actorFromProfile(s.profiles.find((p) => p.id === s.sessionUserId));
+        const gate = canPublish(actor);
+        // Aguardando verificação: salva como rascunho, publicado automaticamente na aprovação.
+        const asDraft =
+          !gate.ok && modeRef.current === "supabase" && canSaveDraft(actor);
+        if (!gate.ok && !asDraft) {
           error = gate.error;
           return s;
         }
-        const next = createPostInState(s, s.sessionUserId, {
+        let next = createPostInState(s, s.sessionUserId, {
           ...input,
           testacoins_amount: input.testacoins_amount,
         });
@@ -403,12 +443,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
           error = "Não foi possível publicar.";
           return s;
         }
+        if (asDraft) {
+          const [first, ...rest] = next.posts;
+          next = { ...next, posts: [{ ...first, is_active: false, awaiting_verification: true }, ...rest] };
+          draft = true;
+        }
         ok = true;
         op = { kind: "insert_post", post: next.posts[0] };
         return next;
       });
       pushRemote(op);
-      return { ok, error };
+      return { ok, error, draft };
     },
     [pushRemote]
   );
@@ -627,6 +672,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     updateOwnPost,
     fileReport,
     adminAction,
+    callRpc,
+    refresh: refreshFromRemote,
     joinWaitlist,
   };
 
